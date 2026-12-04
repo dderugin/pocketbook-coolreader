@@ -3,14 +3,18 @@
 [![Latest release](https://img.shields.io/github/v/release/dderugin/pocketbook-coolreader)](https://github.com/dderugin/pocketbook-coolreader/releases/latest)
 [![License: GPL v2](https://img.shields.io/badge/license-GPL%20v2-blue.svg)](LICENSE)
 
-CoolReader is an open-source EPUB and FB2 reader for PocketBook Linux e-readers.
-It offers adjustable typography and layouts, bookmarks, in-book search, offline
-StarDict and PocketBook dictionaries, and Wi-Fi updates.
+CoolReader is a free, open-source EPUB and FB2 reader for PocketBook Linux.
+Adjust the page to suit your eyes, look up words offline, and pick up where you
+left off.
 
-[Downloads](https://readertools.eu/coolreader/downloads/) · [Manual](https://readertools.eu/coolreader/manual/) · [Release notes](docs/releases/)
+[Get CoolReader](https://readertools.eu/coolreader/downloads/) · [Check compatibility](DEVICE-SUPPORT.md) · [Read the manual](https://readertools.eu/coolreader/manual/) · [Release notes](docs/releases/)
 
-The current source improves reading responsiveness and adds vertical scrollbars
-for long dictionary definitions, the Entries list, and search suggestions.
+## What you can do
+
+- **Fine-tune the page.** Adjust font weight, line spacing, and margins. Use reader defaults or save settings for an individual book.
+- **Look up a word while you read.** Keep the page in view with offline StarDict and PocketBook dictionaries.
+- **Read Arabic and Hebrew.** CoolReader 1.0.12 supports right-to-left text in EPUB and FB2, including Arabic ligatures and Hebrew vowel marks.
+- **Find your place again.** Reopen a book at your saved position, or use bookmarks, chapter navigation, and in-book search.
 
 ## Screenshots
 
@@ -23,6 +27,13 @@ word lookup, and right-to-left reading in Arabic and Hebrew.
 <a href="docs/screenshots/1.0.12/reading-arabic.png"><img src="docs/screenshots/1.0.12/reading-arabic.png" width="185" alt="Kalila wa Dimna open in CoolReader with connected Arabic letters and right-aligned text"></a>
 <a href="docs/screenshots/1.0.12/reading-hebrew.png"><img src="docs/screenshots/1.0.12/reading-hebrew.png" width="185" alt="The Legend of Three and Four open in CoolReader with Hebrew vowel marks"></a>
 </p>
+
+## Performance in our tests
+
+In a controlled ARM64 Linux engine benchmark, CoolReader opened an illustrated
+FB2 in a ZIP in a median **1.04 s**, compared with **1.22 s** for KOReader
+v2026.07.1. Results varied by book. The test excluded physical PocketBook
+storage and E Ink refresh. [More results and methodology](https://readertools.eu/coolreader/#performance).
 
 ## Compatibility
 
