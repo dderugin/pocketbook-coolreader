@@ -12,6 +12,18 @@ StarDict and PocketBook dictionaries, and Wi-Fi updates.
 The current source improves reading responsiveness and adds vertical scrollbars
 for long dictionary definitions, the Entries list, and search suggestions.
 
+## Screenshots
+
+CoolReader 1.0.12 on a PocketBook Touch HD 3, showing settings, an offline
+word lookup, and right-to-left reading in Arabic and Hebrew.
+
+<p>
+<a href="docs/screenshots/1.0.12/settings.png"><img src="docs/screenshots/1.0.12/settings.png" width="185" alt="Settings screen showing the Reader defaults scope and the Font &amp; text, Page layout, Screen &amp; sleep, and Controls groups"></a>
+<a href="docs/screenshots/1.0.12/dictionary-on-page.png"><img src="docs/screenshots/1.0.12/dictionary-on-page.png" width="185" alt="CoolReader dictionary panel open over Pride and Prejudice, showing the entry for humour"></a>
+<a href="docs/screenshots/1.0.12/reading-arabic.png"><img src="docs/screenshots/1.0.12/reading-arabic.png" width="185" alt="Kalila wa Dimna open in CoolReader with connected Arabic letters and right-aligned text"></a>
+<a href="docs/screenshots/1.0.12/reading-hebrew.png"><img src="docs/screenshots/1.0.12/reading-hebrew.png" width="185" alt="The Legend of Three and Four open in CoolReader with Hebrew vowel marks"></a>
+</p>
+
 ## Compatibility
 
 The shared package requires a registered PocketBook model with ARMv7 Linux
