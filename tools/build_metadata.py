@@ -11,7 +11,7 @@ REQUIRED_TESTS = {
     'shared-device-profiles', 'translation-lookup', 'reader-screens', 'reader-input', 'quick-menu-icons',
     'frontlight-status', 'ota-ui', 'ota-package', 'reference-initialization', 'css-null-ancestor', 'skin-language-symbol',
     'dependency-compatibility', 'web-tls', 'standby-frontlight',
-    'gray-buffer-copy', 'image-scaling', 'hyphenation-metadata',
+    'gray-buffer-copy', 'image-scaling', 'hyphenation-metadata', 'rtl-rendering',
     'performance-caches', 'reader-checkpoint', 'settings-editor',
     'fb2-embedded-binaries', 'in-book-search', 'file-associations', 'document-directory', 'ordered-list-numbering',
     'document-render', 'reading-state-migration', 'dictionary-browser', 'dictionary-safety', 'native-dictionary-api', 'dictionary-download', 'stardict', 'history-persistence', 'archive-boundaries', 'atomic-faults',
@@ -92,7 +92,7 @@ def verified_firmware_reports(binary, root, build, target, primary):
         expected = {'reference-initialization', 'css-null-ancestor', 'dependency-compatibility',
                     'dictionary-safety', 'history-persistence', 'archive-boundaries', 'atomic-faults',
                     'reading-state-migration', 'document-render', 'skin-language-symbol',
-                    'frontlight-status', 'standby-frontlight', 'shared-device-profiles'}
+                    'frontlight-status', 'standby-frontlight', 'shared-device-profiles', 'rtl-rendering'}
         if {probe['name'] for probe in probes} != expected or any(probe['status'] != 'passed' for probe in probes):
             raise ValueError('Firmware software probes have not all passed: ' + name)
         reports[name] = report

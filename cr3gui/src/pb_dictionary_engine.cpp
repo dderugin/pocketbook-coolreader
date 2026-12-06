@@ -5,6 +5,7 @@
 #include <set>
 #include <vector>
 #include <dlfcn.h>
+#include <unistd.h>
 #ifndef CR3_NATIVE_DICTIONARY_LIBRARY
 #define CR3_NATIVE_DICTIONARY_LIBRARY "libdictionary.so"
 #endif
@@ -42,7 +43,8 @@ NativeAPI &native(){static NativeAPI api;return api;}
 std::vector<std::string> names;
 std::vector<char *> pointers;
 std::map<std::string,std::string> paths;
-std::unique_ptr<stardict::Dictionary> dictionary;
+std::shared_ptr<stardict::Dictionary> dictionary;
+std::map<std::string, std::shared_ptr<stardict::Dictionary>> cachedDictionaries;
 std::string resultWord,resultText;
 bool nativeOpen=false;
 int result(bool found,char **word,char **translation,int status) {
@@ -78,20 +80,42 @@ char **pbEnumDictionaries() {
             used.insert(label);names.push_back(label);paths[label]=item.path;
         }
     for(auto &name:names)pointers.push_back(const_cast<char*>(name.c_str()));pointers.push_back(NULL);
+    std::set<std::string> availablePaths;
+    for (const auto &entry : paths) availablePaths.insert(entry.second);
+    for (auto entry = cachedDictionaries.begin(); entry != cachedDictionaries.end();) {
+        if (!availablePaths.count(entry->first)) entry = cachedDictionaries.erase(entry);
+        else ++entry;
+    }
     return pointers.data();
 }
 void pbCloseDictionary() {
     dictionary.reset();resultWord.clear();resultText.clear();
     if(nativeOpen){if(native().list)native().close();else CloseDictionary();nativeOpen=false;}
 }
-bool pbOpenDictionary(const char *name) {
+void pbClearDictionaryCache() { cachedDictionaries.clear(); }
+bool pbOpenDictionary(const char *name, bool cache) {
     // Copy before closing: callers may pass a string owned by a current result.
     std::string label=name?name:"";pbCloseDictionary();
     auto found=paths.find(label);
     if(found==paths.end())return nativeOpen=native().list?native().open(label.c_str())==1:OpenDictionary(label.c_str());
-    std::unique_ptr<stardict::Dictionary> next(new stardict::Dictionary());
-    if(!next->open(found->second))return false;
-    dictionary=std::move(next);return true;
+    if (cache) {
+        auto cached = cachedDictionaries.find(found->second);
+        if (cached != cachedDictionaries.end()) {
+            dictionary = cached->second;
+            return true;
+        }
+    }
+    auto next = std::make_shared<stardict::Dictionary>();
+    if (!next->open(found->second)) return false;
+    if (cache && cachedDictionaries.size() < 24) {
+        // Gzipped indexes are held in memory. Keep the cache for mapped indexes.
+        const std::string base = found->second.substr(0, found->second.size() - 4);
+        if (!access((base + ".idx").c_str(), R_OK) &&
+            (access((base + ".syn.gz").c_str(), F_OK) || !access((base + ".syn").c_str(), R_OK)))
+            cachedDictionaries.emplace(found->second, next);
+    }
+    dictionary = std::move(next);
+    return true;
 }
 bool pbUsingStarDict(){return bool(dictionary);}
 int pbLookupStarDict(const char *query, char **word, char **translation,

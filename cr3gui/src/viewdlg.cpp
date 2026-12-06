@@ -512,7 +512,7 @@ static const char * getCommandName( int command )
 	case DCMD_PAGEDOWN:
 	case DCMD_LINEDOWN: return _("Forward by page");
 	case DCMD_LINK_FORWARD: return _("Forward in move history");
-	case DCMD_LINK_BACK: return _("Back in move history");
+	case DCMD_LINK_BACK: return _("Back in reading history");
 	case DCMD_LINK_NEXT: return _("Next link");
 	case DCMD_LINK_PREV: return _("Previous link");
 	case DCMD_LINK_GO: return _("Go to link");
@@ -551,7 +551,7 @@ static const char * getCommandName( int command )
 	case MCMD_BOOKMARK_LIST: return _("Bookmark list");
         case MCMD_CITES_LIST: return _("Citations list");
     case MCMD_BOOKMARK_LIST_GO_MODE: return _("Go to bookmark...");
-	case MCMD_RECENT_BOOK_LIST: return _("Recent books list");
+	case MCMD_RECENT_BOOK_LIST: return _("Recent books");
 	case MCMD_OPEN_RECENT_BOOK: return _("Open recent book by number");
     case MCMD_SWITCH_TO_RECENT_BOOK: return _("Switch to recent book");
     case MCMD_ABOUT: return _("About");
@@ -573,6 +573,8 @@ static const char * getCommandName( int command )
     case PB_CMD_STATUS_LINE: return _("Toggle status bar");
     case PB_CMD_SET_BOOKMARK: return _("Set bookmark");
     case PB_CMD_UNSET_BOOKMARK: return _("Delete bookmark");
+    case PB_CMD_TOGGLE_BOOKMARK: return _("Toggle bookmark");
+    case PB_CMD_TOGGLE_TOUCH_INPUT: return _("Toggle touch input");
     case PB_CMD_ENTER_STANDBY: return _("Enter standby mode");
     #ifdef POCKETBOOK_PRO
     case PB_CMD_TASK_MANAGER: return _("Tasks list");
@@ -605,9 +607,9 @@ const char * getCommandName( int command, int param )
     if ( command==DCMD_PAGEDOWN && param == 10 )
         return _("Forward by 10 Pages");
     if ( command==DCMD_MOVE_BY_CHAPTER && param == 1 )
-        return _("Next Chapter");
+        return _("Next chapter");
     if ( command==DCMD_MOVE_BY_CHAPTER && param == -1 )
-        return _("Previous Chapter");
+        return _("Previous chapter");
     if ( command==DCMD_BOOKMARK_SAVE_N && param == 0 )
         return _("Add Bookmark");
     if ( command==DCMD_ROTATE_BY && param == 1 )

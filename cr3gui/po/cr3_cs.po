@@ -403,6 +403,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Smazat záložku"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Přidat nebo odebrat záložku"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Jít na citaci"
@@ -1399,6 +1403,10 @@ msgstr "Otočit"
 msgid "Page turn angle"
 msgstr "Úhel otočení strany"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Zapnout nebo vypnout dotykové ovládání"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Akce dotyku"
@@ -1570,7 +1578,7 @@ msgid "Forward in move history"
 msgstr "Dopředu v historii pohybů"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Zpět v historii pohybů"
 
 #: ../src/viewdlg.cpp:532
@@ -1798,11 +1806,11 @@ msgid "Forward by 10 Pages"
 msgstr "Dopředu o 10 stran"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Další kapitola"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Předchozí kapitola"
 
 #: ../src/viewdlg.cpp:628
@@ -2732,3 +2740,351 @@ msgstr "Jazyk zařízení"
 
 msgid "Could not change the interface language."
 msgstr "Jazyk rozhraní se nepodařilo změnit."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Nainstalované slovníky"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Žádné stažené slovníky"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Procházet podle jazyka"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Slovníky · Nizozemština"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Nizozemština · definice"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Angličtina → Nizozemština"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Nizozemština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Slovníky · Italština"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Italština · definice"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Angličtina → Italština"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Italština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Slovníky · Portugalština"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Portugalština · definice"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Angličtina → Portugalština"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Portugalština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Slovníky · Řečtina"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Řečtina · definice"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Angličtina → Řečtina"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Řečtina → Angličtina"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Slovníky · Švédština"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Švédština · definice"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Angličtina → Švédština"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Švédština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Slovníky · Turečtina"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Turečtina · definice"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Angličtina → Turečtina"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Turečtina → Angličtina"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Slovníky · Katalánština"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Katalánština · definice"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Angličtina → Katalánština"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Katalánština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Slovníky · Dánština"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Dánština · definice"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Angličtina → Dánština"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Dánština → Angličtina"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Slovníky · Finština"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Finština · definice"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Angličtina → Finština"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Finština → Angličtina"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Navigace"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Knihy a záložky"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Hledání a slovníky"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Zobrazení"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Nabídky a ovládání"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Zařízení"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Ponechat zónu bez akce."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Ukončit CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Přejít o stránku vpřed."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Přejít o deset stránek vpřed."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Vrátit se o stránku."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Vrátit se o deset stránek."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Zvětšit text knihy."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Zmenšit text knihy."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Otevřít uložená místa v knize."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Otevřít nedávno čtenou knihu."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Otevřít nabídku CoolReaderu."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Zobrazit verzi CoolReaderu."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Najít text v této knize."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Vyhledat slovo ve slovnících."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Otevřít nastavení čtení."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Zadat číslo stránky."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Přejít na odkaz v knize."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Přejít na předchozí kapitolu."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Přejít na následující kapitolu."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Vrátit se na místo před skokem."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Přejít na začátek knihy."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Přejít na konec knihy."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Vybrat úryvek k uložení."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Zvolit velikost textu."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Zobrazit zkratky pro běžné akce při čtení."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Otevřít domovskou obrazovku PocketBooku."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Procházet kapitoly této knihy."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Upravit osvětlení displeje."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Překreslit displej a odstranit zbytky obrazu."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Prohodit světlé a tmavé barvy."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Zobrazit nebo skrýt stav čtení."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Uložit aktuální stránku."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Odstranit záložku na této stránce."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Přidat nebo odstranit záložku této stránky."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Opakováním gesta obnovit dotykové ovládání."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Přerušit čtení a přejít do pohotovostního režimu."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Přepínat mezi spuštěnými aplikacemi."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Zobrazit nebo skrýt systémový panel."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Uzamknout PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Vyhledat novější verzi CoolReaderu."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Otevřít systémový panel PocketBooku."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Zapnout nebo vypnout osvětlení displeje."

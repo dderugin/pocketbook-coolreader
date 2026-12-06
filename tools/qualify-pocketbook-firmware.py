@@ -180,6 +180,9 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
     ]
     if (fixtures / 'shared-device-profiles').is_file():
         cases.append(('shared-device-profiles', [regular, source / 'data/pocketbook-armv7/cr3-defaults.ini']))
+    if (fixtures / 'rtl-rendering').is_file():
+        cases.append(('rtl-rendering', [regular, fixtures / 'rtl-books',
+                                       source / 'cr3gui/data/epub.css', source / 'cr3gui/data/fb2.css']))
     results = []
     for name, arguments in cases:
         binary = fixtures / name

@@ -398,6 +398,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Ištrinti žymes"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Pridėti arba pašalinti žymelę"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Eiti į citatą"
@@ -1397,6 +1401,10 @@ msgstr "Sukti"
 msgid "Page turn angle"
 msgstr "Puslapio posūkio kampas"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Įjungti arba išjungti valdymą lietimu"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Veiksmas palietus"
@@ -1568,7 +1576,7 @@ msgid "Forward in move history"
 msgstr "Pirmyn vartymo istorija"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Atgal vartymo istorija"
 
 #: ../src/viewdlg.cpp:532
@@ -1796,11 +1804,11 @@ msgid "Forward by 10 Pages"
 msgstr " Pirmyn 10 puslapių "
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Sekantis skyrius"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Prieš tai buvęs skyrius"
 
 #: ../src/viewdlg.cpp:628
@@ -2727,3 +2735,351 @@ msgstr "Nepavyko pakeisti sąsajos kalbos."
 #, fuzzy
 #~ msgid "Go to cite"
 #~ msgstr "Atversti puslapį"
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Įdiegti žodynai"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Nėra atsisiųstų žodynų"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Naršyti pagal kalbą"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Žodynai · Nyderlandų"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Nyderlandų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Anglų → Nyderlandų"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Nyderlandų → Anglų"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Žodynai · Italų"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Italų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Anglų → Italų"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Italų → Anglų"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Žodynai · Portugalų"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Portugalų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Anglų → Portugalų"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Portugalų → Anglų"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Žodynai · Graikų"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Graikų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Anglų → Graikų"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Graikų → Anglų"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Žodynai · Švedų"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Švedų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Anglų → Švedų"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Švedų → Anglų"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Žodynai · Turkų"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Turkų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Anglų → Turkų"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Turkų → Anglų"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Žodynai · Katalonų"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Katalonų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Anglų → Katalonų"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Katalonų → Anglų"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Žodynai · Danų"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Danų · apibrėžtys"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Anglų → Danų"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Danų → Anglų"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Žodynai · Suomių"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Suomių · apibrėžtys"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Anglų → Suomių"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Suomių → Anglų"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Naršymas"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Knygos ir žymelės"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Paieška ir žodynai"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Ekranas"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Meniu ir valdymas"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Įrenginys"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Palikti šią sritį neaktyvią."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Uždaryti CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Pereiti vienu puslapiu pirmyn."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Pereiti dešimčia puslapių pirmyn."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Grįžti vienu puslapiu atgal."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Grįžti dešimčia puslapių atgal."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Padidinti knygos tekstą."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Sumažinti knygos tekstą."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Atverti išsaugotas skaitymo vietas."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Atverti neseniai skaitytą knygą."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Atverti CoolReader meniu."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Rodyti CoolReader versiją."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Rasti tekstą šioje knygoje."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Ieškoti žodžio žodynuose."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Atverti skaitymo nuostatas."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Įvesti puslapio numerį."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Atverti knygoje esančią nuorodą."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Pereiti į ankstesnį skyrių."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Pereiti į kitą skyrių."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Grįžti ten, kur buvote prieš perėjimą."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Pereiti į knygos pradžią."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Pereiti į knygos pabaigą."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Pasirinkti išsaugotiną ištrauką."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Pasirinkti teksto dydį."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Rodyti skaitymo veiksmų sparčiuosius klavišus."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Atverti PocketBook pradžios ekraną."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Peržiūrėti šios knygos skyrius."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Reguliuoti ekrano apšvietimą."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Atnaujinti ekraną ir pašalinti vaizdo pėdsakus."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Sukeisti šviesias ir tamsias spalvas."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Rodyti arba slėpti skaitymo būseną."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Išsaugoti dabartinį puslapį."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Pašalinti šio puslapio žymelę."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Pridėti arba pašalinti šio puslapio žymelę."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Pakartoti gestą, kad vėl veiktų lietimas."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Pristabdyti skaitymą ir įjungti budėjimo režimą."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Perjungti veikiančias programas."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Rodyti arba slėpti sistemos skydelį."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Užrakinti PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Ieškoti naujesnės CoolReader versijos."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Atverti PocketBook sistemos skydelį."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Įjungti arba išjungti ekrano apšvietimą."

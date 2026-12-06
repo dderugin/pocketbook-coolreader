@@ -15,17 +15,18 @@
     </document-info>
   </description>
   <body>
-    <title><p>Welcome to CoolReader</p></title>
     <section>
-      <title><p>Open a book</p></title>
-      <p>In the PocketBook Library, long-press an EPUB, FB2 or another supported book. Choose Open with, then CoolReader (it may be listed as cr3-pb.app).</p>
-      <p>In Settings &gt; Default reader, select all supported formats or choose groups such as FictionBook and EPUB. Tap Done to save which formats open in CoolReader from the Library.</p>
-      <p>The CoolReader entry in Apps reopens the last book you opened through the launcher. If that file is missing, this welcome document opens instead.</p>
-      <p>Your previous CoolReader books are also available from its Recent books menu.</p>
+      <title><p>Welcome to CoolReader</p></title>
+      <subtitle>Start reading</subtitle>
+      <p>In PocketBook Library, hold an EPUB or FB2 and choose <strong>Open with → CoolReader</strong>. The CoolReader app reopens your last book.</p>
+      <p><strong>Tap the centre</strong> for bookmarks, search and the dictionary. <strong>Hold the centre</strong> to open the Reader menu and Settings.</p>
+      <subtitle>Set up your page</subtitle>
+      <p>Choose a font, line spacing and margins. Download a dictionary for offline lookups, or save bookmarks to return to a passage.</p>
+      <p>Use <strong>Settings → Default reader</strong> to choose which book formats open in CoolReader.</p>
     </section>
     <section>
       <title><p>Touch HD 3 build</p></title>
-      <p>This build targets PocketBook Touch HD 3 firmware 6.11.2001. On-device testing of this custom build is still required.</p>
+      <p>This build targets PocketBook Touch HD 3 firmware 6.11.2001. See the included guide for installation and update instructions.</p>
     </section>
   </body>
 </FictionBook>

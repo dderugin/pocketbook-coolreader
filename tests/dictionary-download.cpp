@@ -137,6 +137,14 @@ static void checkDictionarySuggestions() {
     CHECK(suggested("bleue", "fr-FR", 5)==-1);
     CHECK(suggested("123", "ru", 7)==-1);
     CHECK(suggested("aб", "ru", 7)==-1);
+    const lString32 noDictionaryLanguage;
+    CHECK(dictview::queryLanguage(U"σπίτι", U"en", noDictionaryLanguage, noDictionaryLanguage)=="el");
+    CHECK(dictview::queryLanguage(U"aσ", U"en", noDictionaryLanguage, noDictionaryLanguage).empty());
+    CHECK(dictview::queryLanguage(U"hem", U"swe-SE", noDictionaryLanguage, noDictionaryLanguage)=="sv");
+    CHECK(dictview::queryLanguage(U"ev", U"tur-TR", noDictionaryLanguage, noDictionaryLanguage)=="tr");
+    CHECK(dictview::queryLanguage(U"casa", U"cat-ES", noDictionaryLanguage, noDictionaryLanguage)=="ca");
+    CHECK(dictview::queryLanguage(U"hus", U"dan-DK", noDictionaryLanguage, noDictionaryLanguage)=="da");
+    CHECK(dictview::queryLanguage(U"talo", U"fin-FI", noDictionaryLanguage, noDictionaryLanguage)=="fi");
     dictview::DictionaryPreference russianBook(lString32("rus-RU"), lString32("en"));
     CHECK(dictview::suggestDictionary(russianBook, packs, 7, -1)==3);
     dictview::DictionaryPreference frenchBook(lString32("fr-CA"), lString32("en"));
@@ -211,10 +219,29 @@ static int check(const char *font, const char *skin, const char *out) {
     parent->setSkinName(lString32("#settings"));
     parent->enableSettingsEditor(LVCreatePropsContainer(),lString32("Dictionaries"));
     CRMenu *downloads = pbCreateDictionaryDownloadsMenu(parent,2); parent->addItem(downloads); wm.activateWindow(parent);
-    CHECK(downloads->getItems().length()==8 && downloads->getLabel()=="Dictionaries");
+    CHECK(downloads->getItems().length()==2 && downloads->getLabel()=="Dictionaries");
     CHECK(downloads->onSelect()==1 && wm.getTopVisibleWindow()==downloads);
-    CRMenu *listing=static_cast<CRMenu*>(downloads->getItems()[0]);
-    CHECK(listing->getItems().length()==8 && listing->getLabel()=="English dictionaries");
+    auto *installedMenu = static_cast<CRMenu *>(downloads->getItems()[0]);
+    CHECK(installedMenu->getLabel()=="Installed dictionaries" && installedMenu->onSelect()==1);
+    CHECK(installedMenu->getItems().length()==1 && installedMenu->getItems()[0]->getLabel()=="No downloaded dictionaries");
+    CHECK(installedMenu->onCommand(MCMD_SELECT_1, 0) && wm.getTopVisibleWindow()==installedMenu);
+    CHECK(installedMenu->onCommand(MCMD_CANCEL, 0));
+    const std::string nativePath = std::string(dictui::directory) + "/reader-cs.dic";
+    const std::string starPath = std::string(dictui::directory) + "/reader-cs.stardict";
+    writeFile(nativePath, payload);
+    CHECK(mkdir(starPath.c_str(), 0755)==0);
+    CHECK(installedMenu->onSelect()==1 && installedMenu->getItems().length()==2);
+    CHECK(installedMenu->getItems()[0]->getSubmenuValue().startsWith(U"PocketBook"));
+    CHECK(installedMenu->getItems()[1]->getSubmenuValue().startsWith(U"StarDict"));
+    CHECK(installedMenu->onCommand(MCMD_CANCEL, 0));
+    CHECK(unlink(nativePath.c_str())==0 && rmdir(starPath.c_str())==0);
+    CHECK(installedMenu->onSelect()==1 && installedMenu->getItems()[0]->getLabel()=="No downloaded dictionaries");
+    CHECK(installedMenu->onCommand(MCMD_CANCEL, 0));
+    auto *languages = static_cast<CRMenu *>(downloads->getItems()[1]);
+    CHECK(languages->getLabel()=="Browse by language" && languages->getItems().length()==17);
+    CHECK(languages->onSelect()==1 && wm.getTopVisibleWindow()==languages);
+    CRMenu *listing=static_cast<CRMenu*>(languages->getItems()[0]);
+    CHECK(listing->getItems().length()==17 && listing->getLabel()=="English dictionaries");
     CHECK(listing->onSelect()==1 && wm.getTopVisibleWindow()==listing);
     for (int landscape=0;landscape<2;++landscape) {
         wm.reconfigure(landscape?1448:1072,landscape?1072:1448,landscape?CR_ROTATE_ANGLE_90:CR_ROTATE_ANGLE_0);
@@ -228,22 +255,29 @@ static int check(const char *font, const char *skin, const char *out) {
     }
     // The original language groups still offer their PocketBook versions.
     for (int i=0;i<4;++i) {
-        CRMenu *language=static_cast<CRMenu*>(downloads->getItems()[i]);
-        CHECK(language->getItems().length()==(i==0?8:i==2?2:4));
+        CRMenu *language=static_cast<CRMenu*>(languages->getItems()[i]);
+        CHECK(language->getItems().length()==(i==0?17:i==2?2:4));
         CRMenu *versions=static_cast<CRMenu*>(language->getItems()[language->getItems().length()-1]);
         CHECK(versions->getLabel()=="PocketBook versions");
         CHECK(versions->getItems().length()==(i==2?1:3));
     }
-    const char *additionalLanguages[] = {"French", "German", "Polish", "Spanish"};
-    for (int i=0;i<4;++i) {
+    const char *additionalLanguages[] = {"Catalan", "Danish", "Dutch", "Finnish", "French", "German", "Greek",
+                                         "Italian", "Polish", "Portuguese", "Spanish", "Swedish", "Turkish"};
+    for (int i=0;i<13;++i) {
         const lString32 languageName(additionalLanguages[i]);
-        CRMenu *language=static_cast<CRMenu*>(downloads->getItems()[i+4]);
+        CRMenu *language=static_cast<CRMenu*>(languages->getItems()[i+4]);
         CHECK(language->getLabel()==languageName+U" dictionaries");
         CHECK(language->getItems().length()==2);
         CHECK(language->getItems()[0]->getLabel()==languageName+U" definitions");
         CHECK(language->getItems()[1]->getLabel()==languageName+U" → English");
     }
     CHECK(dictview::name(lString32("reader.dict ES (StarDict)"))=="Spanish definitions");
+    CHECK(dictview::name(U"reader.dict EL (StarDict)")=="Greek definitions");
+    CHECK(dictview::name(U"English-Svenska FreeDict+WikDict dictionary (en-sv) (StarDict)")==U"English → Swedish");
+    CHECK(dictview::name(U"Türkçe-English FreeDict+WikDict dictionary (tr-en) (StarDict)")==U"Turkish → English");
+    CHECK(dictview::name(U"català-English FreeDict+WikDict dictionary (StarDict)")==U"Catalan → English");
+    CHECK(dictview::name(U"reader.dict DA (StarDict)")=="Danish definitions");
+    CHECK(dictview::name(U"English-suomi FreeDict+WikDict dictionary (en-fi) (StarDict)")==U"English → Finnish");
     CHECK(dictview::name(lString32("język polski-English FreeDict+WikDict dictionary (pl-en) (StarDict)"))==lString32("Polish → English"));
     CHECK(dictview::name(lString32("ReaderTools en-ru"))==lString32("English → Russian"));
     CHECK(dictview::name(lString32("reader.dict UK (StarDict)"))=="Ukrainian definitions");
@@ -351,10 +385,11 @@ static int check(const char *font, const char *skin, const char *out) {
     auto *russianDownloads = new CRDictionaryDownloadsMenu(parent, 3);
     parent->addItem(russianDownloads);
     CHECK(russianDownloads->getLabel() == lString32("Словари"));
-    auto *russianListing = static_cast<CRMenu *>(russianDownloads->getItems()[0]);
+    auto *russianLanguages = static_cast<CRMenu *>(russianDownloads->getItems()[1]);
+    auto *russianListing = static_cast<CRMenu *>(russianLanguages->getItems()[0]);
     CHECK(russianListing->getLabel() == lString32("Словари английского языка"));
     CHECK(russianListing->getItems()[0]->getLabel() == lString32("Толковый словарь английского языка"));
-    auto *russianGerman = static_cast<CRMenu *>(russianDownloads->getItems()[5]);
+    auto *russianGerman = static_cast<CRMenu *>(russianLanguages->getItems()[9]);
     CHECK(russianGerman->getLabel() == lString32("Словари немецкого языка"));
     CHECK(russianGerman->getItems()[1]->getLabel() == lString32("Немецкий → английский"));
     CHECK(!strcmp(pbDictionaryDownloadLabel(cr3dict::catalog[0]), "Толковый словарь чешского языка"));
@@ -378,6 +413,9 @@ static int check(const char *font, const char *skin, const char *out) {
     dictview::DictionaryPreference newReader(lString32("hello"), lString32("en-GB"), lString32("en"), lString32());
     recommended = pbSuggestedDictionaryDownload(newReader);
     CHECK(recommended && !strcmp(recommended->filename,"reader-en.stardict"));
+    dictview::DictionaryPreference greekWord(U"σπίτι", U"en", U"en", lString32());
+    recommended = pbSuggestedDictionaryDownload(greekWord);
+    CHECK(recommended && !strcmp(recommended->filename,"wikdict-el-en.stardict"));
     // The parent owns the submenu, and the window manager owns active windows.
     // Detach before asking the manager to destroy the active child.
     parent->destroyMenu();

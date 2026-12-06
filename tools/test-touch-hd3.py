@@ -30,6 +30,9 @@ qemu = Path(os.environ.get('CR3_QEMU') or (str(bundled_qemu) if bundled_qemu.is_
 runtime = firmware / 'runtime'
 out = build / 'arm-regressions'
 out.mkdir(exist_ok=True)
+from rtl_test_fixtures import create as create_rtl_fixtures
+rtl_books = out / 'rtl-books'
+create_rtl_fixtures(rtl_books)
 from stardict_test_fixtures import create as create_stardict_fixtures
 create_stardict_fixtures(out)
 dictionary_storage = out / 'dictionary-storage'
@@ -323,11 +326,11 @@ if profile.get('device_registry'):
     startup['stdout'] = startup['stdout'][-2000:]
     startup['stderr'] = startup['stderr'][-3000:]
 symbols = subprocess.check_output([str(readelf), '--dyn-syms', '--wide', str(application)], text=True)
-if re.search(r'\b(?:FT_|jpeg_|png_|curl_|deflate|inflate|zlibVersion)\w*\b', symbols):
+if re.search(r'\b(?:FT_|jpeg_|png_|curl_|hb_|fribidi_|deflate|inflate|zlibVersion)\w*\b', symbols):
     raise SystemExit('Application must not import/export firmware copies of private library APIs')
 needed = subprocess.check_output([str(readelf), '-d', str(application)], text=True)
-if re.search(r'NEEDED.*\[lib(?:png|z\.|curl)', needed):
-    raise SystemExit('Application must link private image/compression/network libraries')
+if re.search(r'NEEDED.*\[lib(?:png|z\.|curl|harfbuzz|fribidi)', needed):
+    raise SystemExit('Application must link private bundled libraries')
 passed = []
 for name, sources, engine, arguments in [
     ('shared-device-profiles', ['tests/shared-device-profiles.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', root / 'data/pocketbook-armv7/cr3-defaults.ini']),
@@ -338,6 +341,7 @@ for name, sources, engine, arguments in [
     ('gray-buffer-copy', ['tests/gray-buffer-copy.cpp'], True, []),
     ('image-scaling', ['tests/image-scaling.cpp'], True, []),
     ('hyphenation-metadata', ['tests/hyphenation-metadata.cpp'], True, [out]),
+    ('rtl-rendering', ['tests/rtl-rendering.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', rtl_books, root / 'cr3gui/data/epub.css', root / 'cr3gui/data/fb2.css']),
     ('fb2-embedded-binaries', ['tests/fb2-embedded-binaries.cpp'], True, []),
     ('document-directory', ['tests/document-directory.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', html_book, html_cache]),
     ('ordered-list-numbering', ['tests/ordered-list-numbering.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),

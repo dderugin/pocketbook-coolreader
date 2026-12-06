@@ -54,6 +54,26 @@
       ]
     },
     {
+      "name": "HarfBuzz",
+      "directory": "harfbuzz",
+      "version": "15.2.0",
+      "source": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+      "sha256": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+      "licenses": [
+        "COPYING"
+      ]
+    },
+    {
+      "name": "FriBidi",
+      "directory": "fribidi",
+      "version": "1.0.18",
+      "source": "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz",
+      "sha256": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+      "licenses": [
+        "COPYING"
+      ]
+    },
+    {
       "name": "CHMLib",
       "directory": "chmlib",
       "version": "0.40",

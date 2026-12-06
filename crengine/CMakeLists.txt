@@ -116,4 +116,4 @@ ADD_LIBRARY(crengine STATIC ${CRENGINE_SOURCES})
 
 
 
-add_dependencies(crengine jpeg_external)
+add_dependencies(crengine jpeg_external fribidi_external)

@@ -401,6 +401,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Yer imini sil"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Yer imi ekle veya kaldır"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Alıntıya git"
@@ -1397,6 +1401,10 @@ msgstr "Çevir"
 msgid "Page turn angle"
 msgstr "Sayfa çevirme açısı"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Dokunmatik girişi aç veya kapat"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Dokunma eylemi"
@@ -1568,7 +1576,7 @@ msgid "Forward in move history"
 msgstr "Navigasyon geçmişinde ileri git"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Gezinme geçmişinde geriye git"
 
 #: ../src/viewdlg.cpp:532
@@ -1796,11 +1804,11 @@ msgid "Forward by 10 Pages"
 msgstr "10 sayfa ileri git"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Sonraki bölüm"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Önceki bölüm"
 
 #: ../src/viewdlg.cpp:628
@@ -2697,3 +2705,351 @@ msgstr "Cihaz dili"
 
 msgid "Could not change the interface language."
 msgstr "Arayüz dili değiştirilemedi."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Yüklü sözlükler"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "İndirilmiş sözlük yok"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Dile göre göz at"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Sözlükler · Felemenkçe"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Felemenkçe · tanımlar"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "İngilizce → Felemenkçe"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Felemenkçe → İngilizce"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Sözlükler · İtalyanca"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "İtalyanca · tanımlar"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "İngilizce → İtalyanca"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "İtalyanca → İngilizce"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Sözlükler · Portekizce"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Portekizce · tanımlar"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "İngilizce → Portekizce"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Portekizce → İngilizce"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Sözlükler · Yunanca"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Yunanca · tanımlar"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "İngilizce → Yunanca"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Yunanca → İngilizce"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Sözlükler · İsveççe"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "İsveççe · tanımlar"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "İngilizce → İsveççe"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "İsveççe → İngilizce"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Sözlükler · Türkçe"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Türkçe · tanımlar"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "İngilizce → Türkçe"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Türkçe → İngilizce"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Sözlükler · Katalanca"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Katalanca · tanımlar"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "İngilizce → Katalanca"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Katalanca → İngilizce"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Sözlükler · Danca"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Danca · tanımlar"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "İngilizce → Danca"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Danca → İngilizce"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Sözlükler · Fince"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Fince · tanımlar"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "İngilizce → Fince"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Fince → İngilizce"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Gezinme"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Kitaplar ve yer imleri"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Arama ve sözlükler"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Ekran"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Menüler ve kontroller"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Cihaz"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Bu bölgeyi işlevsiz bırak."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "CoolReader’ı kapat."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Bir sayfa ileri git."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "On sayfa ileri git."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Bir sayfa geri git."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "On sayfa geri git."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Kitap metnini büyüt."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Kitap metnini küçült."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Kaydedilen okuma konumlarını aç."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Yakın zamanda okunan bir kitabı yeniden aç."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "CoolReader menüsünü aç."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "CoolReader sürümünü göster."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Bu kitapta metin ara."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Sözlüklerde bir kelime ara."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Okuma tercihlerini aç."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Bir sayfa numarası gir."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Kitaptaki bir bağlantıyı aç."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Önceki bölüme geç."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Sonraki bölüme geç."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Atlamadan önceki konuma dön."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Kitabın başına git."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Kitabın sonuna git."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Kaydedilecek bir bölüm seç."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Metin boyutunu seç."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Okuma kısayollarını göster."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "PocketBook ana ekranını aç."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Bu kitabın bölümlerine göz at."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Ekran aydınlatmasını ayarla."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Görüntü izlerini silmek için ekranı yenile."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Açık ve koyu renklerin yerini değiştir."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Okuma durumunu göster veya gizle."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Geçerli sayfayı kaydet."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Bu sayfanın yer imini kaldır."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Bu sayfaya yer imi ekle veya kaldır."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Dokunmayı yeniden açmak için hareketi tekrarla."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Okumayı duraklat ve bekleme moduna geç."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Çalışan uygulamalar arasında geçiş yap."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Sistem panelini göster veya gizle."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "PocketBook’u kilitle."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Daha yeni bir CoolReader sürümü ara."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "PocketBook sistem panelini aç."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Ekran aydınlatmasını aç veya kapat."

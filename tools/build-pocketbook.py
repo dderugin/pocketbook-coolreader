@@ -70,7 +70,7 @@ def main():
                  '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_SKIP_RPATH=ON',
                  '-DCMAKE_C_FLAGS_RELEASE=-O2 -g -DNDEBUG',
                  '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -g -DNDEBUG -fno-strict-aliasing -fno-delete-null-pointer-checks',
-                 '-DCR3_RELEASE_VERSION=' + os.environ.get('CR3_RELEASE_VERSION', '1.0.12'),
+                 '-DCR3_RELEASE_VERSION=' + os.environ.get('CR3_RELEASE_VERSION', '1.0.13'),
                  '-DCR3_DEFAULTS_FILE=' + str(ROOT / target['package']['assets'] / 'cr3-defaults.ini')]
     configure += ['-D' + key + '=' + value for key, value in target['build']['cmake'].items()]
     run(configure)

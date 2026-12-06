@@ -134,6 +134,20 @@ menu survives preference validation. It paints a long FB2 paragraph before and
 after applying a margin-only preferences delta, without an explicit second
 render, and checks all four text bounds and effective margins.
 
+Arabic and Hebrew rendering
+---------------------------
+The rtl-rendering group opens Arabic and Hebrew EPUBs and FB2s with the
+packaged styles and firmware's DejaVu Sans. It checks full shaping with old
+settings, mixed-direction glyph placement, selected text across direction
+boundaries, Arabic lam-alef ligature pixels and Hebrew niqqud. The EPUB cases
+also check direction markup across an HTML break and preserved newline, and
+whitespace collapse at inline direction changes.
+The four generated books are in <build>/arm-regressions/rtl-books.
+
+The line-break handling is based on KOReader/CREngine commits 1e825cf4,
+c3e5d43f and 5532772a by poire-z. Whitespace collapse is based on 096bb42c.
+The highlight handling is adapted from ca4d165a and eb1b3c19.
+
 Standby frontlight regression
 ----------------------------
 standby-frontlight uses the production FW6 standby helper with mocked InkView

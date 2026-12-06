@@ -1,2 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0"><description><title-info><book-title>CoolReader for PocketBook</book-title><lang>en</lang></title-info></description><body><section><title><p>CoolReader for PocketBook</p></title><p>This experimental shared package provides 22 Linux device profiles on firmware API 6.10 or newer. Sixteen profiles still need firmware qualification. Check the included guide for supported models and validation limits.</p><p>Open a book with CoolReader from the Library, or use Recent books. Your saved settings take precedence over the general defaults.</p><p>Use Settings &gt; Check for updates for the shared update channel, and Version to see the installed release. Please report your model, firmware and the normal/crash logs when testing.</p></section></body></FictionBook>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+  <description>
+    <title-info>
+      <genre>reference</genre>
+      <author><nickname>CoolReader</nickname></author>
+      <book-title>Welcome to CoolReader</book-title>
+      <lang>en</lang>
+    </title-info>
+  </description>
+  <body>
+    <section>
+      <title><p>Welcome to CoolReader</p></title>
+      <subtitle>Start reading</subtitle>
+      <p>In PocketBook Library, hold an EPUB or FB2 and choose <strong>Open with → CoolReader</strong>. The CoolReader app reopens your last book.</p>
+      <p><strong>Tap the centre</strong> for bookmarks, search and the dictionary. <strong>Hold the centre</strong> to open the Reader menu and Settings.</p>
+      <subtitle>Set up your page</subtitle>
+      <p>Adjust the font weight, line spacing and margins in Settings. Look up words with a downloaded dictionary while reading offline.</p>
+      <p>Arabic and Hebrew EPUB and FB2 books can use right-to-left text. CoolReader also saves your place when you close a book.</p>
+    </section>
+    <section>
+      <title><p>Performance and help</p></title>
+      <p>Recent engine work reduces repeated processing when opening books. In selected illustrated-book tests, that meant shorter opens and less memory use. <a l:href="https://readertools.eu/coolreader/#performance">Performance results and test setup</a>.</p>
+      <subtitle>Help and updates</subtitle>
+      <p>Set which formats open in CoolReader under <strong>Settings → Default reader</strong>. Check for updates and see your installed version under <strong>Settings → About &amp; updates</strong>.</p>
+      <p>The <a l:href="https://readertools.eu/coolreader/manual/">reading manual</a> covers controls, dictionaries and troubleshooting. Check <a l:href="https://readertools.eu/coolreader/installation/#compatibility">model and firmware compatibility</a> before installing on another reader.</p>
+    </section>
+  </body>
+</FictionBook>

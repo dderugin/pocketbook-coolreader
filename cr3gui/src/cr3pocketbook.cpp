@@ -1522,13 +1522,7 @@ public:
                 executeCommand(PB_QUICK_MENU_SELECT, 3);
             }
             else if( evType == CRTOUCH_DOWN_LONG ) {
-                CRBookmark * bm = main_win->getDocView()->currentPageIsBookmarked();
-                if( bm ) {
-                    executeCommand(PB_CMD_UNSET_BOOKMARK, 0);
-                }
-                else {
-                    executeCommand(PB_CMD_SET_BOOKMARK, 0);
-                }
+                executeCommand(PB_CMD_TOGGLE_BOOKMARK, 0);
             }
         }
         else if( strcmp(pbQuickMenuIconNames[iconKey], "dictionary") == 0 ) {
@@ -1889,7 +1883,14 @@ private:
     bool _bookInitialized = false, _bookSuggestionShown = false;
 #ifdef POCKETBOOK_FW6
     const cr3dict::Entry *_downloadSuggestion = nullptr;
+    bool lookupAcrossDictionaries(const lString32 &query);
 #endif
+    struct DictionaryMatch {
+        lString32 name;
+        PbDictionary::ArticleSnapshot article;
+    };
+    std::vector<DictionaryMatch> _dictionaryMatches;
+    lString32 _dictionaryBeforeEntries;
     bool _active;
     int _selectedIndex;
     int _itemsCount;
@@ -1913,8 +1914,11 @@ private:
     void drawMiss();
     void trySuggestedDictionary();
     void loadDictionaries();
-    bool openDictionaryIndex(int index);
+    bool openDictionaryIndex(int index, bool cache = false);
     bool openAvailableDictionary(const lString32 &preferred, const lString32 &fallback = lString32());
+    bool openEntriesDictionary(const lString32 &name);
+    bool showMatchedEntries();
+    void restoreDictionaryAfterEntries();
     lString32 savedBookDictionary();
     lString32 defaultDictionary();
     int recommendedBookDictionary();
@@ -1930,7 +1934,7 @@ public:
     virtual void draw();
     virtual void translate(const lString32 &w);
     virtual lString8 createArticle(const char *word, const char *translation);
-    void showArticle(const char *word,const char *translation,int selected);
+    void showArticle(const char *word, const char *translation, int selected, const lString32 &source);
     virtual bool onCommand( int command, int params );
 
     virtual bool onTouchEvent( int x, int y, CRGUITouchEventType evType );
@@ -1971,11 +1975,13 @@ private:
     lString8 _translation;
     lString32 _word16;
     lString32 _translation16;
+    lString32 _source;
 protected:
     lString32 createItemValue(const char *_translation);
 public:
     CRPbDictionaryMenuItem(CRMenu * menu, int id, const char *word, const char *translation,
-                           const char *match = nullptr);
+                           const char *match = nullptr, const lString32 &source = lString32());
+    const lString32 &source() const { return _source; }
     virtual void Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin, CRRectSkinRef valueSkin, bool selected );
     const char * getWord() { return _word.c_str(); }
     const char * getTranslation() { return _translation.c_str(); }
@@ -1986,11 +1992,10 @@ class CRPbDictionaryMenu : public CRMenu
 private:
     CRPbDictionaryView *_parent;
     PbDictionary::EntryPages _entryPages;
-    bool _showingSuggestions = false;
+    bool _pagedFromCursor = true;
     bool hasPreviousPage() const;
     bool hasNextPage() const;
     void showPage(bool selectLast);
-    bool showSuggestionRows();
 protected:
     virtual void drawTitleBar() { _parent->drawTitleBar(); }
     virtual bool getTitleRect(lvRect &rc) { return _parent->getTitleRect(rc); }
@@ -2002,13 +2007,16 @@ public:
     virtual bool onCommand( int command, int params = 0 );
     virtual void setCurItem(int nItem);
     bool newPage(const char *word, const char *translation);
+    void clearRows() { _items.clear(); }
+    void addEntryGroup(const lString32 &name, const PbDictionary::ArticleSnapshot &match);
+    bool showStaticRows();
     bool showSuggestions(const lString32 &query, const char *word, const char *translation);
 #ifdef POCKETBOOK_FW6
     bool showSuggestions(const std::vector<stardict::Suggestion> &suggestions);
 #endif
     void scrollEntries(bool forward);
     dictview::Scrollbar scrollbar();
-    void seekSuggestions(int top, bool selectLast = false);
+    void seekRows(int top, bool selectLast = false);
     void openEntryAt(const lvPoint &point);
     int getTopItem() { return _topItem; }
     int getSelectedItem() { return _selectedItem; }
@@ -2251,6 +2259,7 @@ private:
     CRPbDictionaryDialog * _dictDlg;
     bool _rotatetimerset;
     bool _lastturn;
+    bool _readingTouchEnabled = true;
     int _pausedRotation = -1;
     int  m_goToPage;
     bool _restore_globOrientation;
@@ -2489,18 +2498,49 @@ private:
         return res;
     }
 
+    bool isTouchToggleTap(const lvPoint &point) const
+    {
+        const int slop = std::max(16, ScreenWidth() / 40);
+        return touchPointing == 1 && abs(finger1.start.x - point.x) <= slop
+            && abs(finger1.start.y - point.y) <= slop;
+    }
+
     virtual bool onClientTouch(lvPoint &pt, CRGUITouchEventType evType)
     {
-        // TOUCH DOWN
-        if( evType == CRTOUCH_DOWN ) {
+        const bool longTap = evType == CRTOUCH_DOWN_LONG;
+        const bool finishingTap = evType == CRTOUCH_UP || longTap;
+        if (evType == CRTOUCH_DOWN) {
             finger1.start.x = pt.x;
             finger1.start.y = pt.y;
-
             touchPointing = 1;
+            return !_readingTouchEnabled;
         }
 
-        // RELEASE / LONG TAP
-        else if (CRTOUCH_UP == evType || CRTOUCH_DOWN_LONG == evType) {
+        if (!_readingTouchEnabled) {
+            if (evType == CRTOUCH_MULTI_TOUCH &&
+#ifdef POCKETBOOK_FW6
+                pt.y > 1)
+#else
+                max(pt.x, pt.y) > 2)
+#endif
+                touchPointing = 0;
+            if (finishingTap) {
+                if (isTouchToggleTap(pt)) {
+                    const int zone = getTapZone(pt.x, pt.y, getProps());
+                    if (zone == getTapZone(finger1.start.x, finger1.start.y, getProps())) {
+                        int command, param;
+                        getCommandForTapZone(zone, getProps(), longTap, command, param);
+                        if (command == PB_CMD_TOGGLE_TOUCH_INPUT)
+                            _wm->postCommand(command, param);
+                    }
+                }
+                touchPointing = 0;
+            }
+            return true;
+        }
+
+        if (finishingTap) {
+            const bool canToggleTouch = isTouchToggleTap(pt);
 
             // End of pinch
             #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
@@ -2547,9 +2587,14 @@ private:
             int tapZone = getTapZone(pt.x, pt.y, getProps());
             if( tapZone == getTapZone(finger1.start.x, finger1.start.y, getProps()) ) {
                 int command = 0, param = 0;
-                getCommandForTapZone(tapZone, getProps(), CRTOUCH_DOWN_LONG == evType, command, param);
+                getCommandForTapZone(tapZone, getProps(), longTap, command, param);
+                if (command == PB_CMD_TOGGLE_TOUCH_INPUT) {
+                    if (canToggleTouch)
+                        _wm->postCommand(command, param);
+                    return true;
+                }
 
-                if (command == MCMD_DICT || command == MCMD_GO_LINK || evType == CRTOUCH_DOWN_LONG) {
+                if (command == MCMD_DICT || command == MCMD_GO_LINK || longTap) {
                     ldomXPointer p = _docview->getNodeByPoint(pt);
                     if (!p.isNull()) {
                         if (command == MCMD_DICT) {
@@ -2930,6 +2975,21 @@ public:
         case PB_CMD_UNSET_BOOKMARK:
             CRLog::trace("PB_CMD_UNSET_BOOKMARK");
             main_win->getDocView()->removeCurrentPageShortcutBookmark();
+            return true;
+
+        case PB_CMD_TOGGLE_BOOKMARK:
+            if (CRBookmark *bookmark = _docview->currentPageIsBookmarked())
+                _docview->removeBookmark(bookmark);
+            else
+                _docview->saveCurrentPageShortcutBookmark(0);
+            return true;
+
+        case PB_CMD_TOGGLE_TOUCH_INPUT:
+            _readingTouchEnabled = !_readingTouchEnabled;
+            _docview->setTouchInputDisabled(!_readingTouchEnabled);
+            setDirty();
+            touchPointing = 0;
+            ignoreNextTouchRelease = false;
             return true;
 
         case PB_CMD_ENTER_STANDBY:
@@ -3554,15 +3614,27 @@ void CRPbDictionaryView::rememberDictionary()
 void CRPbDictionaryView::prepareBookDictionary()
 {
     lString8 key = CRPocketBookDocView::instance->bookDictionaryKey();
-    if (_bookInitialized && key == _bookDictionaryKey) return;
+    if (_bookInitialized && key == _bookDictionaryKey) {
+#ifdef POCKETBOOK_FW6
+        // A pack may have been installed while this book's dialog was closed.
+        loadDictionaries();
+        restoreDictionaryAfterEntries();
+        _word.clear();
+        _dictionaryMatches.clear();
+#endif
+        return;
+    }
     _bookInitialized = true;
     _bookDictionaryKey = key;
     _bookSuggestionShown = false;
     _word.clear();
     _missedWord.clear();
     _suggestedDictionary.clear();
+    _dictionaryMatches.clear();
+    _dictionaryBeforeEntries.clear();
 #ifdef POCKETBOOK_FW6
     _downloadSuggestion = nullptr;
+    pbClearDictionaryCache();
 #endif
     _pendingArticle.clear();
     _translateResult = 0;
@@ -3595,6 +3667,9 @@ void CRPbDictionaryView::offerBookDictionary()
 {
     if (_bookSuggestionShown) return;
     _bookSuggestionShown = true;
+#ifdef POCKETBOOK_FW6
+    if (_dictCount > 1) return;
+#endif
     if (recommendedBookDictionary() >= 0) selectDictionary();
 }
 
@@ -3611,13 +3686,17 @@ void CRPbDictionaryView::loadDictionaries()
     }
 }
 
-bool CRPbDictionaryView::openDictionaryIndex(int index)
+bool CRPbDictionaryView::openDictionaryIndex(int index, bool cache)
 {
     if (index < 0 || index >= _dictCount) return false;
     if (_dictIndex == index) return true;
     if (_dictIndex >= 0) pbCloseDictionary();
     _dictIndex = -1;
+#ifdef POCKETBOOK_FW6
+    if (!pbOpenDictionary(_dictNames[index], cache)) return false;
+#else
     if (!pbOpenDictionary(_dictNames[index])) return false;
+#endif
     _dictIndex = index;
     _caption = Utf8ToUnicode(_dictNames[index]);
     return true;
@@ -3634,10 +3713,54 @@ bool CRPbDictionaryView::openAvailableDictionary(const lString32 &preferred, con
     return false;
 }
 
+bool CRPbDictionaryView::openEntriesDictionary(const lString32 &name)
+{
+    int index = -1;
+    if (!_dictsTable.get(name, index)) return false;
+    if (index == _dictIndex) return true;
+
+    const lString32 previous = _caption;
+    if (!openDictionaryIndex(index, true)) {
+        openAvailableDictionary(previous, defaultDictionary());
+        return false;
+    }
+    if (_dictionaryBeforeEntries.empty()) _dictionaryBeforeEntries = previous;
+    return true;
+}
+
+bool CRPbDictionaryView::showMatchedEntries()
+{
+    if (_dictionaryMatches.size() == 1) {
+        const auto &match = _dictionaryMatches.front();
+        if (!openEntriesDictionary(match.name)) return false;
+        return _dictMenu->newPage(match.article.word(), match.article.translation());
+    }
+
+    _dictMenu->clearRows();
+    const lString32 preferred = _caption;
+    for (const auto &match : _dictionaryMatches) {
+        int index = -1;
+        if (_dictsTable.get(match.name, index) && openDictionaryIndex(index, true))
+            _dictMenu->addEntryGroup(match.name, match.article);
+    }
+    openAvailableDictionary(preferred, defaultDictionary());
+    return _dictMenu->showStaticRows();
+}
+
+void CRPbDictionaryView::restoreDictionaryAfterEntries()
+{
+    if (_dictionaryBeforeEntries.empty()) return;
+    openAvailableDictionary(_dictionaryBeforeEntries, defaultDictionary());
+    _dictionaryBeforeEntries.clear();
+}
+
 CRPbDictionaryView::~CRPbDictionaryView()
 {
     if (_dictIndex >= 0)
         pbCloseDictionary();
+#ifdef POCKETBOOK_FW6
+    pbClearDictionaryCache();
+#endif
     delete _dictMenu;
     _dictMenu = NULL;
 }
@@ -3685,7 +3808,8 @@ void CRPbDictionaryView::drawTitleBar()
     CRWindowSkinRef skin = getSkin();
     if (skin.isNull() || !getTitleRect(rc)) return;
     dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc,
-        dictview::name(_caption),_selectedIndex,_active,showToolbar(),canBrowseEntries());
+        dictview::name(_dictionaryMatches.empty() ? _caption : _dictionaryMatches.front().name),
+        _selectedIndex,_active,showToolbar(),canBrowseEntries());
 }
 
 void CRPbDictionaryView::draw()
@@ -3875,6 +3999,7 @@ void CRPbDictionaryView::onDictionarySelect()
     int index = -1;
     if (!_dictsTable.get(chosen, index)) return;
     if (openDictionaryIndex(index)) {
+        _dictionaryBeforeEntries.clear();
         rememberDictionary();
     } else {
         openAvailableDictionary(_caption);
@@ -3903,15 +4028,18 @@ void CRPbDictionaryView::setCurItem(int index)
         else if (index >= _itemsCount)
             index = 0;
     }
-    _selectedIndex = index;
     if (index == PB_DICT_ARTICLE_LIST) {
-        if (_pendingArticle.present()) {
+        if (!_dictionaryMatches.empty()) {
+            if (!canBrowseEntries() || (!isArticleListActive() && !showMatchedEntries()))
+                return;
+        } else if (_pendingArticle.present()) {
             PbDictionary::ArticleSnapshot article = _pendingArticle;
             _pendingArticle.clear();
             _dictMenu->newPage(article.word(), article.translation());
         } else
             _dictMenu->invalidateMenu();
     }
+    _selectedIndex = index;
     Update();
 }
 
@@ -4085,7 +4213,7 @@ bool CRPbDictionaryView::onScrollbarTouch(const lvPoint &point, CRGUITouchEventT
     const int page = scrollbar.pageAt(top);
     if (entries) {
         if (top != scrollbar.thumb.top)
-            _dictMenu->seekSuggestions(page);
+            _dictMenu->seekRows(page);
         return true;
     }
     LVDocView *article = getDocView();
@@ -4177,8 +4305,10 @@ lString8 CRPbDictionaryView::createArticle(const char *word, const char *transla
 #endif
 }
 
-void CRPbDictionaryView::showArticle(const char *word,const char *translation,int selected)
+void CRPbDictionaryView::showArticle(const char *word, const char *translation, int selected,
+                                     const lString32 &source)
 {
+    if (!source.empty() && !openEntriesDictionary(source)) return;
     PbDictionary::ArticleSnapshot article(word,translation);
     _word = Utf8ToUnicode(article.word());
     _pendingArticle = article;
@@ -4191,6 +4321,61 @@ lString32 CRPbDictionaryView::detectDictionaryRedirectFor(const char *translatio
             != lString32("Webster's 1913 Dictionary")) return lString32();
     return PbDictionary::redirectFor(translation);
 }
+
+#ifdef POCKETBOOK_FW6
+bool CRPbDictionaryView::lookupAcrossDictionaries(const lString32 &query)
+{
+    if (_dictCount < 2 || _dictIndex < 0 || query.empty()) return false;
+
+    const int preferred = _dictIndex;
+    const lString32 preferredName = _caption;
+    const lString8 original = UnicodeToUtf8(query);
+    lString32 lowerQuery = query;
+    lowerQuery.lowercase();
+    const lString8 lower = UnicodeToUtf8(lowerQuery);
+    std::string html = "<html><body>";
+    PbDictionary::appendHeadword(html, original.c_str());
+    std::vector<DictionaryMatch> matches;
+    bool preferredMatched = false;
+    auto lookup = [&](int index) {
+        if (!openDictionaryIndex(index, true)) return;
+        const bool starDict = pbUsingStarDict();
+        char *word = nullptr;
+        char *translation = nullptr;
+        int found = pbLookupWordExact(const_cast<char *>(original.c_str()), &word, &translation);
+        if (!starDict && !found)
+            found = pbLookupWord(const_cast<char *>(lower.c_str()), &word, &translation);
+        if (!found || !word || !translation || !*translation) return;
+        if (found != 2) {
+            lString32 candidate = Utf8ToUnicode(word);
+            candidate.lowercase();
+            if (candidate != lowerQuery) return;
+        }
+        const lString32 dictionaryName = dictview::name(_caption);
+        if (!matches.empty()) html += "<hr/>";
+        matches.push_back({_caption, PbDictionary::ArticleSnapshot(word, translation)});
+        PbDictionary::appendDictionaryArticle(html, original.c_str(), word, translation,
+                                              UnicodeToUtf8(dictionaryName).c_str(), starDict);
+        preferredMatched = preferredMatched || index == preferred;
+    };
+
+    lookup(preferred);
+    for (int index = 0; index < _dictCount; ++index)
+        if (index != preferred) lookup(index);
+    openAvailableDictionary(preferredName, defaultDictionary());
+
+    // Keep the existing suggestion and nearby-entry experience for the primary dictionary.
+    if (matches.empty() || (matches.size() == 1 && preferredMatched)) return false;
+    html += "</body></html>";
+    _pendingArticle.clear();
+    _translateResult = 2;
+    _selectedIndex = PB_DICT_DEACTIVATE;
+    setTranslation(lString8(html.c_str()), true);
+    _dictionaryMatches = std::move(matches);
+    setDirty();
+    return true;
+}
+#endif
 
 void CRPbDictionaryView::translate(const lString32 &w)
 {
@@ -4210,11 +4395,14 @@ void CRPbDictionaryView::translate(const lString32 &w)
         CRLog::trace("CRPbDictionaryView::translate() - the same word");
         return;
     }
+    restoreDictionaryAfterEntries();
     _word = s16;
     _missedWord.clear();
     _suggestedDictionary.clear();
+    _dictionaryMatches.clear();
 #ifdef POCKETBOOK_FW6
     _downloadSuggestion = nullptr;
+    if (lookupAcrossDictionaries(w)) return;
 #endif
     PbDictionary::RedirectChain redirects;
 
@@ -4304,6 +4492,7 @@ void CRPbDictionaryView::translate(const lString32 &w)
 void CRPbDictionaryView::setTranslation(lString8 translation, bool html)
 {
     resetTouch();
+    _dictionaryMatches.clear();
     _missedWord.clear();
     _suggestedDictionary.clear();
 #ifdef POCKETBOOK_FW6
@@ -4358,8 +4547,9 @@ lString32 CRPbDictionaryMenuItem::createItemValue(const char * translation)
 }
 
 CRPbDictionaryMenuItem::CRPbDictionaryMenuItem(CRMenu * menu, int id, const char *word, const char *translation,
-                                               const char *match)
-    : CRMenuItem(menu, id, lString32::empty_str, LVImageSourceRef(), LVFontRef() ), _word( word ), _translation(translation)
+                                               const char *match, const lString32 &source)
+    : CRMenuItem(menu, id, lString32::empty_str, LVImageSourceRef(), LVFontRef() ), _word( word ),
+      _translation(translation), _source(source)
 {
     _word16 = Utf8ToUnicode(match ? match : word);
     _translation16 = createItemValue(_translation.c_str());
@@ -4395,6 +4585,14 @@ void CRPbDictionaryMenu::draw()
         lvRect row = layout.row(i - _topItem);
         if (!bar.hitArea.isEmpty())
             row.right = bar.hitArea.left;
+        const auto *item = static_cast<CRPbDictionaryMenuItem *>(_items[i]);
+        if (!item->source().empty() && (i == _topItem ||
+            item->source() != static_cast<CRPbDictionaryMenuItem *>(_items[i - 1])->source())) {
+            lvRect heading = row;
+            heading.bottom = heading.top + row.height() / 3;
+            dictview::entryGroup(buf, skin->getItemSkin(), heading, dictview::name(item->source()));
+            row.top = heading.bottom;
+        }
         _items[i]->Draw(buf,row,skin->getItemSkin(),skin->getValueSkin(),i==_selectedItem);
     }
     bar.draw(buf);
@@ -4411,9 +4609,9 @@ void CRPbDictionaryMenu::showPage(bool selectLast)
     invalidateMenu();
 }
 
-bool CRPbDictionaryMenu::showSuggestionRows()
+bool CRPbDictionaryMenu::showStaticRows()
 {
-    _showingSuggestions = true;
+    _pagedFromCursor = false;
     _topItem = _selectedItem = 0;
     invalidateMenu();
     return !_items.empty();
@@ -4426,7 +4624,7 @@ bool CRPbDictionaryMenu::showSuggestions(const std::vector<stardict::Suggestion>
     for (const auto &entry : suggestions)
         addItem(new CRPbDictionaryMenuItem(this, _items.length(), entry.word.c_str(),
                                           entry.definition.c_str(), entry.match.c_str()));
-    return showSuggestionRows();
+    return showStaticRows();
 }
 #endif
 
@@ -4450,7 +4648,42 @@ bool CRPbDictionaryMenu::showSuggestions(const lString32 &query, const char *wor
         word = nextWord;
         translation = nextTranslation;
     }
-    return showSuggestionRows();
+    return showStaticRows();
+}
+
+static bool positionDictionaryEntry(const char *entryWord)
+{
+    char *query = const_cast<char *>(entryWord);
+    char *word = nullptr, *translation = nullptr;
+    return (pbLookupWordExact(query, &word, &translation) || pbLookupWord(query, &word, &translation))
+        && word && !strcmp(word, entryWord);
+}
+
+void CRPbDictionaryMenu::addEntryGroup(const lString32 &name, const PbDictionary::ArticleSnapshot &match)
+{
+    constexpr int neighborsPerSide = 3;
+    auto append = [&](const PbDictionary::ArticleSnapshot &article) {
+        addItem(new CRPbDictionaryMenuItem(this, _items.length(), article.word(), article.translation(),
+                                           nullptr, name));
+    };
+    auto nearby = [&](int (*step)(char **, char **)) {
+        std::vector<PbDictionary::ArticleSnapshot> entries;
+        if (positionDictionaryEntry(match.word())) {
+            for (int i = 0; i < neighborsPerSide; ++i) {
+                char *word = nullptr, *translation = nullptr;
+                if (!step(&word, &translation) || !word || !*word) break;
+                entries.emplace_back(word, translation);
+            }
+        }
+        return entries;
+    };
+
+    const auto previous = nearby(pbLookupPrevious);
+    for (auto entry = previous.rbegin(); entry != previous.rend(); ++entry)
+        append(*entry);
+    append(match);
+    for (const auto &entry : nearby(pbLookupNext))
+        append(entry);
 }
 
 bool CRPbDictionaryMenu::newPage(const char *firstWord, const char *firstTranslation)
@@ -4458,35 +4691,32 @@ bool CRPbDictionaryMenu::newPage(const char *firstWord, const char *firstTransla
     // These arguments may belong to a row or to a backend cursor buffer.
     PbDictionary::ArticleSnapshot first(firstWord, firstTranslation);
     if (!first.word()[0]) return false;
-    char *word = nullptr, *translation = nullptr;
-    bool positioned = pbLookupWordExact(const_cast<char *>(first.word()), &word, &translation) ||
-                      pbLookupWord(const_cast<char *>(first.word()), &word, &translation);
-    _showingSuggestions = false;
-    _entryPages.start(first, _pageItems, positioned && word && !strcmp(word, first.word()));
+    _pagedFromCursor = true;
+    _entryPages.start(first, _pageItems, positionDictionaryEntry(first.word()));
     showPage(false);
     return true;
 }
 
 bool CRPbDictionaryMenu::hasPreviousPage() const
 {
-    return _showingSuggestions ? _topItem > 0 : _entryPages.hasPreviousPage();
+    return !_pagedFromCursor ? _topItem > 0 : _entryPages.hasPreviousPage();
 }
 
 bool CRPbDictionaryMenu::hasNextPage() const
 {
-    return _showingSuggestions ? _topItem + _pageItems < _items.length() : _entryPages.hasNextPage();
+    return !_pagedFromCursor ? _topItem + _pageItems < _items.length() : _entryPages.hasNextPage();
 }
 
 dictview::Scrollbar CRPbDictionaryMenu::scrollbar()
 {
     lvRect client;
     if (!getEntriesRect(client)) return {};
-    if (_showingSuggestions)
+    if (!_pagedFromCursor)
         return dictview::Scrollbar(client, _topItem, _items.length(), _pageItems);
     return dictview::Scrollbar(client, hasPreviousPage(), hasNextPage());
 }
 
-void CRPbDictionaryMenu::seekSuggestions(int top, bool selectLast)
+void CRPbDictionaryMenu::seekRows(int top, bool selectLast)
 {
     if (top == _topItem) return;
     _topItem = top;
@@ -4499,8 +4729,8 @@ void CRPbDictionaryMenu::scrollEntries(bool forward)
 {
     if (forward ? !hasNextPage() : !hasPreviousPage())
         return;
-    if (_showingSuggestions) {
-        seekSuggestions(_topItem + (forward ? _pageItems : -_pageItems), !forward);
+    if (!_pagedFromCursor) {
+        seekRows(_topItem + (forward ? _pageItems : -_pageItems), !forward);
         return;
     }
     const bool changed = forward ? _entryPages.nextPage(_pageItems) : _entryPages.previousPage(_pageItems);
@@ -4562,7 +4792,7 @@ bool CRPbDictionaryMenu::onCommand(int command,int params)
     }
     if (_selectedItem >= 0 && _selectedItem < _items.length()) {
         CRPbDictionaryMenuItem *item = static_cast<CRPbDictionaryMenuItem *>(_items[_selectedItem]);
-        _parent->showArticle(item->getWord(),item->getTranslation(),target);
+        _parent->showArticle(item->getWord(), item->getTranslation(), target, item->source());
     }
     return true;
 }
@@ -4574,7 +4804,7 @@ void CRPbDictionaryMenu::reconfigure( int flags )
     lvRect client;
     if (getClientRect(client)) _pageItems = dictview::Entries(client).count;
     if (_items.length() == 0) return;
-    if (_showingSuggestions) {
+    if (!_pagedFromCursor) {
         _selectedItem = std::max(0, std::min(_selectedItem, _items.length() - 1));
         _topItem = _selectedItem / _pageItems * _pageItems;
         invalidateMenu();

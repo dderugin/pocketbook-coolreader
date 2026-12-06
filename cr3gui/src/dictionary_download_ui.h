@@ -21,11 +21,20 @@ static const char *dictionaryLanguageTitle(const char *language) {
     if (!strcmp(language, "English")) return _("English dictionaries");
     if (!strcmp(language, "Russian")) return _("Russian dictionaries");
     if (!strcmp(language, "Ukrainian")) return _("Ukrainian dictionaries");
+    if (!strcmp(language, "Catalan")) return _("Catalan dictionaries");
     if (!strcmp(language, "Czech")) return _("Czech dictionaries");
+    if (!strcmp(language, "Danish")) return _("Danish dictionaries");
+    if (!strcmp(language, "Finnish")) return _("Finnish dictionaries");
     if (!strcmp(language, "French")) return _("French dictionaries");
     if (!strcmp(language, "German")) return _("German dictionaries");
+    if (!strcmp(language, "Greek")) return _("Greek dictionaries");
+    if (!strcmp(language, "Dutch")) return _("Dutch dictionaries");
+    if (!strcmp(language, "Italian")) return _("Italian dictionaries");
     if (!strcmp(language, "Polish")) return _("Polish dictionaries");
+    if (!strcmp(language, "Portuguese")) return _("Portuguese dictionaries");
     if (!strcmp(language, "Spanish")) return _("Spanish dictionaries");
+    if (!strcmp(language, "Swedish")) return _("Swedish dictionaries");
+    if (!strcmp(language, "Turkish")) return _("Turkish dictionaries");
     return language;
 }
 static void dictionaryPoll();
@@ -91,7 +100,11 @@ static void dictionaryOffer() {
     if (dictui::state != dictui::Scheduled || !dictui::selected) return;
     const cr3dict::Entry &entry = *dictui::selected;
     if (cr3dict::installed(dictui::directory, entry)) {
-        dictionaryReset(); dictionaryResult(ICON_INFORMATION, _("Ready to use offline. Open Dictionary, then tap its name to select this dictionary.")); return;
+        std::string details = std::string(pbDictionaryDownloadLabel(entry)) + "\n" +
+            (!strcmp(entry.format, "stardict") ? "StarDict" : "PocketBook") + " · " +
+            cr3dict::sizeLabel(entry.installedSize ? entry.installedSize : entry.size) + "\n\n" +
+            _("Ready to use offline. Open Dictionary, then tap its name to select this dictionary.") + "\n\n" + entry.credit;
+        dictionaryReset(); dictionaryResult(ICON_INFORMATION, details); return;
     }
     dictui::state = dictui::Confirming;
     std::string text = std::string(pbDictionaryDownloadLabel(entry)) + "\n" + cr3dict::sizeLabel(entry.size) +
@@ -167,10 +180,17 @@ static void dictionaryPoll() {
 }
 class CRDictionaryDownloadItem : public CRMenuItem {
     const cr3dict::Entry &_entry;
+    bool _showFormat;
 public:
-    CRDictionaryDownloadItem(CRMenu *parent, int id, const cr3dict::Entry &entry)
-        : CRMenuItem(parent, id, Utf8ToUnicode(pbDictionaryDownloadLabel(entry)), LVImageSourceRef(), LVFontRef()), _entry(entry) {}
+    CRDictionaryDownloadItem(CRMenu *parent, int id, const cr3dict::Entry &entry, bool showFormat = false)
+        : CRMenuItem(parent, id, Utf8ToUnicode(pbDictionaryDownloadLabel(entry)), LVImageSourceRef(), LVFontRef()),
+          _entry(entry), _showFormat(showFormat) {}
     virtual lString32 getSubmenuValue() {
+        if (_showFormat) {
+            const char *format = !strcmp(_entry.format, "stardict") ? "StarDict" : "PocketBook";
+            return Utf8ToUnicode((std::string(format) + " · " +
+                cr3dict::sizeLabel(_entry.installedSize ? _entry.installedSize : _entry.size)).c_str());
+        }
         return cr3dict::installed(dictui::directory, _entry) ? lString32(_("Installed")) :
             Utf8ToUnicode((std::string(_("Download")) + " · " + cr3dict::sizeLabel(_entry.size)).c_str());
     }
@@ -180,19 +200,57 @@ public:
     }
     virtual int onSelect() { pbOfferDictionaryDownload(_entry); return 1; }
 };
+
+class CRInstalledDictionariesMenu : public CRMenu {
+protected:
+    bool onItemSelect(int index, int param) override {
+        if (index >= 0 && index < _items.length() && _items[index]->getId() == -1)
+            return true;
+        return CRMenu::onItemSelect(index, param);
+    }
+public:
+    CRInstalledDictionariesMenu(CRMenu *parent, int id)
+        : CRMenu(parent->getWindowManager(), parent, id, _("Installed dictionaries"), "",
+                 LVFontRef(), parent->getValueFont(), CRPropRef()) {
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+    }
+    int onSelect() override {
+        invalidateControls();
+        _items.clear();
+        _topItem = 0;
+        _selectedItem = -1;
+        for (const auto &entry : cr3dict::catalog) {
+            if (pbDictionaryDownloadInstalled(entry))
+                addItem(new CRDictionaryDownloadItem(this, _items.length(), entry, true));
+        }
+        if (_items.empty())
+            addItem(new CRMenuItem(this, -1, _("No downloaded dictionaries"), LVImageSourceRef(), LVFontRef()));
+        reconfigure(0);
+        getWindowManager()->activateWindow(this);
+        return 1;
+    }
+};
+
 class CRDictionaryDownloadsMenu : public CRMenu {
     const char *_language;
     const char *_format;
 public:
-    CRDictionaryDownloadsMenu(CRMenu *parent,int id,const char *language=NULL,const char *format="stardict")
+    CRDictionaryDownloadsMenu(CRMenu *parent,int id,const char *language=NULL,const char *format="stardict",
+                              bool browse = false)
         : CRMenu(parent->getWindowManager(),parent,id,
-                 !language ? lString32(_("Dictionaries")) : !strcmp(format,"pocketbook") ? lString32(_("PocketBook versions")) :
+                 !language ? lString32(browse ? _("Browse by language") : _("Dictionaries")) :
+                    !strcmp(format,"pocketbook") ? lString32(_("PocketBook versions")) :
                     lString32(dictionaryLanguageTitle(language)), "",
                  LVFontRef(),parent->getValueFont(),CRPropRef()), _language(language),_format(format) {
         setSkinName(lString32("#settings")); setAccelerators(parent->getAccelerators());
-        if (!language) {
+        if (!language && !browse) {
+            addItem(new CRInstalledDictionariesMenu(this, 0));
+            addItem(new CRDictionaryDownloadsMenu(this, 1, nullptr, "stardict", true));
+        } else if (!language) {
             const char *languages[] = {"English", "Russian", "Ukrainian", "Czech",
-                                       "French", "German", "Polish", "Spanish"};
+                                       "Catalan", "Danish", "Dutch", "Finnish", "French", "German", "Greek", "Italian", "Polish",
+                                       "Portuguese", "Spanish", "Swedish", "Turkish"};
             int id = 0;
             for (const char *source : languages)
                 addItem(new CRDictionaryDownloadsMenu(this, id++, source));

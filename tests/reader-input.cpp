@@ -3,6 +3,8 @@
 #include "../cr3gui/src/cr3pocketbook.cpp"
 #undef main
 
+#include "../cr3gui/src/recentdlg.h"
+
 #include <chrono>
 #include <map>
 #include <vector>
@@ -136,6 +138,71 @@ static void checkPageTurns(CRPocketBookWindowManager &wm, LVDocView &view)
     main_handler(EVT_POINTERDOWN, 150, y);
     main_handler(EVT_POINTERUP, 150, y);
     CHECK(view.getCurPage() == 0 && fullUpdates + softUpdates == firstPageUpdates);
+}
+
+static void checkTouchScreen(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    LVDocView &view = *reader.getDocView();
+    CRPropRef props = reader.getProps();
+    const int page = view.getCurPage();
+    const int width = wm.getScreen()->getWidth();
+    const int x = width - 150;
+    const int y = wm.getScreen()->getHeight() / 2;
+    const int lookups = pointLookups;
+    const auto tap = [](int x, int y, bool longTap = false) {
+        main_handler(EVT_POINTERDOWN, x, y);
+        if (longTap) main_handler(EVT_POINTERLONG, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+    };
+
+    const char *shortAction = PROP_TAP_ZONE_ACTION "3";
+    const char *longAction = PROP_TAP_ZONE_ACTION_LONG "5";
+    const auto oldShort = props->getStringDef(shortAction);
+    const auto oldLong = props->getStringDef(longAction);
+    props->setString(shortAction, "PB_TOGGLE_TOUCH_INPUT");
+    props->setString(longAction, "PB_TOGGLE_TOUCH_INPUT");
+
+    auto statusPixels = [&] {
+        lvRect header;
+        view.getPageHeaderRectangle(page, header);
+        CHECK(!header.isEmpty());
+        LVGrayDrawBuf strip(header.width(), header.height(), 8);
+        strip.Clear(0xffffff);
+        view.drawPageHeader(&strip, lvRect(0, 0, strip.GetWidth(), strip.GetHeight()),
+                            page, PGHDR_PAGE_NUMBER, view.getPageCount());
+        return std::string(reinterpret_cast<const char *>(strip.GetScanLine(0)),
+                           strip.GetRowSize() * strip.GetHeight());
+    };
+    const auto enabledStatus = statusPixels();
+    tap(width / 2, y, true);
+    CHECK(statusPixels() != enabledStatus);
+    tap(x, y);
+    main_handler(EVT_POINTERDOWN, 150, y);
+    main_handler(EVT_POINTERUP, x, y);
+    main_handler(EVT_POINTERDOWN, x, 150);
+    main_handler(EVT_MTSYNC, 0, 2);
+    main_handler(EVT_POINTERUP, x, 150);
+    tap(x, y, true);
+    CHECK(view.getCurPage() == page && pointLookups == lookups);
+    CHECK(touchPointing == 0 && wm.getTopVisibleWindow() == &reader);
+
+    tap(width / 2, y, true);
+    CHECK(statusPixels() == enabledStatus);
+    tap(width / 2, y, true);
+    main_handler(EVT_NEXTPAGE, 0, 0);
+    CHECK(view.getCurPage() == page + 1);
+    tap(width / 2, y, true);
+    tap(x, y);
+    CHECK(view.getCurPage() == page + 2);
+
+    tap(x, 150);
+    tap(x, y);
+    CHECK(view.getCurPage() == page + 2);
+    tap(x, 150);
+    tap(x, y);
+    CHECK(view.getCurPage() == page + 3);
+    props->setString(shortAction, oldShort);
+    props->setString(longAction, oldLong);
 }
 
 static void checkRotation(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
@@ -411,6 +478,134 @@ static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBook
     puts("PASS: definition scrolling, entry browsing, and suggestion scrolling open the expected words");
 }
 
+static void checkMergedDictionaryLookup(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    reader.getProps()->setString(PROP_POCKETBOOK_DICT, U"Preferred definitions (StarDict)");
+    TestDictionaryDialog panel(&wm, &reader, lString8());
+    auto &dictionary = panel.dictionary();
+    dictionary.translate(U"combined");
+    auto text = [&] { return dictionary.getDocView()->getDocument()->getRootNode()->getText(); };
+    const lString32 combined = text();
+    const int first = combined.pos(U"Preferred definition.");
+    const int firstLabel = combined.pos(U"Preferred definitions (StarDict)");
+    const int second = combined.pos(U"Second definition.");
+    const int secondLabel = combined.pos(U"Other <dictionary> & notes (StarDict)");
+    CHECK(firstLabel >= 0 && first > firstLabel && secondLabel > first && second > secondLabel);
+    LVDocView *article = dictionary.getDocView();
+    article->setFontSize(34);
+    dictionary.draw();
+    CHECK(article->getPageCount() > 1);
+    const auto firstPage = article->getPageDocumentRange(0);
+    CHECK(!firstPage.isNull() && firstPage->getRangeText().pos(U"Preferred definitions (StarDict)") >= 0);
+    auto tapEntries = [&](bool toolbar) {
+        reader.getProps()->setBool(PROP_POCKETBOOK_DICT_TOOLBAR, toolbar);
+        dictionary.setRect(dictionary.getRect());
+        dictionary.reconfigure(0);
+        dictionary.draw();
+        lvRect title;
+        CHECK(dictionary.getTitleRect(title));
+        const auto button = dictview::Header(title, toolbar, true).buttons[PB_DICT_ARTICLE_LIST];
+        const int x = (button.left + button.right) / 2;
+        const int y = (button.top + button.bottom) / 2;
+        CHECK(!dictionary.isArticleListActive());
+        CHECK(panel.onTouchEvent(x, y, CRTOUCH_DOWN));
+        CHECK(panel.onTouchEvent(x, y, CRTOUCH_UP));
+        CHECK(dictionary.isArticleListActive());
+    };
+    tapEntries(false);
+    CHECK(dictionary.onCommand(PB_CMD_DOWN, 0));
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    CHECK(text().pos(U"Only in the preferred dictionary.") >= 0);
+
+    dictionary.translate(U"combined");
+    tapEntries(true);
+    // Two rows from the preferred dictionary, followed by the other dictionary's previous word.
+    CHECK(dictionary.onCommand(PB_CMD_DOWN, 0));
+    CHECK(dictionary.onCommand(PB_CMD_DOWN, 0));
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    CHECK(text().pos(U"Previous word in the other dictionary.") >= 0);
+
+    dictionary.translate(U"combined");
+    tapEntries(false);
+    for (int i = 0; i < 3; ++i)
+        CHECK(dictionary.onCommand(PB_CMD_DOWN, 0));
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    CHECK(text().pos(U"Second definition.") >= 0 && text().pos(U"Preferred definition.") < 0);
+
+    dictionary.translate(U"secondary");
+    CHECK(text().pos(U"Only in the other dictionary.") >= 0);
+    tapEntries(true);
+    CHECK(dictionary.onCommand(PB_CMD_UP, 1));
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    CHECK(text().pos(U"Second definition.") >= 0);
+
+    dictionary.translate(U"primary");
+    CHECK(text().pos(U"Only in the preferred dictionary.") >= 0);
+    dictionary.translate(U"combined");
+    const auto restored = text();
+    const int preferred = restored.pos(U"Preferred definition.");
+    CHECK(preferred >= 0 && preferred < restored.pos(U"Second definition."));
+
+    dictionary.translate(U"missing");
+    CHECK(!dictionary.isArticleListActive());
+    reader.getProps()->setBool(PROP_POCKETBOOK_DICT_TOOLBAR, false);
+}
+
+static void checkCustomTapActions(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    LVDocView &view = *reader.getDocView();
+    lString8 book("<FictionBook><body>");
+    for (int chapter = 1; chapter <= 3; ++chapter) {
+        book << "<section><title><p>Chapter " << chapter << "</p></title>";
+        for (int paragraph = 0; paragraph < 80; ++paragraph)
+            book << "<p>Text of paragraph " << paragraph << ".</p>";
+        book << "</section>";
+    }
+    book << "</body></FictionBook>";
+    CHECK(view.LoadDocument(LVCreateStringStream(book), U"navigation-taps.fb2"));
+    reader.setDirty();
+    wm.update(true);
+
+    CRPropRef props = reader.getProps();
+    props->setString(PROP_TAP_ZONE_ACTION "6", "NEXT_CHAPTER");
+    props->setString(PROP_TAP_ZONE_ACTION_LONG "4", "PREVIOUS_CHAPTER");
+    props->setString(PROP_TAP_ZONE_ACTION "5", "HISTORY_BACK");
+    const int width = wm.getScreen()->getWidth();
+    const int y = wm.getScreen()->getHeight() / 2;
+    auto tap = [y](int x, bool longTap = false) {
+        main_handler(EVT_POINTERDOWN, x, y);
+        if (longTap)
+            main_handler(EVT_POINTERLONG, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+    };
+
+    tap(width - 150);
+    const int secondChapter = view.getCurPage();
+    CHECK(secondChapter > 1);
+    tap(width - 150);
+    const int thirdChapter = view.getCurPage();
+    CHECK(thirdChapter > secondChapter + 1 && thirdChapter < view.getPageCount() - 1);
+    tap(150, true);
+    CHECK(view.getCurPage() == secondChapter);
+    tap(width / 2);
+    CHECK(view.getCurPage() == thirdChapter);
+
+    props->setString(PROP_TAP_ZONE_ACTION "5", "PB_TOGGLE_BOOKMARK");
+    props->setString(PROP_TAP_ZONE_ACTION_LONG "5", "PB_TOGGLE_BOOKMARK");
+    CHECK(!view.currentPageIsBookmarked());
+    tap(width / 2);
+    CHECK(view.currentPageIsBookmarked());
+    tap(width / 2, true);
+    CHECK(!view.currentPageIsBookmarked() && view.getCurPage() == thirdChapter);
+
+    props->setString(PROP_TAP_ZONE_ACTION "5", "RECENT_BOOKS");
+    tap(width / 2);
+    auto *recentBooks = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
+    CHECK(recentBooks);
+    CHECK(recentBooks->onCommand(MCMD_CANCEL, 0));
+    CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == thirdChapter);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 5);
@@ -441,8 +636,11 @@ int main(int argc, char **argv)
     CHECK(view.getPageCount() >= 14);
     checkPageTurns(*wm, view);
     checkRotation(*wm, *reader);
+    checkTouchScreen(*wm, *reader);
     checkSearch(*wm, *reader, argv[3]);
     checkDictionaryScrolling(*wm, *reader);
+    checkMergedDictionaryLookup(*wm, *reader);
+    checkCustomTapActions(*wm, *reader);
     CHECK(view.LoadDocument(argv[4]));
     reader->setDirty();
     wm->update(true);

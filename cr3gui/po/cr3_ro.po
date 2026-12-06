@@ -400,6 +400,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Şterge semn de carte"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Adaugă sau elimină semnul de carte"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Mergi la citat"
@@ -1396,6 +1400,10 @@ msgstr "Roteşte"
 msgid "Page turn angle"
 msgstr "Unghi întoarcere pagină"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Activează sau dezactivează comenzile tactile"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Acțiune la atingere"
@@ -1567,7 +1575,7 @@ msgid "Forward in move history"
 msgstr "Înainte în istoricul de mutări"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Înapoi în istoricul de mutări"
 
 #: ../src/viewdlg.cpp:532
@@ -1795,11 +1803,11 @@ msgid "Forward by 10 Pages"
 msgstr "Înainte 10 pagini"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Capitolul următor"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Capitolul anterior"
 
 #: ../src/viewdlg.cpp:628
@@ -2722,3 +2730,351 @@ msgstr "Limba dispozitivului"
 
 msgid "Could not change the interface language."
 msgstr "Nu s-a putut schimba limba interfeței."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Dicționare instalate"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Nu există dicționare descărcate"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Răsfoiește după limbă"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Dicționare · Neerlandeză"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Neerlandeză · definiții"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Engleză → Neerlandeză"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Neerlandeză → Engleză"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Dicționare · Italiană"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Italiană · definiții"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Engleză → Italiană"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Italiană → Engleză"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Dicționare · Portugheză"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Portugheză · definiții"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Engleză → Portugheză"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Portugheză → Engleză"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Dicționare · Greacă"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Greacă · definiții"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Engleză → Greacă"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Greacă → Engleză"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Dicționare · Suedeză"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Suedeză · definiții"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Engleză → Suedeză"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Suedeză → Engleză"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Dicționare · Turcă"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Turcă · definiții"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Engleză → Turcă"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Turcă → Engleză"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Dicționare · Catalană"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Catalană · definiții"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Engleză → Catalană"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Catalană → Engleză"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Dicționare · Daneză"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Daneză · definiții"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Engleză → Daneză"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Daneză → Engleză"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Dicționare · Finlandeză"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Finlandeză · definiții"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Engleză → Finlandeză"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Finlandeză → Engleză"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Navigare"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Cărți și semne de carte"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Căutare și dicționare"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Afișaj"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Meniuri și comenzi"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Dispozitiv"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Lasă această zonă inactivă."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Închide CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Avansează o pagină."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Avansează zece pagini."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Revino cu o pagină."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Revino cu zece pagini."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Mărește textul cărții."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Micșorează textul cărții."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Deschide pozițiile de lectură salvate."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Redeschide o carte citită recent."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Deschide meniul CoolReader."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Afișează versiunea CoolReader."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Caută text în această carte."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Caută un cuvânt în dicționare."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Deschide preferințele de lectură."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Introdu un număr de pagină."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Urmează un link din carte."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Mergi la capitolul anterior."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Mergi la capitolul următor."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Revino la poziția de dinaintea saltului."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Mergi la începutul cărții."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Mergi la sfârșitul cărții."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Alege un fragment de salvat."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Alege mărimea textului."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Afișează scurtăturile de lectură."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Deschide ecranul de pornire PocketBook."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Răsfoiește capitolele acestei cărți."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Reglează iluminarea ecranului."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Reîmprospătează ecranul pentru a șterge urmele."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Inversează culorile deschise și închise."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Afișează sau ascunde starea lecturii."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Salvează pagina curentă."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Șterge semnul de carte al acestei pagini."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Adaugă sau șterge semnul de carte al acestei pagini."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Repetă gestul pentru a reactiva comenzile tactile."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Pune lectura pe pauză și intră în așteptare."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Comută între aplicațiile deschise."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Afișează sau ascunde panoul de sistem."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Blochează PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Caută o versiune mai nouă de CoolReader."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Deschide panoul de sistem PocketBook."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Pornește sau oprește iluminarea ecranului."

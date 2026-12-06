@@ -16,7 +16,7 @@ def create(out):
              ('kočka', 'cat'), ('markup', '<tag> & text'), ('дом', 'жилище'), ('слово', 'word')]
     words.sort(key=lambda p: (p[0].lower().encode() if p[0].isascii() else p[0].encode(), p[0].encode()))
 
-    def make(name, compressed=False, wide=False, sequence='h', records=words):
+    def make(name, compressed=False, wide=False, sequence='h', records=words, title='Test dictionary'):
         directory = root / name
         directory.mkdir(parents=True)
         data, index = bytearray(), bytearray()
@@ -44,7 +44,7 @@ def create(out):
             (directory / 'test.idx').write_bytes(index)
         if syn:
             (directory / 'test.syn').write_bytes(syn)
-        text = ("StarDict's dict ifo file\nversion=3.0.0\nbookname=Test dictionary\n" +
+        text = (f"StarDict's dict ifo file\nversion=3.0.0\nbookname={title}\n" +
                 f'wordcount={len(records)}\nidxfilesize={len(index)}\nidxoffsetbits={64 if wide else 32}\n')
         if sequence:
             text += 'sametypesequence=' + sequence + '\n'
@@ -61,6 +61,15 @@ def create(out):
     make('scroll-storage/system/dictionaries/navigation', records=[
         ('anchor', '<p>A long definition continues across several pages.</p>' * 30),
         *((f'word{i:02}', f'<p>Definition {i:02}.</p>') for i in range(12)),
+    ])
+    make('scroll-storage/system/dictionaries/lookup-first', title='Preferred definitions', records=[
+        ('combined', '<p>Preferred definition.</p>' + '<p>A long first entry spans several pages.</p>' * 30),
+        ('primary', '<p>Only in the preferred dictionary.</p>'),
+    ])
+    make('scroll-storage/system/dictionaries/lookup-second', title='Other <dictionary> & notes', records=[
+        ('before', '<p>Previous word in the other dictionary.</p>'),
+        ('combined', '<p>Second definition.</p>'),
+        ('secondary', '<p>Only in the other dictionary.</p>'),
     ])
     make('fields', sequence='tm', records=[('word', 'phonetic\0<meaning>')])
     make('typed', sequence='', records=[('word', 'h<b>rich</b>\0mplain\0')])

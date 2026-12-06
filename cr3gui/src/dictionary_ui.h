@@ -182,6 +182,11 @@ inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lStr
         if (active && selected==i) buf.InvertRect(r.left+2,r.top+2,r.right-2,r.bottom-2);
     }
 }
+inline void entryGroup(LVDrawBuf &buf, CRRectSkinRef skin, const lvRect &rc, const lString32 &name) {
+    buf.FillRect(rc, 0xeeeeee);
+    label(buf, skin, rc, name, std::min(22, rc.height() - 3), true);
+    buf.FillRect(rc.left, rc.bottom - 1, rc.right, rc.bottom, 0xaaaaaa);
+}
 inline void entry(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &word,const lString32 &preview,bool selected) {
     buf.FillRect(rc,0xffffff);
     lvRect title(rc),detail(rc); title.bottom=rc.top+rc.height()/2; detail.top=title.bottom;
@@ -216,27 +221,54 @@ inline lString32 name(lString32 raw, const char **code = nullptr) {
         const char *original;
         const char *label;
     } names[] = {
+        {"ca-ca", "reader.dict CA", _("Catalan definitions")},
+        {"ca-en", "català-English FreeDict+WikDict dictionary", _("Catalan → English")},
         {"cs-cs", "reader.dict CS", _("Czech definitions")},
         {"cs-en", "čeština-English FreeDict+WikDict dictionary", _("Czech → English")},
         {"cs-ru", "čeština-Русский FreeDict+WikDict dictionary", _("Czech → Russian")},
+        {"da-da", "reader.dict DA", _("Danish definitions")},
+        {"da-en", "dansk-English FreeDict+WikDict dictionary (da-en)", _("Danish → English")},
         {"de-de", "reader.dict DE", _("German definitions")},
         {"de-en", "Deutsch-English FreeDict+WikDict dictionary (de-en)", _("German → English")},
+        {"el-el", "reader.dict EL", _("Greek definitions")},
+        {"el-en", "ελληνικά-English FreeDict+WikDict dictionary (el-en)", _("Greek → English")},
+        {"nl-nl", "reader.dict NL", _("Dutch definitions")},
+        {"nl-en", "Nederlands-English FreeDict+WikDict dictionary (nl-en)", _("Dutch → English")},
         {"en-en", "reader.dict EN", _("English definitions")},
+        {"en-ca", "English-català FreeDict+WikDict dictionary", _("English → Catalan")},
         {"en-cs", "English-čeština FreeDict+WikDict dictionary", _("English → Czech")},
+        {"en-da", "English-dansk FreeDict+WikDict dictionary (en-da)", _("English → Danish")},
         {"en-de", "English-Deutsch FreeDict+WikDict dictionary (en-de)", _("English → German")},
+        {"en-el", "English-ελληνικά FreeDict+WikDict dictionary (en-el)", _("English → Greek")},
+        {"en-nl", "English-Nederlands FreeDict+WikDict dictionary (en-nl)", _("English → Dutch")},
         {"en-es", "English-español FreeDict+WikDict dictionary (en-es)", _("English → Spanish")},
+        {"en-fi", "English-suomi FreeDict+WikDict dictionary (en-fi)", _("English → Finnish")},
         {"en-fr", "English-français FreeDict+WikDict dictionary (en-fr)", _("English → French")},
+        {"en-it", "English-italiano FreeDict+WikDict dictionary (en-it)", _("English → Italian")},
         {"en-pl", "English-język polski FreeDict+WikDict dictionary (en-pl)", _("English → Polish")},
+        {"en-pt", "English-português FreeDict+WikDict dictionary (en-pt)", _("English → Portuguese")},
         {"en-ru", "English-Русский FreeDict+WikDict dictionary (en-ru)", _("English → Russian")},
+        {"en-sv", "English-Svenska FreeDict+WikDict dictionary (en-sv)", _("English → Swedish")},
+        {"en-tr", "English-Türkçe FreeDict+WikDict dictionary (en-tr)", _("English → Turkish")},
         {"es-es", "reader.dict ES", _("Spanish definitions")},
         {"es-en", "español-English FreeDict+WikDict dictionary (es-en)", _("Spanish → English")},
+        {"fi-fi", "reader.dict FI", _("Finnish definitions")},
+        {"fi-en", "suomi-English FreeDict+WikDict dictionary (fi-en)", _("Finnish → English")},
         {"fr-fr", "reader.dict FR", _("French definitions")},
         {"fr-en", "français-English FreeDict+WikDict dictionary (fr-en)", _("French → English")},
+        {"it-it", "reader.dict IT", _("Italian definitions")},
+        {"it-en", "italiano-English FreeDict+WikDict dictionary (it-en)", _("Italian → English")},
         {"pl-pl", "reader.dict PL", _("Polish definitions")},
         {"pl-en", "język polski-English FreeDict+WikDict dictionary (pl-en)", _("Polish → English")},
+        {"pt-pt", "reader.dict PT", _("Portuguese definitions")},
+        {"pt-en", "português-English FreeDict+WikDict dictionary (pt-en)", _("Portuguese → English")},
         {"ru-ru", "reader.dict RU", _("Russian definitions")},
         {"ru-cs", "Русский-čeština FreeDict+WikDict dictionary", _("Russian → Czech")},
         {"ru-en", "Русский-English FreeDict+WikDict dictionary (ru-en)", _("Russian → English")},
+        {"sv-sv", "reader.dict SV", _("Swedish definitions")},
+        {"sv-en", "Svenska-English FreeDict+WikDict dictionary (sv-en)", _("Swedish → English")},
+        {"tr-tr", "reader.dict TR", _("Turkish definitions")},
+        {"tr-en", "Türkçe-English FreeDict+WikDict dictionary (tr-en)", _("Turkish → English")},
         {"uk-uk", "reader.dict UK", _("Ukrainian definitions")},
     };
     for (const auto &name : names) {
@@ -269,31 +301,45 @@ inline lString32 primaryLanguage(lString32 language) {
     if (sep < 0) sep = language.pos(U"_");
     if (sep >= 0) language = language.substr(0, sep);
     if (language == "eng") return lString32("en");
+    if (language == "cat") return lString32("ca");
     if (language == "ces" || language == "cze") return lString32("cs");
+    if (language == "dan") return lString32("da");
     if (language == "deu" || language == "ger") return lString32("de");
+    if (language == "ell" || language == "gre") return lString32("el");
     if (language == "spa") return lString32("es");
+    if (language == "fin") return lString32("fi");
     if (language == "fra" || language == "fre") return lString32("fr");
+    if (language == "ita") return lString32("it");
+    if (language == "nld" || language == "dut") return lString32("nl");
     if (language == "pol") return lString32("pl");
+    if (language == "por") return lString32("pt");
     if (language == "rus") return lString32("ru");
+    if (language == "swe") return lString32("sv");
+    if (language == "tur") return lString32("tr");
     if (language == "ukr") return lString32("uk");
     return language;
 }
 inline lString32 queryLanguage(lString32 word, lString32 bookLanguage, const lString32 &from, const lString32 &to) {
     word.lowercase();
-    bool latin = false, cyrillic = false, russian = false, ukrainian = false;
+    bool latin = false, cyrillic = false, greek = false, russian = false, ukrainian = false;
     for (int i = 0; i < word.length(); ++i) {
         lChar32 ch = word[i];
         latin |= (ch >= U'a' && ch <= U'z') || ((ch >= 0x00c0 && ch <= 0x024f) && (lGetCharProps(ch) & CH_PROP_ALPHA));
         cyrillic |= ch >= 0x0400 && ch <= 0x052f;
+        greek |= ((ch >= 0x0370 && ch <= 0x03ff) || (ch >= 0x1f00 && ch <= 0x1fff)) &&
+                 (lGetCharProps(ch) & CH_PROP_ALPHA);
         russian |= ch == U'ы' || ch == U'э' || ch == U'ё' || ch == U'ъ';
         ukrainian |= ch == U'і' || ch == U'ї' || ch == U'є' || ch == U'ґ';
     }
-    if (latin == cyrillic || (russian && ukrainian)) return lString32();
+    if (greek && !latin && !cyrillic) return lString32("el");
+    if (greek || latin == cyrillic || (russian && ukrainian)) return lString32();
     if (russian || ukrainian) return lString32(russian ? "ru" : "uk");
     for (const lString32 &language : {primaryLanguage(bookLanguage), from, to}) {
         if (cyrillic ? (language == "ru" || language == "uk") :
-            (language == "en" || language == "cs" || language == "de" ||
-             language == "es" || language == "fr" || language == "pl"))
+            (language == "en" || language == "ca" || language == "cs" || language == "da" || language == "de" ||
+             language == "es" || language == "fi" || language == "fr" || language == "it" ||
+             language == "nl" || language == "pl" || language == "pt" ||
+             language == "sv" || language == "tr"))
             return language;
     }
     return lString32();

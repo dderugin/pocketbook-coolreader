@@ -166,6 +166,12 @@ extern const int gDOMVersionCurrent;
 #define PT_DIR_SCAN_FORWARD_LOGICAL_LAST     3
 
 
+// Rect context flags for getRectEx()
+#define RECT_CTX_NONE           0x00  // No context
+#define RECT_CTX_IS_RTL         0x01  // Character is in RTL word/segment
+#define RECT_CTX_IN_BIDI_LINE   0x02  // Character is in a BiDi line
+#define RECT_CTX_IN_RTL_PARA    0x04  // Character is in a RTL paragraph
+
 //#if BUILD_LITE!=1
 /// final block cache
 typedef LVRef<LFormattedText> LFormattedTextRef;
@@ -1596,10 +1602,10 @@ public:
 	}
 //#if BUILD_LITE!=1
     /// returns caret rectangle for pointer inside formatted document
-    bool getRect(lvRect & rect, bool extended=false, bool adjusted=false) const;
+    bool getRect(lvRect & rect, bool extended=false, bool adjusted=false, int * ctxFlags=nullptr) const;
     /// returns glyph rectangle for pointer inside formatted document considering paddings and borders
     /// (with adjusted=true, adjust for left and right side bearing of the glyph, for cleaner highlighting)
-    bool getRectEx(lvRect & rect, bool adjusted=false) const { return getRect(rect, true, adjusted); }
+    bool getRectEx(lvRect & rect, bool adjusted=false, int * ctxFlags=nullptr) const { return getRect(rect, true, adjusted, ctxFlags); }
     /// returns coordinates of pointer inside formatted document
     lvPoint toPoint( bool extended=false ) const;
 //#endif

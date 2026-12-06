@@ -398,6 +398,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "מחק סימנייה"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "הוספה או הסרה של סימנייה"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "ללכת לציטוט"
@@ -1397,6 +1401,10 @@ msgstr "לסובב"
 msgid "Page turn angle"
 msgstr "זווית סיבוב עמוד"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "הפעלה או כיבוי של קלט מגע"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "פעולה בהקשה"
@@ -1568,7 +1576,7 @@ msgid "Forward in move history"
 msgstr "ללכת קדימה בהיסטוריית הניווט"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "אחורה בהיסטוריה"
 
 #: ../src/viewdlg.cpp:532
@@ -1796,11 +1804,11 @@ msgid "Forward by 10 Pages"
 msgstr "קדימה ב-10 עמודים"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "הפרק הבא"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "הפרק הקודם"
 
 #: ../src/viewdlg.cpp:628
@@ -2692,3 +2700,351 @@ msgstr "לא ניתן לשנות את שפת הממשק."
 
 #~ msgid "Disable"
 #~ msgstr "השבת"
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "מילונים מותקנים"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "אין מילונים שהורדו"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "עיון לפי שפה"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "מילונים · הולנדית"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "הולנדית · הגדרות"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "אנגלית → הולנדית"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "הולנדית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "מילונים · איטלקית"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "איטלקית · הגדרות"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "אנגלית → איטלקית"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "איטלקית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "מילונים · פורטוגזית"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "פורטוגזית · הגדרות"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "אנגלית → פורטוגזית"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "פורטוגזית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "מילונים · יוונית"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "יוונית · הגדרות"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "אנגלית → יוונית"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "יוונית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "מילונים · שוודית"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "שוודית · הגדרות"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "אנגלית → שוודית"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "שוודית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "מילונים · טורקית"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "טורקית · הגדרות"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "אנגלית → טורקית"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "טורקית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "מילונים · קטלאנית"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "קטלאנית · הגדרות"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "אנגלית → קטלאנית"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "קטלאנית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "מילונים · דנית"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "דנית · הגדרות"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "אנגלית → דנית"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "דנית → אנגלית"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "מילונים · פינית"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "פינית · הגדרות"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "אנגלית → פינית"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "פינית → אנגלית"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "ניווט"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "ספרים וסימניות"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "חיפוש ומילונים"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "תצוגה"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "תפריטים ופקדים"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "מכשיר"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "השארת אזור זה ללא פעולה."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "סגירת CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "מעבר עמוד אחד קדימה."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "מעבר עשרה עמודים קדימה."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "חזרה עמוד אחד לאחור."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "חזרה עשרה עמודים לאחור."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "הגדלת הטקסט בספר."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "הקטנת הטקסט בספר."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "פתיחת מיקומי קריאה שמורים."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "פתיחה חוזרת של ספר שנקרא לאחרונה."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "פתיחת התפריט של CoolReader."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "הצגת הגרסה של CoolReader."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "חיפוש טקסט בספר זה."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "חיפוש מילה במילונים."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "פתיחת העדפות הקריאה."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "הזנת מספר עמוד."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "פתיחת קישור בספר."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "מעבר לפרק הקודם."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "מעבר לפרק הבא."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "חזרה למיקום שלפני הדילוג."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "מעבר לתחילת הספר."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "מעבר לסוף הספר."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "בחירת קטע לשמירה."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "בחירת גודל הטקסט."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "הצגת קיצורים לפעולות קריאה."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "פתיחת מסך הבית של PocketBook."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "עיון בפרקי הספר."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "כוונון תאורת המסך."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "רענון המסך להסרת שאריות תמונה."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "החלפה בין צבעים בהירים לכהים."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "הצגה או הסתרה של מצב הקריאה."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "שמירת העמוד הנוכחי."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "הסרת הסימנייה בעמוד זה."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "הוספה או הסרה של סימנייה בעמוד זה."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "חזרה על המחווה להפעלה מחדש של המגע."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "השהיית הקריאה ומעבר להמתנה."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "מעבר בין יישומים פועלים."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "הצגה או הסתרה של לוח המערכת."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "נעילת ה-PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "בדיקה אם יש גרסה חדשה של CoolReader."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "פתיחת לוח המערכת של PocketBook."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "הפעלה או כיבוי של תאורת המסך."

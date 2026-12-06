@@ -377,6 +377,7 @@ private:
     int m_battery_state;
     int m_battery_charging_conn;
     int m_battery_charge_level;
+    bool m_touchInputDisabled = false;
     int m_frontlightEnabled = -1, m_frontlightBrightness = -1, m_frontlightTemperature = -1;
     int m_requested_font_size;
     int m_font_size; // = m_requested_font_size, possibly scaled according to DPI
@@ -790,6 +791,7 @@ public:
     /// returns section bounds, in 1/100 of percent
     LVArray<int> & getSectionBounds( int max_count = 10000, int depth = 32, bool for_external_update=false );
     /// sets battery state
+    void setTouchInputDisabled(bool disabled);
     bool setFrontlightState(int enabled,int brightness,int temperature);
     lString32 getFrontlightStatusText() const;
     int drawFrontlightStatus(LVDrawBuf *buf,const lvRect &rc,int texty);

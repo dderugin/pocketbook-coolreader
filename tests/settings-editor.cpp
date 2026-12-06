@@ -23,7 +23,9 @@ void OTA_showVersion() {}
 CRMenu *pbCreateDictionaryDownloadsMenu(CRMenu *parent,int id) {
     return new CRMenu(parent->getWindowManager(),parent,id,"Dictionaries","",LVFontRef(),LVFontRef());
 }
-const char *getCommandName(int, int) { return "Action"; }
+const char *getCommandName(int command, int) {
+    return command == PB_CMD_TOGGLE_TOUCH_INPUT ? "Toggle touch input" : "Action";
+}
 const char *getKeyName(int, int) { return "Key"; }
 
 class TouchScreen : public CRGUIScreenBase {
@@ -74,6 +76,7 @@ static int check(const char *skin,const char *out) {
     original->setInt(PROP_EMBEDDED_FONTS,1);
     original->setInt(PROP_INTERLINE_SPACE,100);
     original->setString(pbuilanguage::property, pbuilanguage::system);
+    initTapDefaultActions(original);
     CRPropRef staged=LVClonePropsContainer(original);
     CRSettingsMenu *root=makeMenu(wm,staged);
     CHECK(root->isSettingsEditor() && !root->isActionMenu() && root->getItems().length()==9);
@@ -89,9 +92,53 @@ static int check(const char *skin,const char *out) {
     CRMenu *dictionaryToolbar = nullptr;
     for (int i=0;i<controls->getItems().length();++i) {
         if (controls->getItems()[i]->getLabel()=="Dictionary toolbar")
-            dictionaryToolbar = static_cast<CRMenu *>(controls->getItems()[i]);
+            dictionaryToolbar = child(controls, i);
+        CHECK(controls->getItems()[i]->getLabel()!="Touch screen while reading");
     }
     CHECK(dictionaryToolbar && dictionaryToolbar->getItems().length()==2);
+    int tapPickers = 0;
+    for (int i = 0; i < controls->getItems().length(); ++i) {
+        auto label = controls->getItems()[i]->getLabel();
+        if (label != "Tap action" && label != "Long tap action") continue;
+        CRMenu *tapSettings = child(controls, i);
+        CHECK(tapSettings->onSelect() == 1);
+        CRMenu *zoneEditor = child(tapSettings, 0);
+        CRMenu *picker = child(zoneEditor, 0);
+        const auto &groups = picker->getItems();
+        CHECK(groups.length() == 6 && groups[0]->getLabel() == "Navigation");
+        CHECK(groups[1]->getLabel() == "Books & bookmarks" && groups[2]->getLabel() == "Search & lookup");
+        CRMenu *menuActions = child(picker, 4);
+        CHECK(menuActions->getLabel() == "Menus & controls");
+        for (int group = 0; group < groups.length(); ++group) {
+            const auto &actions = child(picker, group)->getItems();
+            CHECK(!actions.empty());
+            for (int j = 0; j < actions.length(); ++j)
+                CHECK(!actions[j]->getSubmenuValue().empty());
+        }
+        const auto &actions = menuActions->getItems();
+        int toggle = 0;
+        while (toggle < actions.length() && actions[toggle]->getLabel() != "Toggle touch input")
+            ++toggle;
+        CHECK(toggle < actions.length());
+        CHECK(actions[toggle]->getSubmenuValue() == "Repeat the gesture to restore touch.");
+
+        lvRect zone;
+        CHECK(zoneEditor->getClientRect(zone));
+        lvPoint center((zone.left + zone.right) / 2, (zone.top + zone.bottom) / 2);
+        CHECK(zoneEditor->onClientTouch(center, CRTOUCH_UP));
+        CHECK(wm.getTopVisibleWindow() == picker);
+        CHECK(picker->onCommand(MCMD_SELECT_5));
+        CHECK(wm.getTopVisibleWindow() == menuActions);
+        wm.update(true, true);
+        CHECK(menuActions->onCommand(MCMD_SELECT_1 + toggle));
+        CHECK(wm.getTopVisibleWindow() == zoneEditor);
+        const char *property = label == "Tap action" ? PROP_TAP_ZONE_ACTION "5" : PROP_TAP_ZONE_ACTION_LONG "5";
+        CHECK(staged->getStringDef(property) == "PB_TOGGLE_TOUCH_INPUT");
+        staged->setString(property, original->getStringDef(property));
+        CHECK(zoneEditor->onCommand(MCMD_CANCEL));
+        ++tapPickers;
+    }
+    CHECK(tapPickers == 2 && !root->settingsChanged());
     for (int rotated=0;rotated<2;++rotated) {
         wm.reconfigure(rotated?1448:1072,rotated?1072:1448,rotated?CR_ROTATE_ANGLE_90:CR_ROTATE_ANGLE_0);
         root->reconfigure(CRGUI_CONFIGURE_FLAG_SCREEN_ORIENTATION);

@@ -402,6 +402,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Изтриване на отметка"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Добавяне или премахване на отметка"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Преход към цитати"
@@ -1398,6 +1402,10 @@ msgstr "Завъртане на"
 msgid "Page turn angle"
 msgstr "Ъгъл на завъртане"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Включване и изключване на сензорното управление"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Действие при докосване"
@@ -1569,8 +1577,8 @@ msgid "Forward in move history"
 msgstr "Назад в историята на преместване"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
-msgstr "Напред в историята на преместване"
+msgid "Back in reading history"
+msgstr "Назад в историята на навигацията"
 
 #: ../src/viewdlg.cpp:532
 msgid "Next link"
@@ -1797,11 +1805,11 @@ msgid "Forward by 10 Pages"
 msgstr "10 страници напред"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Следваща глава"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Предишна глава"
 
 #: ../src/viewdlg.cpp:628
@@ -2711,3 +2719,351 @@ msgstr "Език на устройството"
 
 msgid "Could not change the interface language."
 msgstr "Езикът на интерфейса не можа да се смени."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Инсталирани речници"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Няма изтеглени речници"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Преглед по език"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Речници · Нидерландски"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Нидерландски · определения"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Английски → Нидерландски"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Нидерландски → Английски"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Речници · Италиански"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Италиански · определения"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Английски → Италиански"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Италиански → Английски"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Речници · Португалски"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Португалски · определения"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Английски → Португалски"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Португалски → Английски"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Речници · Гръцки"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Гръцки · определения"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Английски → Гръцки"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Гръцки → Английски"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Речници · Шведски"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Шведски · определения"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Английски → Шведски"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Шведски → Английски"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Речници · Турски"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Турски · определения"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Английски → Турски"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Турски → Английски"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Речници · Каталонски"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Каталонски · определения"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Английски → Каталонски"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Каталонски → Английски"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Речници · Датски"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Датски · определения"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Английски → Датски"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Датски → Английски"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Речници · Фински"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Фински · определения"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Английски → Фински"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Фински → Английски"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Навигация"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Книги и отметки"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Търсене и речници"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Екран"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Менюта и управление"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Устройство"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Оставете тази зона неактивна."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Затворете CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Преминете с една страница напред."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Преминете с десет страници напред."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Върнете се с една страница назад."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Върнете се с десет страници назад."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Увеличете текста на книгата."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Намалете текста на книгата."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Отворете запазените места за четене."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Отворете наскоро четена книга."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Отворете менюто на CoolReader."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Покажете версията на CoolReader."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Намерете текст в тази книга."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Потърсете дума в речниците."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Отворете настройките за четене."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Въведете номер на страница."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Последвайте връзка в книгата."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Преминете към предишната глава."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Преминете към следващата глава."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Върнете се на мястото преди прехода."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Преминете в началото на книгата."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Преминете в края на книгата."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Изберете откъс за запазване."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Изберете размер на текста."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Покажете преки пътища за четене."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Отворете началния екран на PocketBook."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Прегледайте главите на тази книга."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Настройте осветлението на екрана."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Обновете екрана, за да изчистите остатъчния образ."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Разменете светлите и тъмните цветове."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Покажете или скрийте състоянието на четене."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Запазете текущата страница."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Премахнете отметката на тази страница."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Добавете или премахнете отметката на тази страница."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Повторете жеста, за да възстановите сензорното управление."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Поставете четенето на пауза и преминете в готовност."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Превключвайте между работещи приложения."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Покажете или скрийте системния панел."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Заключете PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Проверете за по-нова версия на CoolReader."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Отворете системния панел на PocketBook."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Включете или изключете осветлението на екрана."

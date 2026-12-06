@@ -401,6 +401,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Könyvjelző törlése"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Könyvjelző hozzáadása vagy törlése"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Ugrás idézethez"
@@ -1397,6 +1401,10 @@ msgstr "Forgatás"
 msgid "Page turn angle"
 msgstr "Lapozás szöge"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Érintéses vezérlés be- és kikapcsolása"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Érintési művelet"
@@ -1569,7 +1577,7 @@ msgid "Forward in move history"
 msgstr "Előre a lépéselőzményekben"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Vissza a lépéselőzményekben"
 
 #: ../src/viewdlg.cpp:532
@@ -1797,11 +1805,11 @@ msgid "Forward by 10 Pages"
 msgstr "Előre 10 oldallal"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Következő fejezet"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Előző fejezet"
 
 #: ../src/viewdlg.cpp:628
@@ -2719,3 +2727,351 @@ msgstr "A készülék nyelve"
 
 msgid "Could not change the interface language."
 msgstr "Nem sikerült megváltoztatni a kezelőfelület nyelvét."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Telepített szótárak"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Nincsenek letöltött szótárak"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Böngészés nyelv szerint"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Szótárak · Holland"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Holland · meghatározások"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Angol → Holland"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Holland → Angol"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Szótárak · Olasz"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Olasz · meghatározások"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Angol → Olasz"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Olasz → Angol"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Szótárak · Portugál"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Portugál · meghatározások"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Angol → Portugál"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Portugál → Angol"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Szótárak · Görög"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Görög · meghatározások"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Angol → Görög"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Görög → Angol"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Szótárak · Svéd"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Svéd · meghatározások"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Angol → Svéd"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Svéd → Angol"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Szótárak · Török"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Török · meghatározások"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Angol → Török"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Török → Angol"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Szótárak · Katalán"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Katalán · meghatározások"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Angol → Katalán"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Katalán → Angol"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Szótárak · Dán"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Dán · meghatározások"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Angol → Dán"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Dán → Angol"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Szótárak · Finn"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Finn · meghatározások"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Angol → Finn"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Finn → Angol"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Navigáció"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Könyvek és könyvjelzők"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Keresés és szótárak"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Megjelenítés"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Menük és vezérlés"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Eszköz"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Ez a zóna ne végezzen műveletet."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Zárd be a CoolReadert."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Lapozz egy oldalt előre."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Lapozz tíz oldalt előre."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Lapozz egy oldalt vissza."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Lapozz tíz oldalt vissza."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Növeld a könyv szövegméretét."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Csökkentsd a könyv szövegméretét."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Nyisd meg a mentett olvasási helyeket."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Nyiss meg egy nemrég olvasott könyvet."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Nyisd meg a CoolReader menüjét."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Jelenítsd meg a CoolReader verzióját."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Keress szöveget ebben a könyvben."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Keress meg egy szót a szótárakban."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Nyisd meg az olvasási beállításokat."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Adj meg egy oldalszámot."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Kövess egy hivatkozást a könyvben."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Ugorj az előző fejezethez."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Ugorj a következő fejezethez."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Térj vissza az ugrás előtti helyre."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Ugorj a könyv elejére."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Ugorj a könyv végére."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Jelölj ki egy mentendő szakaszt."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Válaszd ki a szövegméretet."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Jelenítsd meg az olvasási gyorsműveleteket."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Nyisd meg a PocketBook kezdőképernyőjét."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Böngészd a könyv fejezeteit."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Állítsd be a kijelző világítását."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Frissítsd a kijelzőt az utókép eltüntetéséhez."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Cseréld fel a világos és sötét színeket."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Jelenítsd meg vagy rejtsd el az olvasási állapotot."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Mentsd az aktuális oldalt."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Távolítsd el az oldal könyvjelzőjét."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Hozd létre vagy töröld az oldal könyvjelzőjét."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Ismételd meg a gesztust az érintés visszakapcsolásához."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Szüneteltesd az olvasást és válts készenlétre."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Válts a futó alkalmazások között."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Jelenítsd meg vagy rejtsd el a rendszerpanelt."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Zárold a PocketBookot."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Keress újabb CoolReader-verziót."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Nyisd meg a PocketBook rendszerpaneljét."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Kapcsold be vagy ki a kijelző világítását."

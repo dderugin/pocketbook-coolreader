@@ -64,7 +64,9 @@ enum CRPbCommands {
         #endif
     #endif
 
-    PB_CMD_NONE
+    PB_CMD_NONE,
+    PB_CMD_TOGGLE_BOOKMARK,
+    PB_CMD_TOGGLE_TOUCH_INPUT
 };
 
 #define PB_QUICK_MENU_BMP_ID "fbreader_menu"

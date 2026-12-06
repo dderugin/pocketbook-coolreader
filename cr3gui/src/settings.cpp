@@ -36,6 +36,9 @@
 
 #include <cri18n.h>
 
+// Mark action text for extraction and translate it when opening the picker.
+#define N_(text) text
+
 #define CR3_ACTION_NONE "NONE"
 #define CR3_ACTION_EXIT "EXIT"
 #define CR3_ACTION_PAGE_DOWN "PAGE_DOWN"
@@ -45,6 +48,7 @@
 #define CR3_ACTION_ZOOM_IN "ZOOM_IN"
 #define CR3_ACTION_ZOOM_OUT "ZOOM_OUT"
 #define CR3_ACTION_BOOKMARKS "BOOKMARKS"
+#define CR3_ACTION_RECENT_BOOKS "RECENT_BOOKS"
 #define CR3_ACTION_MAIN_MENU "MAIN_MENU"
 #define CR3_ACTION_ABOUT "ABOUT"
 #define CR3_ACTION_SEARCH "SEARCH"
@@ -52,6 +56,9 @@
 #define CR3_ACTION_SETTINGS "SETTINGS"
 #define CR3_ACTION_GO_PAGE "GO_PAGE"
 #define CR3_ACTION_GO_LINK "GO_LINK"
+#define CR3_ACTION_PREVIOUS_CHAPTER "PREVIOUS_CHAPTER"
+#define CR3_ACTION_NEXT_CHAPTER "NEXT_CHAPTER"
+#define CR3_ACTION_HISTORY_BACK "HISTORY_BACK"
 #define CR3_ACTION_GO_FIRST "GO_FIRST"
 #define CR3_ACTION_GO_LAST "GO_LAST"
 #define CR3_ACTION_CITES "CITES"
@@ -65,6 +72,8 @@
 #define CR3_ACTION_PB_STATUS_LINE "PB_STATUS_LINE"
 #define CR3_ACTION_PB_SET_BOOKMARK "PB_SET_BOOKMARK"
 #define CR3_ACTION_PB_UNSET_BOOKMARK "PB_UNSET_BOOKMARK"
+#define CR3_ACTION_PB_TOGGLE_BOOKMARK "PB_TOGGLE_BOOKMARK"
+#define CR3_ACTION_PB_TOGGLE_TOUCH_INPUT "PB_TOGGLE_TOUCH_INPUT"
 #define CR3_ACTION_PB_ENTER_STANDBY "PB_ENTER_STANDBY"
 #ifdef POCKETBOOK_PRO
 #define CR3_ACTION_PB_TASK_MANAGER "PB_TASK_MANAGER"
@@ -84,59 +93,75 @@
 extern lString32 pbSkinFileName;
 extern bool useDeveloperFeatures;
 
+enum class TapActionGroup { Navigation, Bookmarks, Lookup, Display, Controls, Device, Count };
+
+static const char *const tapActionGroupNames[] = {
+    N_("Navigation"), N_("Books & bookmarks"), N_("Search & lookup"),
+    N_("Display"), N_("Menus & controls"), N_("Device")
+};
+static_assert(sizeof(tapActionGroupNames) / sizeof(*tapActionGroupNames) ==
+              static_cast<unsigned>(TapActionGroup::Count), "Tap action groups must have labels");
+
 typedef struct {
     const char * action_id;
     const int commandId;
     const int commandParam;
+    TapActionGroup group;
+    const char *description;
 } action_def_t;
 
 static const action_def_t availableActions[] = {
-    { CR3_ACTION_NONE, 0, 0 },
-    { CR3_ACTION_EXIT, MCMD_QUIT, 0 },
-    { CR3_ACTION_PAGE_DOWN, DCMD_PAGEDOWN, 1 },
-    { CR3_ACTION_PAGE_DOWN_10, DCMD_PAGEDOWN, 10 },
-    { CR3_ACTION_PAGE_UP, DCMD_PAGEUP, 1 },
-    { CR3_ACTION_PAGE_UP_10, DCMD_PAGEUP, 10 },
-    { CR3_ACTION_ZOOM_IN, DCMD_ZOOM_IN, 0 },
-    { CR3_ACTION_ZOOM_OUT, DCMD_ZOOM_OUT, 0 },
-    { CR3_ACTION_BOOKMARKS, MCMD_BOOKMARK_LIST, 0 },
-    { CR3_ACTION_MAIN_MENU, MCMD_MAIN_MENU, 0 },
-    { CR3_ACTION_ABOUT, MCMD_ABOUT, 0 },
-    { CR3_ACTION_SEARCH, MCMD_SEARCH, 0 },
-    { CR3_ACTION_DICT, MCMD_DICT, 0 },
-    { CR3_ACTION_SETTINGS, MCMD_SETTINGS, 0 },
-    { CR3_ACTION_GO_PAGE, MCMD_GO_PAGE, 0 },
-    { CR3_ACTION_GO_LINK, MCMD_GO_LINK, 0 },
-    { CR3_ACTION_GO_FIRST, DCMD_BEGIN, 0 },
-    { CR3_ACTION_GO_LAST, DCMD_END, 0 },
-    { CR3_ACTION_CITES, MCMD_CITE, 0 },
-    { CR3_ACTION_FONT_SIZE, MCMD_SETTINGS_FONTSIZE, 0 },
+    { CR3_ACTION_NONE, 0, 0, TapActionGroup::Controls, N_("Leave this zone inactive.") },
+    { CR3_ACTION_EXIT, MCMD_QUIT, 0, TapActionGroup::Device, N_("Close CoolReader.") },
+    { CR3_ACTION_PAGE_DOWN, DCMD_PAGEDOWN, 1, TapActionGroup::Navigation, N_("Advance one page.") },
+    { CR3_ACTION_PAGE_DOWN_10, DCMD_PAGEDOWN, 10, TapActionGroup::Navigation, N_("Advance ten pages.") },
+    { CR3_ACTION_PAGE_UP, DCMD_PAGEUP, 1, TapActionGroup::Navigation, N_("Go back one page.") },
+    { CR3_ACTION_PAGE_UP_10, DCMD_PAGEUP, 10, TapActionGroup::Navigation, N_("Go back ten pages.") },
+    { CR3_ACTION_ZOOM_IN, DCMD_ZOOM_IN, 0, TapActionGroup::Display, N_("Make the book text larger.") },
+    { CR3_ACTION_ZOOM_OUT, DCMD_ZOOM_OUT, 0, TapActionGroup::Display, N_("Make the book text smaller.") },
+    { CR3_ACTION_BOOKMARKS, MCMD_BOOKMARK_LIST, 0, TapActionGroup::Bookmarks, N_("Open saved reading positions.") },
+    { CR3_ACTION_RECENT_BOOKS, MCMD_RECENT_BOOK_LIST, 0, TapActionGroup::Bookmarks, N_("Reopen a recently read book.") },
+    { CR3_ACTION_MAIN_MENU, MCMD_MAIN_MENU, 0, TapActionGroup::Controls, N_("Open the CoolReader menu.") },
+    { CR3_ACTION_ABOUT, MCMD_ABOUT, 0, TapActionGroup::Controls, N_("Show the CoolReader version.") },
+    { CR3_ACTION_SEARCH, MCMD_SEARCH, 0, TapActionGroup::Lookup, N_("Find text in this book.") },
+    { CR3_ACTION_DICT, MCMD_DICT, 0, TapActionGroup::Lookup, N_("Look up a word in your dictionaries.") },
+    { CR3_ACTION_SETTINGS, MCMD_SETTINGS, 0, TapActionGroup::Controls, N_("Open reading preferences.") },
+    { CR3_ACTION_GO_PAGE, MCMD_GO_PAGE, 0, TapActionGroup::Navigation, N_("Enter a page number.") },
+    { CR3_ACTION_GO_LINK, MCMD_GO_LINK, 0, TapActionGroup::Navigation, N_("Follow a link in the book.") },
+    { CR3_ACTION_PREVIOUS_CHAPTER, DCMD_MOVE_BY_CHAPTER, -1, TapActionGroup::Navigation, N_("Jump to the preceding chapter.") },
+    { CR3_ACTION_NEXT_CHAPTER, DCMD_MOVE_BY_CHAPTER, 1, TapActionGroup::Navigation, N_("Jump to the following chapter.") },
+    { CR3_ACTION_HISTORY_BACK, DCMD_LINK_BACK, 0, TapActionGroup::Navigation, N_("Return to where you were before a jump.") },
+    { CR3_ACTION_GO_FIRST, DCMD_BEGIN, 0, TapActionGroup::Navigation, N_("Jump to the start of the book.") },
+    { CR3_ACTION_GO_LAST, DCMD_END, 0, TapActionGroup::Navigation, N_("Jump to the end of the book.") },
+    { CR3_ACTION_CITES, MCMD_CITE, 0, TapActionGroup::Bookmarks, N_("Select a passage to save.") },
+    { CR3_ACTION_FONT_SIZE, MCMD_SETTINGS_FONTSIZE, 0, TapActionGroup::Display, N_("Choose the text size.") },
 #ifdef CR_POCKETBOOK
-    { CR3_ACTION_QUICK_MENU, PB_QUICK_MENU, 0 },
-    { CR3_ACTION_PB_MAIN_MENU, PB_CMD_MAIN_MENU, 0 },
-    { CR3_ACTION_PB_CONTENTS, PB_CMD_CONTENTS, 0 },
-    { CR3_ACTION_PB_FRONT_LIGHT, PB_CMD_FRONT_LIGHT, 0 },
-    { CR3_ACTION_PB_FULL_UPDATE, PB_CMD_FULL_UPDATE, 0 },
-    { CR3_ACTION_PB_INVERT_DISPLAY, PB_CMD_INVERT_DISPLAY, 0 },
-    { CR3_ACTION_PB_STATUS_LINE, PB_CMD_STATUS_LINE, 0 },
-    { CR3_ACTION_PB_SET_BOOKMARK, PB_CMD_SET_BOOKMARK, 0 },
-    { CR3_ACTION_PB_UNSET_BOOKMARK, PB_CMD_UNSET_BOOKMARK, 0 },
-    { CR3_ACTION_PB_ENTER_STANDBY, PB_CMD_ENTER_STANDBY, 0 },
+    { CR3_ACTION_QUICK_MENU, PB_QUICK_MENU, 0, TapActionGroup::Controls, N_("Show shortcuts for common reading tasks.") },
+    { CR3_ACTION_PB_MAIN_MENU, PB_CMD_MAIN_MENU, 0, TapActionGroup::Controls, N_("Open the PocketBook home screen.") },
+    { CR3_ACTION_PB_CONTENTS, PB_CMD_CONTENTS, 0, TapActionGroup::Navigation, N_("Browse the chapters in this book.") },
+    { CR3_ACTION_PB_FRONT_LIGHT, PB_CMD_FRONT_LIGHT, 0, TapActionGroup::Display, N_("Adjust the screen lighting.") },
+    { CR3_ACTION_PB_FULL_UPDATE, PB_CMD_FULL_UPDATE, 0, TapActionGroup::Display, N_("Redraw the screen to clear ghosting.") },
+    { CR3_ACTION_PB_INVERT_DISPLAY, PB_CMD_INVERT_DISPLAY, 0, TapActionGroup::Display, N_("Swap light and dark colors.") },
+    { CR3_ACTION_PB_STATUS_LINE, PB_CMD_STATUS_LINE, 0, TapActionGroup::Display, N_("Show or hide reading status.") },
+    { CR3_ACTION_PB_SET_BOOKMARK, PB_CMD_SET_BOOKMARK, 0, TapActionGroup::Bookmarks, N_("Save the current page.") },
+    { CR3_ACTION_PB_UNSET_BOOKMARK, PB_CMD_UNSET_BOOKMARK, 0, TapActionGroup::Bookmarks, N_("Remove the bookmark on this page.") },
+    { CR3_ACTION_PB_TOGGLE_BOOKMARK, PB_CMD_TOGGLE_BOOKMARK, 0, TapActionGroup::Bookmarks, N_("Add or remove this page’s bookmark.") },
+    { CR3_ACTION_PB_TOGGLE_TOUCH_INPUT, PB_CMD_TOGGLE_TOUCH_INPUT, 0, TapActionGroup::Controls, N_("Repeat the gesture to restore touch.") },
+    { CR3_ACTION_PB_ENTER_STANDBY, PB_CMD_ENTER_STANDBY, 0, TapActionGroup::Device, N_("Pause reading and enter standby.") },
     #ifdef POCKETBOOK_PRO
-    { CR3_ACTION_PB_TASK_MANAGER, PB_CMD_TASK_MANAGER, 0 },
+    { CR3_ACTION_PB_TASK_MANAGER, PB_CMD_TASK_MANAGER, 0, TapActionGroup::Device, N_("Switch between running apps.") },
     #ifndef POCKETBOOK_PRO_PRO2
-    { CR3_ACTION_PB_SYSTEM_PANEL, PB_CMD_SYSTEM_PANEL, 0 },
+    { CR3_ACTION_PB_SYSTEM_PANEL, PB_CMD_SYSTEM_PANEL, 0, TapActionGroup::Device, N_("Show or hide the system panel.") },
     #endif
-    { CR3_ACTION_PB_LOCK_DEVICE, PB_CMD_LOCK_DEVICE, 0 },
-    { CR3_ACTION_PB_OTA_UPDATE, PB_CMD_OTA_UPDATE, 0 },
-    // { CR3_ACTION_PB_OTA_UPDATE_DEV, PB_CMD_OTA_UPDATE_DEV, 0 },
+    { CR3_ACTION_PB_LOCK_DEVICE, PB_CMD_LOCK_DEVICE, 0, TapActionGroup::Device, N_("Lock the PocketBook.") },
+    { CR3_ACTION_PB_OTA_UPDATE, PB_CMD_OTA_UPDATE, 0, TapActionGroup::Device, N_("Check for a newer CoolReader version.") },
     #ifdef POCKETBOOK_PRO_FW5
-    { CR3_ACTION_PB_OPEN_SYSTEM_PANEL, PB_CMD_OPEN_SYSTEM_PANEL, 0 },
-    { CR3_ACTION_PB_FRONT_LIGHT_TOGGLE, PB_CMD_FRONT_LIGHT_TOGGLE, 0 },
+    { CR3_ACTION_PB_OPEN_SYSTEM_PANEL, PB_CMD_OPEN_SYSTEM_PANEL, 0, TapActionGroup::Device, N_("Open the PocketBook system panel.") },
+    { CR3_ACTION_PB_FRONT_LIGHT_TOGGLE, PB_CMD_FRONT_LIGHT_TOGGLE, 0, TapActionGroup::Display, N_("Turn the screen lighting on or off.") },
     #endif
     #endif
 #endif
-    { NULL, 0, 0 }
+    { NULL, 0, 0, TapActionGroup::Count, nullptr }
 };
 
 static const char* default_actions_short[] = {
@@ -276,18 +301,102 @@ int CRControlsMenuItem::onSelect()
     return 1;
 }
 
-class CRActionsMenu : public CRFullScreenMenu
+class CRTapActionItem : public CRMenuItem
 {
+    const lString8 &_property;
+    CRPropRef _props;
+    lString32 _description;
 public:
-    CRActionsMenu(CRMenu * baseMenu, CRPropRef props, lvRect &rc)
-    : CRFullScreenMenu( baseMenu->getWindowManager(), 0, lString32(), 8, rc )
+    CRTapActionItem(CRMenu *menu, int id, const char *label, const action_def_t &action,
+                    const lString8 &property, CRPropRef props)
+        : CRMenuItem(menu, id, label, LVImageSourceRef(), LVFontRef(), lString32(action.action_id).c_str()),
+          _property(property), _props(props), _description(_(action.description)) {}
+
+    lString32 getSubmenuValue() override { return _description; }
+    CheckState getCheckState() const override
     {
-        _menu = baseMenu;
+        return _props->getStringDef(_property.c_str(), CR3_ACTION_NONE) == _propValue
+            ? CheckState::Checked : CheckState::Unchecked;
+    }
+    void Draw(LVDrawBuf &buf, lvRect &rc, CRRectSkinRef skin, CRRectSkinRef valueSkin, bool selected) override
+    {
+        if (_menu->isSettingsEditor()) {
+            CRMenuItem::Draw(buf, rc, skin, valueSkin, selected);
+            return;
+        }
+        skin->draw(buf, rc);
+        lvRect label(rc), detail(rc);
+        label.bottom = rc.top + rc.height() * 3 / 5;
+        detail.top = label.bottom;
+        skin->drawText(buf, label, _label);
+        const auto font = skin->getFont();
+        LVFontRef small = fontMan->GetFont(std::max(8, font->getSize() * 3 / 4), 400, false,
+                                          css_ff_sans_serif, UnicodeToUtf8(skin->getFontFace()));
+        skin->drawText(buf, detail, _description, small);
+        _itemDirty = false;
+    }
+};
+
+class CRTapActionGroup : public CRFullScreenMenu
+{
+    const lString8 &_property;
+protected:
+    bool onItemSelect(int index, int params) override
+    {
+        if (index >= 0 && index < _items.length()) {
+            _props->setString(_property.c_str(), _items[index]->getPropValue());
+            _menu->closeMenu(0);
+        }
+        return true;
+    }
+public:
+    CRTapActionGroup(CRMenu *picker, const char *label, const lString8 &property, CRPropRef props, lvRect &rc)
+        : CRFullScreenMenu(picker->getWindowManager(), 0, lString32(label), 8, rc), _property(property)
+    {
+        _menu = picker;
         _props = props;
     }
-    void setPropertyName(lString32 propertyName)
+};
+
+class CRActionsMenu : public CRFullScreenMenu
+{
+    lString8 _tapProperty;
+protected:
+    bool onItemSelect(int index, int params) override
     {
-        _propName = propertyName;
+        if (index >= 0 && index < _items.length())
+            _wm->activateWindow(static_cast<CRMenu *>(_items[index]));
+        return true;
+    }
+public:
+    CRActionsMenu(CRMenu *parent, CRPropRef props, lvRect &rc)
+        : CRFullScreenMenu(parent->getWindowManager(), 0, lString32(), 8, rc)
+    {
+        _menu = parent;
+        _props = props;
+    }
+
+    void setPropertyName(const char *property, int zone)
+    {
+        _tapProperty = lString8(property).appendDecimal(zone);
+        for (int i = 0; i < _items.length(); ++i)
+            for (int j = 0; j < static_cast<CRMenu *>(_items[i])->getItems().length(); ++j)
+                static_cast<CRMenu *>(_items[i])->getItems()[j]->setItemDirty();
+    }
+
+    void addAction(int index, const char *label, lvRect &rc)
+    {
+        const auto &action = availableActions[index];
+        const int groupId = static_cast<int>(action.group) + 1;
+        auto *group = static_cast<CRTapActionGroup *>(findItem(groupId));
+        if (!group) {
+            group = new CRTapActionGroup(this, _(tapActionGroupNames[groupId - 1]), _tapProperty, _props, rc);
+            group->setId(groupId);
+            group->setAccelerators(_menu->getAccelerators());
+            group->setSkinName(U"#settings");
+            addItem(group);
+        }
+        group->addItem(new CRTapActionItem(group, index, label, action, _tapProperty, _props));
     }
 };
 
@@ -317,25 +426,20 @@ public:
         setAccelerators(parentMenu->getAccelerators());
         _actionsMenu = new CRActionsMenu(this, _props, rc);
         addItem(_actionsMenu);
-        for ( int i=0; availableActions[i].action_id; i++ ) {
-
-            #ifdef CR_POCKETBOOK
-            if( strcmp(availableActions[i].action_id, CR3_ACTION_PB_FRONT_LIGHT) == 0 &&
-                !isFrontLightSupported() )
-                continue;
-            #ifdef POCKETBOOK_PRO
-            if( strcmp(availableActions[i].action_id, CR3_ACTION_PB_TASK_MANAGER) == 0 &&
-                !isTaskManagerSupported() )
-                continue;
-            #endif
-            #endif
-
-            lString8 label( getActionName(i) );
-            lString8 propertyValue( availableActions[i].action_id);
-            _actionsMenu->addItem( new CRMenuItem(_actionsMenu, i,
-                                                  label.c_str(),
-                                                  LVImageSourceRef(), LVFontRef(),
-                                                  Utf8ToUnicode( propertyValue ).c_str()) );
+        for (unsigned group = 0; group < static_cast<unsigned>(TapActionGroup::Count); ++group) {
+            for (int i = 0; availableActions[i].action_id; ++i) {
+                if (static_cast<unsigned>(availableActions[i].group) != group)
+                    continue;
+#ifdef CR_POCKETBOOK
+                if (availableActions[i].commandId == PB_CMD_FRONT_LIGHT && !isFrontLightSupported())
+                    continue;
+#ifdef POCKETBOOK_PRO
+                if (availableActions[i].commandId == PB_CMD_TASK_MANAGER && !isTaskManagerSupported())
+                    continue;
+#endif
+#endif
+                _actionsMenu->addAction(i, getActionName(i), rc);
+            }
         }
         _actionsMenu->setAccelerators( parentMenu->getAccelerators() );
         _actionsMenu->setSkinName(lString32("#settings"));
@@ -365,7 +469,7 @@ public:
         bool ret = false;
         int selectedZone = getTapZone(pt.x, pt.y, _props);
         if (CRTOUCH_UP == evType || CRTOUCH_DOWN_LONG == evType) {
-            _actionsMenu->setPropertyName( lString32(_propertyName).appendDecimal(selectedZone));
+            _actionsMenu->setPropertyName(_propertyName, selectedZone);
             _actionsMenu->setLabel( getLabel() );
             _wm->activateWindow(_actionsMenu);
             ret = true;

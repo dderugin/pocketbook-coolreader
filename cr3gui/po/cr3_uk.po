@@ -402,6 +402,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "Видалити закладку"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "Додати або видалити закладку"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "Перейти до цитати"
@@ -1398,6 +1402,10 @@ msgstr "Управління G-сенсором"
 msgid "Page turn angle"
 msgstr "Нахил для перегортання"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "Увімкнути або вимкнути сенсорне керування"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "Короткий тап"
@@ -1569,7 +1577,7 @@ msgid "Forward in move history"
 msgstr "Вперед по історії переміщень"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "Назад по історії переміщень"
 
 #: ../src/viewdlg.cpp:532
@@ -1797,11 +1805,11 @@ msgid "Forward by 10 Pages"
 msgstr "На 10 сторінок вперед"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "Наступна глава"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "Попередня глава"
 
 #: ../src/viewdlg.cpp:628
@@ -2742,3 +2750,351 @@ msgstr "Мова пристрою"
 
 msgid "Could not change the interface language."
 msgstr "Не вдалося змінити мову інтерфейсу."
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "Установлені словники"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "Немає завантажених словників"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "Перегляд за мовою"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "Словники · Нідерландська"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "Нідерландська · визначення"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "Англійська → Нідерландська"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "Нідерландська → Англійська"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "Словники · Італійська"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "Італійська · визначення"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "Англійська → Італійська"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "Італійська → Англійська"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "Словники · Португальська"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "Португальська · визначення"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "Англійська → Португальська"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "Португальська → Англійська"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "Словники · Грецька"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "Грецька · визначення"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "Англійська → Грецька"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "Грецька → Англійська"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "Словники · Шведська"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "Шведська · визначення"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "Англійська → Шведська"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "Шведська → Англійська"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "Словники · Турецька"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "Турецька · визначення"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "Англійська → Турецька"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "Турецька → Англійська"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "Словники · Каталонська"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "Каталонська · визначення"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "Англійська → Каталонська"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "Каталонська → Англійська"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "Словники · Данська"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "Данська · визначення"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "Англійська → Данська"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "Данська → Англійська"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "Словники · Фінська"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "Фінська · визначення"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "Англійська → Фінська"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "Фінська → Англійська"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "Навігація"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "Книги й закладки"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "Пошук і словники"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "Екран"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "Меню й керування"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "Пристрій"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "Залишити цю зону без дії."
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "Закрити CoolReader."
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "Перейти на сторінку вперед."
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "Перейти на десять сторінок уперед."
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "Повернутися на сторінку назад."
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "Повернутися на десять сторінок назад."
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "Збільшити текст книги."
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "Зменшити текст книги."
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "Відкрити збережені місця в книзі."
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "Відкрити нещодавно читану книгу."
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "Відкрити меню CoolReader."
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "Показати версію CoolReader."
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "Знайти текст у цій книзі."
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "Знайти слово в словниках."
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "Відкрити налаштування читання."
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "Ввести номер сторінки."
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "Перейти за посиланням у книзі."
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "Перейти до попереднього розділу."
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "Перейти до наступного розділу."
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "Повернутися до місця перед переходом."
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "Перейти до початку книги."
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "Перейти до кінця книги."
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "Вибрати уривок для збереження."
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "Вибрати розмір тексту."
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "Показати швидкі команди для читання."
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "Відкрити головний екран PocketBook."
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "Переглянути розділи цієї книги."
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "Налаштувати підсвічування екрана."
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "Оновити екран, щоб прибрати сліди зображення."
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "Поміняти місцями світлі й темні кольори."
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "Показати або приховати рядок стану читання."
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "Зберегти поточну сторінку."
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "Видалити закладку на цій сторінці."
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "Додати або видалити закладку на цій сторінці."
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "Повторити жест, щоб відновити сенсорне керування."
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "Призупинити читання й перейти в режим очікування."
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "Перемикатися між запущеними програмами."
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "Показати або приховати системну панель."
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "Заблокувати PocketBook."
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "Перевірити наявність новішої версії CoolReader."
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "Відкрити системну панель PocketBook."
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "Увімкнути або вимкнути підсвічування екрана."

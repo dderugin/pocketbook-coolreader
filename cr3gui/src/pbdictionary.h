@@ -67,13 +67,31 @@ inline std::string nativeArticleBody(const std::string &text) {
     return out;
 }
 
-inline lString8 articleHtml(const char *word, const char *translation, bool formattedHtml) {
-    std::string html = "<html><body><h2 class=\"dict-headword\"><b>";
+inline void appendHeadword(std::string &html, const char *word) {
+    html += "<h2 class=\"dict-headword\"><b>";
     for (const char *c = word ? word : ""; *c; ++c) appendArticleText(html, *c);
     html += "</b></h2>";
+}
+
+inline lString8 articleHtml(const char *word, const char *translation, bool formattedHtml) {
+    std::string html = "<html><body>";
+    appendHeadword(html, word);
     if (translation) html += formattedHtml ? translation : nativeArticleBody(translation);
     html += "</body></html>";
     return lString8(html.c_str());
+}
+
+inline void appendDictionaryArticle(std::string &html, const char *query, const char *word,
+                                    const char *translation, const char *source, bool formattedHtml) {
+    html += "<p style=\"text-align: right; font-size: 80%; margin: 0.3em 0;\"><b>";
+    for (const char *c = source; *c; ++c) appendArticleText(html, *c);
+    html += "</b></p>";
+    if (strcmp(query, word)) {
+        html += "<p><b>";
+        for (const char *c = word; *c; ++c) appendArticleText(html, *c);
+        html += "</b></p>";
+    }
+    html += formattedHtml ? translation : nativeArticleBody(translation);
 }
 
 // Suggestion rows are plain text, regardless of the dictionary's storage format.

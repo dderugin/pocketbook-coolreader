@@ -57,6 +57,35 @@ add_subdirectory(thirdparty/freetype)
 set(FREETYPE_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/thirdparty/freetype/include)
 set(FREETYPE_LIBRARIES freetype)
 
+# Use the vendored FreeType for HarfBuzz's font integration.
+set(HB_BUILD_SUBSET OFF CACHE BOOL "" FORCE)
+set(HB_BUILD_RASTER OFF CACHE BOOL "" FORCE)
+set(HB_BUILD_VECTOR OFF CACHE BOOL "" FORCE)
+set(HB_BUILD_GPU OFF CACHE BOOL "" FORCE)
+add_subdirectory(thirdparty/harfbuzz EXCLUDE_FROM_ALL)
+
+# The release tarball includes generated Unicode tables. Build only the library.
+find_program(FRIBIDI_MAKE NAMES gmake make REQUIRED)
+set(FRIBIDI_SOURCE ${CMAKE_SOURCE_DIR}/thirdparty/fribidi)
+set(FRIBIDI_BUILD ${CMAKE_BINARY_DIR}/thirdparty/fribidi)
+file(MAKE_DIRECTORY ${FRIBIDI_BUILD}/lib)
+ExternalProject_Add(fribidi_external
+  SOURCE_DIR ${FRIBIDI_SOURCE}
+  BINARY_DIR ${FRIBIDI_BUILD}
+  CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env
+    "CC=${CMAKE_C_COMPILER}" "AR=${CMAKE_AR}" "RANLIB=${CMAKE_RANLIB}"
+    "CFLAGS=${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_RELEASE} --sysroot=${CMAKE_SYSROOT}"
+    <SOURCE_DIR>/configure --host=$ENV{CR3_TOOLCHAIN_PREFIX} --enable-static --disable-shared
+  BUILD_COMMAND ${CMAKE_COMMAND} -E env --unset=MAKEFLAGS
+    ${FRIBIDI_MAKE} -C lib libfribidi.la
+  BUILD_ALWAYS ON
+  INSTALL_COMMAND ""
+  BUILD_BYPRODUCTS ${FRIBIDI_BUILD}/lib/.libs/libfribidi.a)
+add_library(fribidi STATIC IMPORTED GLOBAL)
+set_target_properties(fribidi PROPERTIES
+  IMPORTED_LOCATION ${FRIBIDI_BUILD}/lib/.libs/libfribidi.a)
+add_dependencies(fribidi fribidi_external)
+
 # Isolate curl's configure checks from the in-tree zlib/libpng targets.
 # Only HTTP(S) is used; OpenSSL remains supplied by the compatible firmware SDK.
 set(curl_args)
@@ -102,4 +131,4 @@ add_subdirectory(thirdparty/qimagescale)
 
 # The independent regression programs use the same link inputs as the app.
 file(GENERATE OUTPUT ${CMAKE_BINARY_DIR}/dependency-link.json CONTENT
-  "{\"archives\":[\"$<TARGET_FILE:jpeg>\",\"$<TARGET_FILE:freetype>\",\"$<TARGET_FILE:png_static>\",\"$<TARGET_FILE:zlibstatic>\",\"$<TARGET_FILE:libcurl_static>\",\"$<TARGET_FILE:qimagescale>\"],\"runtime\":[\"ssl\",\"crypto\",\"bz2\",\"pthread\",\"dl\",\"m\"]}\n")
+  "{\"archives\":[\"$<TARGET_FILE:jpeg>\",\"$<TARGET_FILE:harfbuzz>\",\"$<TARGET_FILE:fribidi>\",\"$<TARGET_FILE:freetype>\",\"$<TARGET_FILE:png_static>\",\"$<TARGET_FILE:zlibstatic>\",\"$<TARGET_FILE:libcurl_static>\",\"$<TARGET_FILE:qimagescale>\"],\"runtime\":[\"ssl\",\"crypto\",\"bz2\",\"pthread\",\"dl\",\"m\"]}\n")

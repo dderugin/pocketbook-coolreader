@@ -140,7 +140,11 @@ INCLUDE_DIRECTORIES(
   ${ANTIWORD_INCLUDE_DIR}
   ${CHM_INCLUDE_DIR}
   ${CURL_INCLUDE_DIRS}
+  ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/harfbuzz/src
+  ${FRIBIDI_SOURCE}/lib
+  ${FRIBIDI_BUILD}/lib
 )
+add_definitions(-DBUNDLED_FRIBIDI=1)
 
 if( DEFINED POCKETBOOK_PRO )
   SET(STD_LIBS
@@ -166,7 +170,7 @@ else()
     ${ANTIWORD_LIBRARIES}
   )
 endif( DEFINED POCKETBOOK_PRO )
-list(APPEND STD_LIBS qimagescale)
+list(APPEND STD_LIBS qimagescale harfbuzz fribidi)
 include_directories(${FT_INCLUDE_PATH})
 
 

@@ -401,6 +401,10 @@ msgstr ""
 msgid "Delete bookmark"
 msgstr "删除书签"
 
+#: ../src/viewdlg.cpp:576
+msgid "Toggle bookmark"
+msgstr "添加或删除书签"
+
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
 msgstr "跳到引用"
@@ -1397,6 +1401,10 @@ msgstr "旋转"
 msgid "Page turn angle"
 msgstr "页旋转角度"
 
+#: ../src/viewdlg.cpp:577
+msgid "Toggle touch input"
+msgstr "切换触控输入"
+
 #: ../src/settings.cpp:1828
 msgid "Tap action"
 msgstr "单击动作"
@@ -1568,7 +1576,7 @@ msgid "Forward in move history"
 msgstr "按翻页历史前进"
 
 #: ../src/viewdlg.cpp:531
-msgid "Back in move history"
+msgid "Back in reading history"
 msgstr "按翻页历史后退"
 
 #: ../src/viewdlg.cpp:532
@@ -1796,11 +1804,11 @@ msgid "Forward by 10 Pages"
 msgstr "前进10页"
 
 #: ../src/viewdlg.cpp:624
-msgid "Next Chapter"
+msgid "Next chapter"
 msgstr "下一章"
 
 #: ../src/viewdlg.cpp:626
-msgid "Previous Chapter"
+msgid "Previous chapter"
 msgstr "上一章"
 
 #: ../src/viewdlg.cpp:628
@@ -2662,3 +2670,351 @@ msgstr "设备语言"
 
 msgid "Could not change the interface language."
 msgstr "无法更改界面语言。"
+
+#: ../src/dictionary_download_ui.h:207
+msgid "Installed dictionaries"
+msgstr "已安装的词典"
+
+#: ../src/dictionary_download_ui.h:222
+msgid "No downloaded dictionaries"
+msgstr "没有已下载的词典"
+
+#: ../src/dictionary_download_ui.h:236
+msgid "Browse by language"
+msgstr "按语言浏览"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Dutch dictionaries"
+msgstr "荷兰语词典"
+
+#: ../src/dictionary_ui.h:224
+msgid "Dutch definitions"
+msgstr "荷兰语释义"
+
+#: ../src/dictionary_ui.h:229
+msgid "English → Dutch"
+msgstr "英语 → 荷兰语"
+
+#: ../src/dictionary_ui.h:225
+msgid "Dutch → English"
+msgstr "荷兰语 → 英语"
+
+#: ../src/dictionary_download_ui.h:28
+msgid "Italian dictionaries"
+msgstr "意大利语词典"
+
+#: ../src/dictionary_ui.h:240
+msgid "Italian definitions"
+msgstr "意大利语释义"
+
+#: ../src/dictionary_ui.h:232
+msgid "English → Italian"
+msgstr "英语 → 意大利语"
+
+#: ../src/dictionary_ui.h:241
+msgid "Italian → English"
+msgstr "意大利语 → 英语"
+
+#: ../src/dictionary_download_ui.h:30
+msgid "Portuguese dictionaries"
+msgstr "葡萄牙语词典"
+
+#: ../src/dictionary_ui.h:244
+msgid "Portuguese definitions"
+msgstr "葡萄牙语释义"
+
+#: ../src/dictionary_ui.h:234
+msgid "English → Portuguese"
+msgstr "英语 → 葡萄牙语"
+
+#: ../src/dictionary_ui.h:245
+msgid "Portuguese → English"
+msgstr "葡萄牙语 → 英语"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Greek dictionaries"
+msgstr "希腊语词典"
+
+#: ../src/dictionary_ui.h:229
+msgid "Greek definitions"
+msgstr "希腊语释义"
+
+#: ../src/dictionary_ui.h:236
+msgid "English → Greek"
+msgstr "英语 → 希腊语"
+
+#: ../src/dictionary_ui.h:230
+msgid "Greek → English"
+msgstr "希腊语 → 英语"
+
+#: ../src/dictionary_download_ui.h:33
+msgid "Swedish dictionaries"
+msgstr "瑞典语词典"
+
+#: ../src/dictionary_ui.h:259
+msgid "Swedish definitions"
+msgstr "瑞典语释义"
+
+#: ../src/dictionary_ui.h:244
+msgid "English → Swedish"
+msgstr "英语 → 瑞典语"
+
+#: ../src/dictionary_ui.h:260
+msgid "Swedish → English"
+msgstr "瑞典语 → 英语"
+
+#: ../src/dictionary_download_ui.h:34
+msgid "Turkish dictionaries"
+msgstr "土耳其语词典"
+
+#: ../src/dictionary_ui.h:261
+msgid "Turkish definitions"
+msgstr "土耳其语释义"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Turkish"
+msgstr "英语 → 土耳其语"
+
+#: ../src/dictionary_ui.h:262
+msgid "Turkish → English"
+msgstr "土耳其语 → 英语"
+
+#: ../src/dictionary_download_ui.h:24
+msgid "Catalan dictionaries"
+msgstr "加泰罗尼亚语词典"
+
+#: ../src/dictionary_ui.h:224
+msgid "Catalan definitions"
+msgstr "加泰罗尼亚语释义"
+
+#: ../src/dictionary_ui.h:238
+msgid "English → Catalan"
+msgstr "英语 → 加泰罗尼亚语"
+
+#: ../src/dictionary_ui.h:225
+msgid "Catalan → English"
+msgstr "加泰罗尼亚语 → 英语"
+
+#: ../src/dictionary_download_ui.h:26
+msgid "Danish dictionaries"
+msgstr "丹麦语词典"
+
+#: ../src/dictionary_ui.h:229
+msgid "Danish definitions"
+msgstr "丹麦语释义"
+
+#: ../src/dictionary_ui.h:240
+msgid "English → Danish"
+msgstr "英语 → 丹麦语"
+
+#: ../src/dictionary_ui.h:230
+msgid "Danish → English"
+msgstr "丹麦语 → 英语"
+
+#: ../src/dictionary_download_ui.h:27
+msgid "Finnish dictionaries"
+msgstr "芬兰语词典"
+
+#: ../src/dictionary_ui.h:255
+msgid "Finnish definitions"
+msgstr "芬兰语释义"
+
+#: ../src/dictionary_ui.h:245
+msgid "English → Finnish"
+msgstr "英语 → 芬兰语"
+
+#: ../src/dictionary_ui.h:256
+msgid "Finnish → English"
+msgstr "芬兰语 → 英语"
+
+#: ../src/settings.cpp:99
+msgid "Navigation"
+msgstr "导航"
+
+#: ../src/settings.cpp:99
+msgid "Books & bookmarks"
+msgstr "图书与书签"
+
+#: ../src/settings.cpp:99
+msgid "Search & lookup"
+msgstr "搜索与查词"
+
+#: ../src/settings.cpp:100
+msgid "Display"
+msgstr "显示"
+
+#: ../src/settings.cpp:100
+msgid "Menus & controls"
+msgstr "菜单与控制"
+
+#: ../src/settings.cpp:100
+msgid "Device"
+msgstr "设备"
+
+#: ../src/settings.cpp:114
+msgid "Leave this zone inactive."
+msgstr "此区域不执行操作。"
+
+#: ../src/settings.cpp:115
+msgid "Close CoolReader."
+msgstr "关闭 CoolReader。"
+
+#: ../src/settings.cpp:116
+msgid "Advance one page."
+msgstr "向前翻一页。"
+
+#: ../src/settings.cpp:117
+msgid "Advance ten pages."
+msgstr "向前翻十页。"
+
+#: ../src/settings.cpp:118
+msgid "Go back one page."
+msgstr "向后翻一页。"
+
+#: ../src/settings.cpp:119
+msgid "Go back ten pages."
+msgstr "向后翻十页。"
+
+#: ../src/settings.cpp:120
+msgid "Make the book text larger."
+msgstr "放大书中文字。"
+
+#: ../src/settings.cpp:121
+msgid "Make the book text smaller."
+msgstr "缩小书中文字。"
+
+#: ../src/settings.cpp:122
+msgid "Open saved reading positions."
+msgstr "打开已保存的阅读位置。"
+
+#: ../src/settings.cpp:123
+msgid "Reopen a recently read book."
+msgstr "重新打开最近读过的图书。"
+
+#: ../src/settings.cpp:124
+msgid "Open the CoolReader menu."
+msgstr "打开 CoolReader 菜单。"
+
+#: ../src/settings.cpp:125
+msgid "Show the CoolReader version."
+msgstr "显示 CoolReader 版本。"
+
+#: ../src/settings.cpp:126
+msgid "Find text in this book."
+msgstr "在本书中查找文字。"
+
+#: ../src/settings.cpp:127
+msgid "Look up a word in your dictionaries."
+msgstr "在词典中查词。"
+
+#: ../src/settings.cpp:128
+msgid "Open reading preferences."
+msgstr "打开阅读偏好设置。"
+
+#: ../src/settings.cpp:129
+msgid "Enter a page number."
+msgstr "输入页码。"
+
+#: ../src/settings.cpp:130
+msgid "Follow a link in the book."
+msgstr "打开书中的链接。"
+
+#: ../src/settings.cpp:131
+msgid "Jump to the preceding chapter."
+msgstr "跳到上一章。"
+
+#: ../src/settings.cpp:132
+msgid "Jump to the following chapter."
+msgstr "跳到下一章。"
+
+#: ../src/settings.cpp:133
+msgid "Return to where you were before a jump."
+msgstr "返回跳转前的位置。"
+
+#: ../src/settings.cpp:134
+msgid "Jump to the start of the book."
+msgstr "跳到本书开头。"
+
+#: ../src/settings.cpp:135
+msgid "Jump to the end of the book."
+msgstr "跳到本书结尾。"
+
+#: ../src/settings.cpp:136
+msgid "Select a passage to save."
+msgstr "选择要保存的段落。"
+
+#: ../src/settings.cpp:137
+msgid "Choose the text size."
+msgstr "选择文字大小。"
+
+#: ../src/settings.cpp:139
+msgid "Show shortcuts for common reading tasks."
+msgstr "显示常用阅读操作的快捷方式。"
+
+#: ../src/settings.cpp:140
+msgid "Open the PocketBook home screen."
+msgstr "打开 PocketBook 主屏幕。"
+
+#: ../src/settings.cpp:141
+msgid "Browse the chapters in this book."
+msgstr "浏览本书的章节。"
+
+#: ../src/settings.cpp:142
+msgid "Adjust the screen lighting."
+msgstr "调节屏幕照明。"
+
+#: ../src/settings.cpp:143
+msgid "Redraw the screen to clear ghosting."
+msgstr "刷新屏幕以消除残影。"
+
+#: ../src/settings.cpp:144
+msgid "Swap light and dark colors."
+msgstr "反转明暗颜色。"
+
+#: ../src/settings.cpp:145
+msgid "Show or hide reading status."
+msgstr "显示或隐藏阅读状态。"
+
+#: ../src/settings.cpp:146
+msgid "Save the current page."
+msgstr "保存当前页。"
+
+#: ../src/settings.cpp:147
+msgid "Remove the bookmark on this page."
+msgstr "移除本页的书签。"
+
+#: ../src/settings.cpp:148
+msgid "Add or remove this page’s bookmark."
+msgstr "添加或移除本页的书签。"
+
+#: ../src/settings.cpp:149
+msgid "Repeat the gesture to restore touch."
+msgstr "重复此手势可恢复触控。"
+
+#: ../src/settings.cpp:150
+msgid "Pause reading and enter standby."
+msgstr "暂停阅读并进入待机。"
+
+#: ../src/settings.cpp:152
+msgid "Switch between running apps."
+msgstr "在运行中的应用之间切换。"
+
+#: ../src/settings.cpp:154
+msgid "Show or hide the system panel."
+msgstr "显示或隐藏系统面板。"
+
+#: ../src/settings.cpp:156
+msgid "Lock the PocketBook."
+msgstr "锁定 PocketBook。"
+
+#: ../src/settings.cpp:157
+msgid "Check for a newer CoolReader version."
+msgstr "检查是否有新版 CoolReader。"
+
+#: ../src/settings.cpp:159
+msgid "Open the PocketBook system panel."
+msgstr "打开 PocketBook 系统面板。"
+
+#: ../src/settings.cpp:160
+msgid "Turn the screen lighting on or off."
+msgstr "开启或关闭屏幕照明。"

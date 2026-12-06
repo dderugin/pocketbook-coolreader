@@ -1898,6 +1898,13 @@ void LVDocView::getPageRectangle(int pageIndex, lvRect & pageRect) const {
 		pageRect = m_pageRects[1];
 }
 
+void LVDocView::setTouchInputDisabled(bool disabled) {
+    if (m_touchInputDisabled == disabled)
+        return;
+    m_touchInputDisabled = disabled;
+    invalidatePageHeaders();
+}
+
 bool LVDocView::setFrontlightState(int enabled,int brightness,int temperature) {
     enabled = enabled < 0 ? -1 : (enabled > 0 ? 1 : 0);
     brightness = brightness < 0 || brightness > 100 ? -1 : brightness;
@@ -2116,6 +2123,18 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 				info.right -= width + m_infoFont->getTextWidth(U"  ", 2);
 			}
 		}
+        if (m_touchInputDisabled && m_pageHeaderPos != PAGE_HEADER_POS_NONE && !leftPage) {
+            const int height = m_infoFont->getHeight() * 3 / 4;
+            const int stroke = std::max(1, height / 10);
+            const int top = texty + (m_infoFont->getHeight() - height) / 2;
+            const lvRect icon(info.right - height, top, info.right, top + height);
+            drawbuf->DrawFrame(icon, cl1, stroke);
+            // Slash the touchscreen outline without depending on an icon font.
+            for (int i = stroke; i < height - stroke; ++i)
+                drawbuf->FillRect(icon.left + i, icon.top + i, icon.left + i + 1,
+                                  std::min(icon.bottom, icon.top + i + stroke), cl1);
+            info.right = icon.left - info.height() / 2;
+        }
 		int frontlightWidth = (phi & PGHDR_FRONTLIGHT) ? drawFrontlightStatus(drawbuf, info, texty) : 0;
 		if (frontlightWidth) info.right -= frontlightWidth + info.height()/2;
 		lString32 pageinfo;
@@ -7006,7 +7025,13 @@ void LVDocView::propsUpdateDefaults(CRPropRef props) {
     props->setBoolDef(PROP_TXT_OPTION_PREFORMATTED, false);
 #endif
     props->limitValueMinMax(PROP_FONT_HINTING, 0, 2, 0);
+#if defined(POCKETBOOK_FW6) && USE_HARFBUZZ==1
+    // Older builds saved this setting even though HarfBuzz was disabled.
+    // Full shaping handles required Arabic ligatures and Hebrew marks.
+    props->setInt(PROP_FONT_SHAPING, SHAPING_MODE_HARFBUZZ);
+#else
     props->limitValueMinMax(PROP_FONT_SHAPING, 0, 2, 1);
+#endif
     props->limitValueMinMax(PROP_LANDSCAPE_PAGES, 1, 2, 2);
     props->setBoolDef(PROP_PAGE_VIEW_MODE, true);
     props->setBoolDef(PROP_FOOTNOTES, true);

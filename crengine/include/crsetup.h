@@ -137,19 +137,15 @@
 #define FILE_STREAM_BUFFER_SIZE              0x20000
 #endif  // defined(_LINUX) || defined (LINUX)
 
-// PocketBook migration bootstrap: retain the previous dependency footprint.
+// PocketBook uses the private dependencies selected by its build.
 #ifdef POCKETBOOK_FW6
 #undef USE_GLYPHCACHE_HASHTABLE
 #undef GLYPH_CACHE_SIZE
 #define USE_GLYPHCACHE_HASHTABLE 1
 #define GLYPH_CACHE_SIZE 0x80000
 #undef USE_ZSTD
-#undef USE_HARFBUZZ
-#undef USE_FRIBIDI
 #undef USE_LIBUNIBREAK
 #define USE_ZSTD 0
-#define USE_HARFBUZZ 0
-#define USE_FRIBIDI 0
 #define USE_LIBUNIBREAK 0
 #define USE_NANOSVG 0
 #define USE_UTF8PROC 0
