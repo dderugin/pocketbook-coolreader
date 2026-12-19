@@ -64,7 +64,8 @@ set(HB_BUILD_VECTOR OFF CACHE BOOL "" FORCE)
 set(HB_BUILD_GPU OFF CACHE BOOL "" FORCE)
 add_subdirectory(thirdparty/harfbuzz EXCLUDE_FROM_ALL)
 
-# The release tarball includes generated Unicode tables. Build only the library.
+# Use the release tarball's generated files. Checkout timestamps can otherwise
+# trigger Autotools regeneration in the read-only source tree.
 find_program(FRIBIDI_MAKE NAMES gmake make REQUIRED)
 set(FRIBIDI_SOURCE ${CMAKE_SOURCE_DIR}/thirdparty/fribidi)
 set(FRIBIDI_BUILD ${CMAKE_BINARY_DIR}/thirdparty/fribidi)
@@ -77,7 +78,10 @@ ExternalProject_Add(fribidi_external
     "CFLAGS=${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_RELEASE} --sysroot=${CMAKE_SYSROOT}"
     <SOURCE_DIR>/configure --host=$ENV{CR3_TOOLCHAIN_PREFIX} --enable-static --disable-shared
   BUILD_COMMAND ${CMAKE_COMMAND} -E env --unset=MAKEFLAGS
-    ${FRIBIDI_MAKE} -C lib libfribidi.la
+    ${FRIBIDI_MAKE} -C lib
+    -o <SOURCE_DIR>/aclocal.m4 -o <SOURCE_DIR>/configure
+    -o <SOURCE_DIR>/config.h.in -o <SOURCE_DIR>/lib/Makefile.in
+    libfribidi.la
   BUILD_ALWAYS ON
   INSTALL_COMMAND ""
   BUILD_BYPRODUCTS ${FRIBIDI_BUILD}/lib/.libs/libfribidi.a)
