@@ -2376,3 +2376,15 @@ msgstr ""
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr ""
+
+msgid "Dictionary sources"
+msgstr ""
+
+msgid "Disable dictionary"
+msgstr ""
+
+msgid "Enable dictionary"
+msgstr ""
+
+msgid "No dictionary sources enabled."
+msgstr ""

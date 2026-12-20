@@ -33,8 +33,42 @@ static int OpenTask(const char *file,int argc,const char *const *argv,int taskFl
 #include "../cr3gui/src/pb_browser.h"
 #include "../cr3gui/src/pb_browser_ui.h"
 #include "../cr3gui/src/dictionary_ui.h"
+#include "../cr3gui/src/dictionary_sources.h"
+
+static int checkDictionarySources() {
+    char filename[] = "/tmp/cr3-dictionary-sources-XXXXXX";
+    const int fd = mkstemp(filename);
+    CHECK(fd >= 0);
+    close(fd);
+    const lString32 path = Utf8ToUnicode(filename);
+    const lString32 first(U"pocketbook:English"), second(U"stardict:/a/词典.ifo"),
+                    third(U"stardict:/b/词典.ifo"), added(U"pocketbook:French");
+    DictionarySources sources;
+    sources.load(path);
+    sources.refresh({first, second, third});
+    CHECK(sources.order(true) == (std::vector<int>{0, 1, 2}));
+    sources.swap(0, 2);
+    CHECK(sources.order(true, 0) == (std::vector<int>{0, 2, 1}));
+    sources.toggle(0);
+    CHECK(sources.order(true, 0) == (std::vector<int>{2, 1}));
+    CHECK(sources.save(path));
+
+    DictionarySources reopened;
+    reopened.load(path);
+    reopened.refresh({second, first, added});
+    CHECK(reopened.order(false) == (std::vector<int>{0, 1, 2}));
+    CHECK(reopened.order(true, 1) == (std::vector<int>{0, 2}));
+    reopened.refresh({added, first, second, third});
+    CHECK(reopened.order(true, 1) == (std::vector<int>{3, 2, 0}));
+    reopened.toggle(1);
+    CHECK(reopened.order(true, 1) == (std::vector<int>{1, 3, 2, 0}));
+    CHECK(unlink(filename) == 0);
+    return 0;
+}
+
 static void tick() { void (*callback)()=timer; timer=NULL; if (callback) callback(); }
 int main() {
+    CHECK(checkDictionarySources() == 0);
     CRGUIAcceleratorTableRef dictionaryKeys(new CRGUIAcceleratorTable());
     CRGUIAcceleratorTableRef readerKeys(new CRGUIAcceleratorTable());
     dictionaryKeys->add(12, 0, MCMD_CANCEL, 0);

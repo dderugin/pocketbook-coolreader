@@ -3093,3 +3093,15 @@ msgstr "Das PocketBook-Systempanel öffnen."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Die Bildschirmbeleuchtung ein- oder ausschalten."
+
+msgid "Dictionary sources"
+msgstr "Wörterbuchquellen"
+
+msgid "Disable dictionary"
+msgstr "Wörterbuch deaktivieren"
+
+msgid "Enable dictionary"
+msgstr "Wörterbuch aktivieren"
+
+msgid "No dictionary sources enabled."
+msgstr "Keine Wörterbuchquellen aktiviert."

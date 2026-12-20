@@ -3067,3 +3067,15 @@ msgstr "Отворете системния панел на PocketBook."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Включете или изключете осветлението на екрана."
+
+msgid "Dictionary sources"
+msgstr "Източници на речници"
+
+msgid "Disable dictionary"
+msgstr "Изключване на речника"
+
+msgid "Enable dictionary"
+msgstr "Включване на речника"
+
+msgid "No dictionary sources enabled."
+msgstr "Няма включени източници на речници."

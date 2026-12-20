@@ -3018,3 +3018,15 @@ msgstr "打开 PocketBook 系统面板。"
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "开启或关闭屏幕照明。"
+
+msgid "Dictionary sources"
+msgstr "词典来源"
+
+msgid "Disable dictionary"
+msgstr "停用词典"
+
+msgid "Enable dictionary"
+msgstr "启用词典"
+
+msgid "No dictionary sources enabled."
+msgstr "未启用任何词典来源。"

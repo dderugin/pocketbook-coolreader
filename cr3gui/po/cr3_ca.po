@@ -3107,3 +3107,15 @@ msgstr "Obre el tauler del sistema del PocketBook."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Encén o apaga la il·luminació de la pantalla."
+
+msgid "Dictionary sources"
+msgstr "Fonts de diccionaris"
+
+msgid "Disable dictionary"
+msgstr "Desactiva el diccionari"
+
+msgid "Enable dictionary"
+msgstr "Activa el diccionari"
+
+msgid "No dictionary sources enabled."
+msgstr "No hi ha cap font de diccionaris activada."

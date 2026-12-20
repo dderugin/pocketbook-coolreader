@@ -3057,3 +3057,15 @@ msgstr "Ava PocketBooki süsteemipaneel."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Lülita ekraani valgustus sisse või välja."
+
+msgid "Dictionary sources"
+msgstr "Sõnastikuallikad"
+
+msgid "Disable dictionary"
+msgstr "Keela sõnastik"
+
+msgid "Enable dictionary"
+msgstr "Luba sõnastik"
+
+msgid "No dictionary sources enabled."
+msgstr "Ükski sõnastikuallikas pole lubatud."

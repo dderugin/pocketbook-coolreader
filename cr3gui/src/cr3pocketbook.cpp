@@ -24,6 +24,7 @@
 #ifdef POCKETBOOK_FW6
 #include "dictionary_download.h"
 #include "pb_dictionary_engine.h"
+#include "dictionary_sources.h"
 #include "stardict.h"
 #endif
 #include "pbgrayupdate.h"
@@ -1880,6 +1881,8 @@ private:
     lString32 _missedWord, _suggestedDictionary;
     lString8 _bookDictionaryKey;
     CRPropRef _dictionaryChoice;
+    DictionarySources _sources;
+    bool _sourcePreferencesSaved = false;
     bool _bookInitialized = false, _bookSuggestionShown = false;
 #ifdef POCKETBOOK_FW6
     const cr3dict::Entry *_downloadSuggestion = nullptr;
@@ -1914,6 +1917,9 @@ private:
     void drawMiss();
     void trySuggestedDictionary();
     void loadDictionaries();
+    lString32 sourceId(int index) const;
+    void openLookupDictionary();
+    bool changeSources(int index, int other);
     bool openDictionaryIndex(int index, bool cache = false);
     bool openAvailableDictionary(const lString32 &preferred, const lString32 &fallback = lString32());
     bool openEntriesDictionary(const lString32 &name);
@@ -3594,8 +3600,13 @@ CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDi
 
 lString32 CRPbDictionaryView::savedBookDictionary()
 {
-    return _bookDictionaryKey.empty() ? lString32() :
-        CRPocketBookDocView::instance->getProps()->getStringDef(_bookDictionaryKey.c_str());
+    if (_bookDictionaryKey.empty()) return lString32();
+    CRPropRef props = CRPocketBookDocView::instance->getProps();
+    const lString32 id = props->getStringDef((_bookDictionaryKey + ".source").c_str());
+    if (id.empty()) return props->getStringDef(_bookDictionaryKey.c_str());
+    for (int index = 0; index < _dictCount; ++index)
+        if (sourceId(index) == id) return Utf8ToUnicode(_dictNames[index]);
+    return lString32();
 }
 
 lString32 CRPbDictionaryView::defaultDictionary()
@@ -3608,6 +3619,8 @@ void CRPbDictionaryView::rememberDictionary()
     CRPocketBookDocView *reader = CRPocketBookDocView::instance;
     const char *key = _bookDictionaryKey.empty() ? PROP_POCKETBOOK_DICT : _bookDictionaryKey.c_str();
     reader->getProps()->setString(key, _caption);
+    if (!_bookDictionaryKey.empty())
+        reader->getProps()->setString((_bookDictionaryKey + ".source").c_str(), sourceId(_dictIndex));
     reader->saveSettings(lString32());
 }
 
@@ -3619,6 +3632,7 @@ void CRPbDictionaryView::prepareBookDictionary()
         // A pack may have been installed while this book's dialog was closed.
         loadDictionaries();
         restoreDictionaryAfterEntries();
+        openLookupDictionary();
         _word.clear();
         _dictionaryMatches.clear();
 #endif
@@ -3641,15 +3655,17 @@ void CRPbDictionaryView::prepareBookDictionary()
     _selectedIndex = PB_DICT_DEACTIVATE;
     resetTouch();
     loadDictionaries();
-    if (openAvailableDictionary(savedBookDictionary(), defaultDictionary())) {
+    openLookupDictionary();
+    if (_dictIndex >= 0) {
         getDocView()->createDefaultDocument(lString32::empty_str, Utf8ToUnicode(TR("@Word_not_found")));
         setDirty();
         return;
     }
 #ifdef POCKETBOOK_FW6
     _caption = lString32(_("Dictionary"));
-    getDocView()->createDefaultDocument(lString32::empty_str,
-        lString32(_("No accessible dictionary is available. Tap the dictionary name above, then Get dictionaries to install one.")));
+    getDocView()->createDefaultDocument(lString32::empty_str, lString32(_dictCount && _sources.order(true).empty()
+        ? _("No dictionary sources enabled.")
+        : _("No accessible dictionary is available. Tap the dictionary name above, then Get dictionaries to install one.")));
 #else
     getDocView()->createDefaultDocument(lString32::empty_str, Utf8ToUnicode(TR("@Dic_error")));
 #endif
@@ -3660,7 +3676,8 @@ int CRPbDictionaryView::recommendedBookDictionary()
 {
     if (_bookDictionaryKey.empty() || (_dictIndex >= 0 && savedBookDictionary() == _caption)) return -1;
     dictview::DictionaryPreference preference(CRPocketBookDocView::instance->getBookLanguage(), crCurrentLang);
-    return dictview::suggestDictionary(preference, _dictNames, _dictCount, -1);
+    auto enabled = _sources.order(true);
+    return dictview::suggestDictionary(preference, _dictNames, _dictCount, -1, &enabled);
 }
 
 void CRPbDictionaryView::offerBookDictionary()
@@ -3673,22 +3690,49 @@ void CRPbDictionaryView::offerBookDictionary()
     if (recommendedBookDictionary() >= 0) selectDictionary();
 }
 
+#ifndef CR3_DICTIONARY_SOURCES_PATH
+#define CR3_DICTIONARY_SOURCES_PATH STATEPATH "/cr3/dictionary-sources.ini"
+#endif
+static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
+
+lString32 CRPbDictionaryView::sourceId(int index) const
+{
+#ifdef POCKETBOOK_FW6
+    return Utf8ToUnicode(pbDictionarySourceId(_dictNames[index]).c_str());
+#else
+    return Utf8ToUnicode(_dictNames[index]);
+#endif
+}
+
 void CRPbDictionaryView::loadDictionaries()
 {
+    const lString32 active = _dictIndex >= 0 ? sourceId(_dictIndex) : lString32();
     _dictsTable.clear();
     _dictNames = pbEnumDictionaries();
+    std::vector<lString32> installed;
+    _dictIndex = -1;
     for (_dictCount = 0; _dictNames && _dictNames[_dictCount]; _dictCount++) {
-        _dictsTable.set(Utf8ToUnicode( lString8(_dictNames[_dictCount]) ), _dictCount);
+        const lString32 name = Utf8ToUnicode(_dictNames[_dictCount]);
+        _dictsTable.set(name, _dictCount);
+        installed.push_back(sourceId(_dictCount));
+        if (installed.back() == active) {
+            _dictIndex = _dictCount;
+            _caption = name;
+        }
+    }
+    _sources.load(lString32(dictionarySourcesPath));
+    _sources.refresh(installed);
+    _sourcePreferencesSaved = LVFileExists(lString32(dictionarySourcesPath));
+    if (!active.empty() && !_sources.enabled(_dictIndex)) {
+        pbCloseDictionary();
+        _dictIndex = -1;
     }
     CRLog::trace("_dictCount = %d", _dictCount);
-    if (_dictIndex >= 0 && !_dictsTable.get(_caption, _dictIndex)) {
-        pbCloseDictionary(); _dictIndex = -1;
-    }
 }
 
 bool CRPbDictionaryView::openDictionaryIndex(int index, bool cache)
 {
-    if (index < 0 || index >= _dictCount) return false;
+    if (!_sources.enabled(index)) return false;
     if (_dictIndex == index) return true;
     if (_dictIndex >= 0) pbCloseDictionary();
     _dictIndex = -1;
@@ -3708,9 +3752,19 @@ bool CRPbDictionaryView::openAvailableDictionary(const lString32 &preferred, con
     _dictsTable.get(preferred, first);
     _dictsTable.get(fallback, second);
     if (openDictionaryIndex(first) || (second != first && openDictionaryIndex(second))) return true;
-    for (int index = 0; index < _dictCount; ++index)
+    for (int index : _sources.order(true))
         if (index != first && index != second && openDictionaryIndex(index)) return true;
     return false;
+}
+
+void CRPbDictionaryView::openLookupDictionary()
+{
+    const lString32 fallback = _sourcePreferencesSaved ? lString32() : defaultDictionary();
+    if (!openAvailableDictionary(savedBookDictionary(), fallback)) {
+        if (_dictIndex >= 0) pbCloseDictionary();
+        _dictIndex = -1;
+        _caption = lString32(_("Dictionary"));
+    }
 }
 
 bool CRPbDictionaryView::openEntriesDictionary(const lString32 &name)
@@ -3835,7 +3889,8 @@ void CRPbDictionaryView::updateMissSuggestions()
 {
     dictview::DictionaryPreference preference(_missedWord, CRPocketBookDocView::instance->getBookLanguage(),
                                               crCurrentLang, _caption);
-    int index = dictview::suggestDictionary(preference, _dictNames, _dictCount, _dictIndex);
+    auto enabled = _sources.order(true);
+    int index = dictview::suggestDictionary(preference, _dictNames, _dictCount, _dictIndex, &enabled);
     _suggestedDictionary = index < 0 ? lString32() : Utf8ToUnicode(_dictNames[index]);
 #ifdef POCKETBOOK_FW6
     _downloadSuggestion = index < 0 ? pbSuggestedDictionaryDownload(preference) : nullptr;
@@ -3917,6 +3972,7 @@ void CRPbDictionaryView::trySuggestedDictionary()
 #endif
     int index = -1;
     if (_suggestedDictionary.empty() || !_dictsTable.get(_suggestedDictionary, index)) return;
+    if (!_sources.enabled(index)) return;
     if (!openDictionaryIndex(index)) {
         openAvailableDictionary(_caption);
     } else {
@@ -3935,20 +3991,138 @@ void CRPbDictionaryView::trySuggestedDictionary()
 }
 
 class CRDictionaryChoiceItem : public CRMenuItem {
-    bool _current, _suggested, _star;
+    bool _suggested, _star;
+    const lString32 &_activeName;
+    const DictionarySources &_sources;
+    CRMenu *_sourceMenu;
 public:
-    CRDictionaryChoiceItem(CRMenu *menu,int id,const lString32 &raw,bool current,bool suggested)
+    CRDictionaryChoiceItem(CRMenu *menu, int id, const lString32 &raw, const lString32 &activeName,
+                           bool suggested, const DictionarySources &sources, CRMenu *sourceMenu)
         : CRMenuItem(menu,id,dictview::name(raw),LVImageSourceRef(),LVFontRef(),raw.c_str()),
-          _current(current), _suggested(suggested), _star(raw.pos(U" (StarDict)")>=0) {}
+          _suggested(suggested), _star(raw.pos(U" (StarDict)")>=0), _activeName(activeName),
+          _sources(sources), _sourceMenu(sourceMenu) {}
     virtual lString32 getSubmenuValue() {
-        return lString32(_suggested ? _("Suggested for this book") : _current ? _("Selected") : _("Offline")) + U" · " +
+        return lString32(!_sources.enabled(_id) ? _("Off") :
+            _suggested ? _("Suggested for this book") : _activeName == _propValue ? _("Selected") : _("Offline")) + U" · " +
             (_star ? _("StarDict") : _("PocketBook"));
+    }
+    int onSelect() override {
+        return !_sources.enabled(_id) ? _sourceMenu->onSelect() : 0;
     }
     virtual void Draw(LVDrawBuf &buf,lvRect &rc,CRRectSkinRef skin,CRRectSkinRef,bool selected) {
         dictview::entry(buf,skin,rc,_label,getSubmenuValue(),selected);
         _itemDirty=false;
     }
 };
+
+class CRDictionarySourceActions : public CRMenu {
+    const DictionarySources &_sources;
+    std::function<bool(int, int)> _change;
+    bool _star;
+
+    void addAction(int other, const lString32 &label) {
+        addItem(new CRMenuItem(this, other, label, LVImageSourceRef(), LVFontRef()));
+    }
+
+    bool onItemSelect(int index, int) override {
+        if (index < 0 || index >= _items.length()) return true;
+        const int other = _items[index]->getId();
+        if (!_change(_id, other)) return true;
+        auto &rows = _menu->getItems();
+        if (other >= 0) {
+            int current = 0, target = 0;
+            while (rows[current] != this) ++current;
+            while (rows[target]->getId() != other) ++target;
+            std::swap(rows[current], rows[target]);
+        }
+        _menu->invalidateControls();
+        _menu->setDirty();
+        closeMenu(0);
+        return true;
+    }
+
+public:
+    CRDictionarySourceActions(CRMenu *parent, int index, const lString32 &raw,
+                              const DictionarySources &sources, std::function<bool(int, int)> change)
+        : CRMenu(parent->getWindowManager(), parent, index, dictview::name(raw),
+                 LVImageSourceRef(), LVFontRef(), parent->getValueFont()),
+          _sources(sources), _change(std::move(change)), _star(raw.pos(U" (StarDict)") >= 0) {
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+    }
+
+    lString32 getSubmenuValue() override {
+        return lString32(_sources.enabled(_id) ? _("On") : _("Off")) + U" · " +
+            (_star ? _("StarDict") : _("PocketBook"));
+    }
+
+    void Draw(LVDrawBuf &buf, lvRect &rc, CRRectSkinRef skin, CRRectSkinRef, bool selected) override {
+        dictview::entry(buf, skin, rc, _label, getSubmenuValue(), selected);
+        _itemDirty = false;
+    }
+
+    int onSelect() override {
+        invalidateControls();
+        _items.clear();
+        _selectedItem = -1;
+        _topItem = 0;
+        addAction(-1, lString32(_sources.enabled(_id) ? _("Disable dictionary") : _("Enable dictionary")));
+        const auto order = _sources.order(false);
+        const auto position = std::find(order.begin(), order.end(), _id);
+        if (position != order.end()) {
+            if (position != order.begin()) addAction(*(position - 1), lString32(U"↑ ") + _("Up"));
+            if (position + 1 != order.end()) addAction(*(position + 1), lString32(U"↓ ") + _("Down"));
+        }
+        reconfigure(0);
+        _wm->activateWindow(this);
+        return 1;
+    }
+};
+
+class CRDictionarySourcesMenu : public CRMenu {
+public:
+    explicit CRDictionarySourcesMenu(CRMenu *parent)
+        : CRMenu(parent->getWindowManager(), parent, -1, lString32(_("Dictionary sources")),
+                 LVImageSourceRef(), LVFontRef(), parent->getValueFont()) {
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+    }
+
+    int onSelect() override {
+        _wm->activateWindow(this);
+        return 1;
+    }
+};
+
+bool CRPbDictionaryView::changeSources(int index, int other)
+{
+    DictionarySources updated = _sources;
+    if (other < 0) updated.toggle(index);
+    else updated.swap(index, other);
+    if (!updated.save(lString32(dictionarySourcesPath))) {
+        Message(ICON_WARNING, _("Dictionary sources"), _("Could not save settings. Changes may be lost when CoolReader closes."), 3000);
+        return false;
+    }
+    _sources = std::move(updated);
+    _sourcePreferencesSaved = true;
+    const lString32 word = _missedWord.empty() ? _word : _missedWord;
+    _dictionaryBeforeEntries.clear();
+    openLookupDictionary();
+    _word.clear();
+    if (!word.empty()) translate(word);
+    else {
+        _translateResult = 0;
+        _pendingArticle.clear();
+        _dictionaryMatches.clear();
+        _selectedIndex = PB_DICT_DEACTIVATE;
+        const lString32 prompt = _sources.order(true).empty() ? lString32(_("No dictionary sources enabled."))
+            : Utf8ToUnicode(TR("@Word_not_found"));
+        getDocView()->createDefaultDocument(lString32(), prompt);
+    }
+    _parent->setDocDirty();
+    Update();
+    return true;
+}
 
 void CRPbDictionaryView::selectDictionary()
 {
@@ -3961,15 +4135,23 @@ void CRPbDictionaryView::selectDictionary()
     dictsMenu->setAccelerators(_wm->getAccTables().get("menu"));
     dictsMenu->setSkinName(lString32("#settings"));
     loadDictionaries();
+    CRMenu *sources = nullptr;
+    if (_dictCount) {
+        sources = new CRDictionarySourcesMenu(dictsMenu);
+        for (int index : _sources.order(false))
+            sources->addItem(new CRDictionarySourceActions(sources, index, Utf8ToUnicode(_dictNames[index]),
+                _sources, [this](int source, int other) { return changeSources(source, other); }));
+        dictsMenu->addItem(sources);
+    }
     int recommended = recommendedBookDictionary();
     if (recommended >= 0) {
         lString32 name = Utf8ToUnicode(_dictNames[recommended]);
-        dictsMenu->addItem(new CRDictionaryChoiceItem(dictsMenu, recommended, name, name == _caption, true));
+        dictsMenu->addItem(new CRDictionaryChoiceItem(dictsMenu, recommended, name, _caption, true, _sources, sources));
     }
     for (int i = 0; i < _dictCount; i++) {
         if (i == recommended) continue;
         lString32 name = Utf8ToUnicode(_dictNames[i]);
-        dictsMenu->addItem(new CRDictionaryChoiceItem(dictsMenu, i, name, name == _caption, false));
+        dictsMenu->addItem(new CRDictionaryChoiceItem(dictsMenu, i, name, _caption, false, _sources, sources));
     }
 #ifdef POCKETBOOK_FW6
     CRMenu *downloads = pbCreateDictionaryDownloadsMenu(dictsMenu, _dictCount);
@@ -3997,7 +4179,7 @@ void CRPbDictionaryView::onDictionarySelect()
     lString32 chosen = _dictionaryChoice->getStringDef(PROP_POCKETBOOK_DICT);
     _dictionaryChoice.Clear();
     int index = -1;
-    if (!_dictsTable.get(chosen, index)) return;
+    if (!_dictsTable.get(chosen, index) || !_sources.enabled(index)) return;
     if (openDictionaryIndex(index)) {
         _dictionaryBeforeEntries.clear();
         rememberDictionary();
@@ -4325,7 +4507,8 @@ lString32 CRPbDictionaryView::detectDictionaryRedirectFor(const char *translatio
 #ifdef POCKETBOOK_FW6
 bool CRPbDictionaryView::lookupAcrossDictionaries(const lString32 &query)
 {
-    if (_dictCount < 2 || _dictIndex < 0 || query.empty()) return false;
+    const auto order = _sources.order(true, _dictIndex);
+    if (order.size() < 2 || _dictIndex < 0 || query.empty()) return false;
 
     const int preferred = _dictIndex;
     const lString32 preferredName = _caption;
@@ -4359,9 +4542,8 @@ bool CRPbDictionaryView::lookupAcrossDictionaries(const lString32 &query)
         preferredMatched = preferredMatched || index == preferred;
     };
 
-    lookup(preferred);
-    for (int index = 0; index < _dictCount; ++index)
-        if (index != preferred) lookup(index);
+    for (int index : order)
+        lookup(index);
     openAvailableDictionary(preferredName, defaultDictionary());
 
     // Keep the existing suggestion and nearby-entry experience for the primary dictionary.
@@ -4381,11 +4563,11 @@ void CRPbDictionaryView::translate(const lString32 &w)
 {
     getDocView()->setFontSize( pbCrFontSize );
 
-    // The dialog is cached for the book; retry after installing the first dictionary.
+    // The cached dialog can gain an enabled source after an installation.
     if (_dictIndex < 0) {
         loadDictionaries();
-        if (openAvailableDictionary(savedBookDictionary(), defaultDictionary()))
-            _word.clear();
+        openLookupDictionary();
+        if (_dictIndex >= 0) _word.clear();
     }
 
     lString8 body;
@@ -4480,6 +4662,10 @@ void CRPbDictionaryView::translate(const lString32 &w)
         }
         body << "<p>" << _("No dictionaries installed.") << "</p><p>"
              << _("Tap the dictionary name above, then Get dictionaries. Downloads are free and work offline.") << "</p>";
+    } else if (_sources.order(true).empty()) {
+        _translateResult = 0;
+        _pendingArticle.clear();
+        body << _("No dictionary sources enabled.");
     } else {
         body << TR("@Dic_error");
     }

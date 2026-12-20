@@ -3088,3 +3088,15 @@ msgstr "Otevřít systémový panel PocketBooku."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Zapnout nebo vypnout osvětlení displeje."
+
+msgid "Dictionary sources"
+msgstr "Zdroje slovníků"
+
+msgid "Disable dictionary"
+msgstr "Vypnout slovník"
+
+msgid "Enable dictionary"
+msgstr "Zapnout slovník"
+
+msgid "No dictionary sources enabled."
+msgstr "Nejsou povoleny žádné zdroje slovníků."

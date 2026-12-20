@@ -3053,3 +3053,15 @@ msgstr "PocketBook sistem panelini aç."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Ekran aydınlatmasını aç veya kapat."
+
+msgid "Dictionary sources"
+msgstr "Sözlük kaynakları"
+
+msgid "Disable dictionary"
+msgstr "Sözlüğü devre dışı bırak"
+
+msgid "Enable dictionary"
+msgstr "Sözlüğü etkinleştir"
+
+msgid "No dictionary sources enabled."
+msgstr "Etkin sözlük kaynağı yok."

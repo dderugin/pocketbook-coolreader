@@ -3077,3 +3077,15 @@ msgstr "Abrir o painel do sistema do PocketBook."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Ligar ou desligar a iluminação do ecrã."
+
+msgid "Dictionary sources"
+msgstr "Fontes de dicionários"
+
+msgid "Disable dictionary"
+msgstr "Desativar dicionário"
+
+msgid "Enable dictionary"
+msgstr "Ativar dicionário"
+
+msgid "No dictionary sources enabled."
+msgstr "Nenhuma fonte de dicionários ativada."

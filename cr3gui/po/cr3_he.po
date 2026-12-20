@@ -3048,3 +3048,15 @@ msgstr "פתיחת לוח המערכת של PocketBook."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "הפעלה או כיבוי של תאורת המסך."
+
+msgid "Dictionary sources"
+msgstr "מקורות מילונים"
+
+msgid "Disable dictionary"
+msgstr "השבתת המילון"
+
+msgid "Enable dictionary"
+msgstr "הפעלת המילון"
+
+msgid "No dictionary sources enabled."
+msgstr "אין מקורות מילונים מופעלים."

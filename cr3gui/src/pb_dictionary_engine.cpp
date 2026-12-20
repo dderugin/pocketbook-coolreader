@@ -72,7 +72,9 @@ int nativeMove(bool forward,char **word,char **translation) {
 }
 char **pbEnumDictionaries() {
     names.clear();paths.clear();pointers.clear();std::set<std::string> used;
-    if(char **list=native().list?native().list():EnumDictionaries())for(unsigned i=0;list[i];++i){names.emplace_back(list[i]);used.insert(list[i]);}
+    if(char **list=native().list?native().list():EnumDictionaries())
+        for(unsigned i=0;list[i];++i)
+            if (used.insert(list[i]).second) names.emplace_back(list[i]);
     for(const char *root:{CR3_DICTIONARY_STORAGE "/system/dictionaries", CR3_DICTIONARY_STORAGE "/applications/koreader/data/dict"})
         for(auto &item:stardict::discover(root)) {
             std::string label=item.name+" (StarDict)",base=label;unsigned n=2;
@@ -87,6 +89,10 @@ char **pbEnumDictionaries() {
         else ++entry;
     }
     return pointers.data();
+}
+std::string pbDictionarySourceId(const char *name) {
+    auto found = paths.find(name);
+    return found == paths.end() ? std::string("pocketbook:") + name : "stardict:" + found->second;
 }
 void pbCloseDictionary() {
     dictionary.reset();resultWord.clear();resultText.clear();

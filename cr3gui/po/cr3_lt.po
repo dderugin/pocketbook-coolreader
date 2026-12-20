@@ -3083,3 +3083,15 @@ msgstr "Atverti PocketBook sistemos skydelį."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Įjungti arba išjungti ekrano apšvietimą."
+
+msgid "Dictionary sources"
+msgstr "Žodynų šaltiniai"
+
+msgid "Disable dictionary"
+msgstr "Išjungti žodyną"
+
+msgid "Enable dictionary"
+msgstr "Įjungti žodyną"
+
+msgid "No dictionary sources enabled."
+msgstr "Nėra įjungtų žodynų šaltinių."

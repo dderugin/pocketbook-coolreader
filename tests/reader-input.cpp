@@ -1,5 +1,6 @@
 // Exercise the PocketBook event handler without opening an InkView session.
 #define main cr3_application_main
+#define CR3_DICTIONARY_SOURCES_PATH CR3_DICTIONARY_STORAGE "/dictionary-sources.ini"
 #include "../cr3gui/src/cr3pocketbook.cpp"
 #undef main
 
@@ -478,7 +479,13 @@ static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBook
     puts("PASS: definition scrolling, entry browsing, and suggestion scrolling open the expected words");
 }
 
-static void checkMergedDictionaryLookup(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+class TestDictionaryReader : public CRPocketBookDocView {
+public:
+    using CRPocketBookDocView::CRPocketBookDocView;
+    void setBookForDictionary(const lString32 &name) { _fileName = name; }
+};
+
+static void checkMergedDictionaryLookup(CRPocketBookWindowManager &wm, TestDictionaryReader &reader)
 {
     reader.getProps()->setString(PROP_POCKETBOOK_DICT, U"Preferred definitions (StarDict)");
     TestDictionaryDialog panel(&wm, &reader, lString8());
@@ -548,6 +555,49 @@ static void checkMergedDictionaryLookup(CRPocketBookWindowManager &wm, CRPocketB
 
     dictionary.translate(U"missing");
     CHECK(!dictionary.isArticleListActive());
+
+    reader.setBookForDictionary(lString32(U"dictionary-source-test.fb2"));
+    reader.getProps()->setString(reader.bookDictionaryKey().c_str(), U"Preferred definitions (StarDict)");
+    dictionary.prepareBookDictionary();
+    dictionary.translate(U"combined");
+    dictionary.setCurItem(PB_DICT_SELECT);
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    auto *chooser = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+    CHECK(chooser && chooser->getItems()[0]->getLabel() == U"Dictionary sources");
+    CHECK(chooser->onCommand(MCMD_SELECT_1, 0));
+    auto *sources = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+    CHECK(sources && sources != chooser);
+    const auto selectSource = [&](const lString32 &name) {
+        int position = 0;
+        auto &items = sources->getItems();
+        while (position < items.length() && items[position]->getLabel() != name) ++position;
+        CHECK(position < items.length() && position < 8);
+        CHECK(sources->onCommand(MCMD_SELECT_1 + position, 0));
+        auto *actions = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(actions && actions != sources);
+        return actions;
+    };
+    const lString32 otherName = dictview::name(lString32(U"Other <dictionary> & notes (StarDict)"));
+    const lString32 preferredName = dictview::name(lString32(U"Preferred definitions (StarDict)"));
+    for (int move = 0; move < sources->getItems().length() && sources->getItems()[0]->getLabel() != otherName; ++move) {
+        auto *actions = selectSource(otherName);
+        CHECK(actions->onCommand(MCMD_SELECT_2, 0)); // Move up.
+        CHECK(wm.getTopVisibleWindow() == sources);
+    }
+    CHECK(sources->getItems()[0]->getLabel() == otherName);
+    CHECK(text().pos(U"Preferred definition.") >= 0 &&
+          text().pos(U"Preferred definition.") < text().pos(U"Second definition."));
+    auto *actions = selectSource(preferredName);
+    CHECK(actions->onCommand(MCMD_SELECT_1, 0)); // Disable the preferred source.
+    CHECK(text().pos(U"Preferred definition.") < 0 && text().pos(U"Second definition.") >= 0);
+    actions = selectSource(preferredName);
+    CHECK(actions->onCommand(MCMD_SELECT_1, 0)); // Re-enable without reselecting it for the book.
+    CHECK(text().pos(U"Preferred definition.") >= 0 &&
+          text().pos(U"Preferred definition.") < text().pos(U"Second definition."));
+    chooser->closeMenu(0);
+    reader.setBookForDictionary(lString32());
+    CHECK(unlink(dictionarySourcesPath) == 0);
+    puts("PASS: dictionary source menu ordering, disabled lookup and restored book preference");
     reader.getProps()->setBool(PROP_POCKETBOOK_DICT_TOOLBAR, false);
 }
 
@@ -615,7 +665,8 @@ int main(int argc, char **argv)
     CHECK(wm->loadSkin(lString32(argv[2])));
     char bookName[] = "reader-input.fb2";
     pbGlobals = new CRPocketBookGlobals(bookName);
-    auto *reader = new CRPocketBookDocView(wm, lString32());
+    unlink(dictionarySourcesPath);
+    auto *reader = new TestDictionaryReader(wm, lString32());
     main_win = reader;
     main_win->setRect(wm->getScreen()->getRect());
     main_win->loadSettings(lString32());

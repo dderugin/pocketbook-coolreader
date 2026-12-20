@@ -367,10 +367,13 @@ struct DictionaryPreference {
         return 2;
     }
 };
-inline int suggestDictionary(const DictionaryPreference &preference, char **installed, int count, int selected) {
+inline int suggestDictionary(const DictionaryPreference &preference, char **installed, int count, int selected,
+                             const std::vector<int> *eligible = nullptr) {
     if (preference.source.empty()) return -1;
     int choice = -1, best = 0;
-    for (int i = 0; i < count; ++i) {
+    const int candidates = eligible ? static_cast<int>(eligible->size()) : count;
+    for (int position = 0; position < candidates; ++position) {
+        int i = eligible ? (*eligible)[position] : position;
         if (i == selected) continue;
         const char *code = nullptr;
         lString32 raw = Utf8ToUnicode(installed[i]);

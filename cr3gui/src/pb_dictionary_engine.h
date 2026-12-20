@@ -2,6 +2,7 @@
 #define CR3_PB_DICTIONARY_ENGINE_H
 #include "stardict.h"
 char **pbEnumDictionaries();
+std::string pbDictionarySourceId(const char *name);
 bool pbOpenDictionary(const char *name, bool cache = false);
 void pbCloseDictionary();
 void pbClearDictionaryCache();

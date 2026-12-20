@@ -3078,3 +3078,15 @@ msgstr "Deschide panoul de sistem PocketBook."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Pornește sau oprește iluminarea ecranului."
+
+msgid "Dictionary sources"
+msgstr "Surse de dicționare"
+
+msgid "Disable dictionary"
+msgstr "Dezactivează dicționarul"
+
+msgid "Enable dictionary"
+msgstr "Activează dicționarul"
+
+msgid "No dictionary sources enabled."
+msgstr "Nicio sursă de dicționare activată."

@@ -3075,3 +3075,15 @@ msgstr "Nyisd meg a PocketBook rendszerpaneljét."
 #: ../src/settings.cpp:160
 msgid "Turn the screen lighting on or off."
 msgstr "Kapcsold be vagy ki a kijelző világítását."
+
+msgid "Dictionary sources"
+msgstr "Szótárforrások"
+
+msgid "Disable dictionary"
+msgstr "Szótár letiltása"
+
+msgid "Enable dictionary"
+msgstr "Szótár engedélyezése"
+
+msgid "No dictionary sources enabled."
+msgstr "Nincs engedélyezett szótárforrás."
