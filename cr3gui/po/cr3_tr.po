@@ -3065,3 +3065,15 @@ msgstr "Sözlüğü etkinleştir"
 
 msgid "No dictionary sources enabled."
 msgstr "Etkin sözlük kaynağı yok."
+
+msgid "Export citations"
+msgstr "Alıntıları dışa aktar"
+
+msgid "Citations saved to:\n$1"
+msgstr "Alıntılar şuraya kaydedildi:\n$1"
+
+msgid "No citations to export."
+msgstr "Dışa aktarılacak alıntı yok."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Alıntılar kaydedilemedi. Boş alanı ve depolama erişimini kontrol edin."

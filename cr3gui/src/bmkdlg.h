@@ -52,10 +52,15 @@ protected:
     LVDocView * _docview;
     void goToCitePage(int selecteditem);
     void createDefaultItem();
+#ifdef CR_POCKETBOOK
+    lString32 _exportDirectory;
+    void exportCitations();
+#endif
 public:
     /// returns index of selected item, -1 if no item selected
     virtual int getSelectedItemIndex();
-    CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc);
+    CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc,
+                const lString32 &exportDirectory);
 #ifdef CR_POCKETBOOK
     void showContextMenu();
 #endif

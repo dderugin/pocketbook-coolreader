@@ -2388,3 +2388,15 @@ msgstr ""
 
 msgid "No dictionary sources enabled."
 msgstr ""
+
+msgid "Export citations"
+msgstr ""
+
+msgid "Citations saved to:\n$1"
+msgstr ""
+
+msgid "No citations to export."
+msgstr ""
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr ""

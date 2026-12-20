@@ -3110,3 +3110,15 @@ msgstr "Увімкнути словник"
 
 msgid "No dictionary sources enabled."
 msgstr "Немає ввімкнених джерел словників."
+
+msgid "Export citations"
+msgstr "Експортувати цитати"
+
+msgid "Citations saved to:\n$1"
+msgstr "Цитати збережено в:\n$1"
+
+msgid "No citations to export."
+msgstr "Немає цитат для експорту."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Не вдалося зберегти цитати. Перевірте вільне місце й доступ до сховища."

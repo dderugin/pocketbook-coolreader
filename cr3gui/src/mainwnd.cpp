@@ -829,7 +829,7 @@ void V3DocViewWin::showBookmarksMenu( bool goMode )
 void V3DocViewWin::showCitesMenu()
 {
     lvRect rc = _wm->getScreen()->getRect();
-    CRCitesMenu * menu_win = new CRCitesMenu(_wm, _docview, 8, rc);
+    CRCitesMenu * menu_win = new CRCitesMenu(_wm, _docview, 8, rc, _bookmarkDir);
     menu_win->reconfigure(0);
     _wm->activateWindow( menu_win );
 }

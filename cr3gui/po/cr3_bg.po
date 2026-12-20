@@ -3079,3 +3079,15 @@ msgstr "Включване на речника"
 
 msgid "No dictionary sources enabled."
 msgstr "Няма включени източници на речници."
+
+msgid "Export citations"
+msgstr "Експортиране на цитати"
+
+msgid "Citations saved to:\n$1"
+msgstr "Цитатите са запазени в:\n$1"
+
+msgid "No citations to export."
+msgstr "Няма цитати за експортиране."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Цитатите не можаха да се запазят. Проверете свободното място и достъпа до паметта."

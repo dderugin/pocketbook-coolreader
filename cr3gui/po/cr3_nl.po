@@ -3089,3 +3089,15 @@ msgstr "Woordenboek inschakelen"
 
 msgid "No dictionary sources enabled."
 msgstr "Er zijn geen woordenboekbronnen ingeschakeld."
+
+msgid "Export citations"
+msgstr "Citaten exporteren"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citaten opgeslagen in:\n$1"
+
+msgid "No citations to export."
+msgstr "Geen citaten om te exporteren."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Citaten konden niet worden opgeslagen. Controleer de vrije ruimte en toegang tot de opslag."

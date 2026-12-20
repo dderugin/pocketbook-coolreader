@@ -67,6 +67,8 @@
 #include "../include/fb3fmt.h"
 #include "../include/docxfmt.h"
 #include "../include/odtfmt.h"
+#define XXH_INLINE_ALL
+#include "xxhash.h"
 
 /// to show page bounds rectangles
 //#define SHOW_PAGE_RECT
@@ -6313,6 +6315,98 @@ bool LVDocView::exportBookmarks(lString32 filename) {
             return false;
         }
 	return true;
+}
+
+// A null prefix folds line breaks for headings. Quotes prefix every line,
+// including blank lines, so multiline selections stay in one block quote.
+static void appendCitationText(lString8 &markdown, const lString32 &text, const char *prefix = nullptr)
+{
+    const lString8 utf8 = UnicodeToUtf8(text);
+    if (prefix) markdown << prefix;
+    for (int i = 0; i < utf8.length(); ++i) {
+        const char ch = utf8[i];
+        if (ch == '\r' || ch == '\n') {
+            if (ch == '\r' && i + 1 < utf8.length() && utf8[i + 1] == '\n') ++i;
+            if (prefix) markdown << '\n' << prefix;
+            else markdown << ' ';
+        } else {
+            if (strchr("\\`*_[]<>#~&=+-.!)|", ch)) markdown << '\\';
+            markdown << ch;
+        }
+    }
+}
+
+LVDocView::CitationExportResult LVDocView::exportCitationsMarkdown(lString32 directory, lString32 &savedPath)
+{
+    savedPath.clear();
+    lString32 historyPath = m_filename;
+#ifdef ORIGINAL_FILENAME_PATCH
+    if (!m_originalFilename.empty()) historyPath = m_originalFilename;
+#endif
+    CRFileHistRecord *record = historyPath.empty() ? nullptr : m_hist.getRecord(historyPath, m_filesize);
+    if (!record) return CitationExportResult::Empty;
+
+    lString8 citations;
+    auto &bookmarks = record->getBookmarks();
+    for (int i = 0; i < bookmarks.length(); ++i) {
+        CRBookmark *bookmark = bookmarks[i];
+        if (!bookmark || (bookmark->getType() != bmkt_comment && bookmark->getType() != bmkt_correction))
+            continue;
+        citations << "## ";
+        const lString32 chapter = bookmark->getTitleText();
+        if (!chapter.empty()) {
+            appendCitationText(citations, chapter);
+            citations << " · ";
+        }
+        citations << lString8::itoa(bookmark->getPercent() / 100) << "%\n\n";
+        const lString32 quote = bookmark->getPosText();
+        if (!quote.empty()) {
+            appendCitationText(citations, quote, "> ");
+            citations << "\n\n";
+        }
+        const lString32 note = bookmark->getCommentText();
+        if (!note.empty()) {
+            appendCitationText(citations, note, "");
+            citations << "\n\n";
+        }
+    }
+    if (citations.empty()) return CitationExportResult::Empty;
+    if (directory.empty()) return CitationExportResult::WriteError;
+
+    const lString32 member = m_doc_props->getStringDef(DOC_PROP_FILE_NAME);
+    const lString32 archive = m_doc_props->getStringDef(DOC_PROP_ARC_NAME);
+    const lString32 source = archive.empty() ? historyPath
+        : m_doc_props->getStringDef(DOC_PROP_ARC_PATH) + archive + U"@/" + member;
+    const lString8 identity = UnicodeToUtf8(source);
+    char suffix[40];
+    snprintf(suffix, sizeof(suffix), "-%016llx.citations.md",
+             static_cast<unsigned long long>(XXH64(identity.c_str(), identity.length(), 0)));
+    // Keep room for the suffix and the atomic writer's temporary name on FAT.
+    const lString32 basename = LVExtractFilenameWithoutExtension(member.empty() ? historyPath : member).substr(0, 48);
+    lString32 name;
+    for (int i = 0; i < basename.length(); ++i) {
+        const lChar32 ch = basename[i];
+        name << (ch < 32 || (ch < 128 && strchr("<>:\"/\\|?*", ch)) ? U'_' : ch);
+    }
+    name.trim();
+    if (name.empty()) name = lString32(U"book");
+    LVAppendPathDelimiter(directory);
+    const lString32 target = directory + name + Utf8ToUnicode(suffix);
+
+    const lString32 title = getTitle();
+    const lString32 authors = getAuthors();
+    lString8 markdown("# ");
+    appendCitationText(markdown, title.empty() ? name : title);
+    markdown << "\n\n";
+    if (!authors.empty()) {
+        appendCitationText(markdown, authors);
+        markdown << "\n\n";
+    }
+    markdown << citations;
+    if (!LVWriteFileAtomic(target, LVCreateStringStream(markdown), false))
+        return CitationExportResult::WriteError;
+    savedPath = target;
+    return CitationExportResult::Saved;
 }
 
 /// saves current page bookmark under numbered shortcut

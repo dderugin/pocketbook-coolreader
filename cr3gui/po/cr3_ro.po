@@ -3090,3 +3090,15 @@ msgstr "Activează dicționarul"
 
 msgid "No dictionary sources enabled."
 msgstr "Nicio sursă de dicționare activată."
+
+msgid "Export citations"
+msgstr "Exportă citatele"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citatele au fost salvate în:\n$1"
+
+msgid "No citations to export."
+msgstr "Nu există citate de exportat."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Citatele nu au putut fi salvate. Verifică spațiul liber și accesul la stocare."

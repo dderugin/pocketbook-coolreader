@@ -3200,3 +3200,15 @@ msgstr "Включить словарь"
 
 msgid "No dictionary sources enabled."
 msgstr "Нет включённых источников словарей."
+
+msgid "Export citations"
+msgstr "Экспортировать цитаты"
+
+msgid "Citations saved to:\n$1"
+msgstr "Цитаты сохранены в:\n$1"
+
+msgid "No citations to export."
+msgstr "Нет цитат для экспорта."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Не удалось сохранить цитаты. Проверьте свободное место и доступ к хранилищу."

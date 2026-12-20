@@ -3119,3 +3119,15 @@ msgstr "Activa el diccionari"
 
 msgid "No dictionary sources enabled."
 msgstr "No hi ha cap font de diccionaris activada."
+
+msgid "Export citations"
+msgstr "Exporta les citacions"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citacions desades a:\n$1"
+
+msgid "No citations to export."
+msgstr "No hi ha citacions per exportar."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "No s’han pogut desar les citacions. Comprova l’espai lliure i l’accés a l’emmagatzematge."

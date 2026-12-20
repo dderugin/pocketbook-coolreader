@@ -3080,3 +3080,15 @@ msgstr "Włącz słownik"
 
 msgid "No dictionary sources enabled."
 msgstr "Nie włączono żadnych źródeł słowników."
+
+msgid "Export citations"
+msgstr "Eksportuj cytaty"
+
+msgid "Citations saved to:\n$1"
+msgstr "Zapisano cytaty w:\n$1"
+
+msgid "No citations to export."
+msgstr "Brak cytatów do wyeksportowania."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Nie udało się zapisać cytatów. Sprawdź wolne miejsce i dostęp do pamięci."

@@ -3060,3 +3060,15 @@ msgstr "הפעלת המילון"
 
 msgid "No dictionary sources enabled."
 msgstr "אין מקורות מילונים מופעלים."
+
+msgid "Export citations"
+msgstr "ייצוא ציטוטים"
+
+msgid "Citations saved to:\n$1"
+msgstr "הציטוטים נשמרו בנתיב:\n$1"
+
+msgid "No citations to export."
+msgstr "אין ציטוטים לייצוא."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "לא ניתן לשמור את הציטוטים. יש לבדוק שיש מקום פנוי וגישה לאחסון."

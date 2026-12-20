@@ -10,9 +10,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <csignal>
+#include <sys/resource.h>
+#include <unistd.h>
 #undef CHECK
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%s:%d: %s\n",__FILE__,__LINE__,#x); exit(1); } } while (0)
 static const char *model = "PB629";
+static std::string citationExportMessage;
+static int citationExportIcon;
+extern "C" void Dialog(int icon, const char *, const char *text, const char *, const char *, void (*)(int)) {
+    citationExportIcon = icon;
+    citationExportMessage = text;
+}
 extern "C" char *GetDeviceModel() { return const_cast<char *>(model); }
 extern "C" char *GetSoftwareVersion() { return const_cast<char *>("U629.6.11.2020"); }
 class Screen : public CRGUIScreenBase {
@@ -34,6 +43,105 @@ static void tap(CRGUIWindowManager &wm, int x, int y) {
     wm.processPostedEvents();
     CHECK(wm.onTouch(x, y, CRTOUCH_UP));
     wm.processPostedEvents();
+}
+
+static lString8 readCitationExport(const lString32 &path) {
+    LVStreamRef stream = LVOpenFileStream(path.c_str(), LVOM_READ);
+    CHECK(!stream.isNull());
+    lString8 content;
+    content.append(stream->GetSize(), ' ');
+    lvsize_t read = 0;
+    CHECK(stream->Read(content.modify(), content.length(), &read) == LVERR_OK &&
+          read == static_cast<lvsize_t>(content.length()));
+    return content;
+}
+
+static void checkCitationExport(CRGUIWindowManager &wm, V3DocViewWin *reader, const char *scratch) {
+    std::string temporary = std::string(scratch) + "/citations-test-XXXXXX";
+    CHECK(mkdtemp(&temporary[0]) != nullptr);
+    const lString32 directory = Utf8ToUnicode(temporary.c_str()) + U"/export";
+    reader->setBookmarkDir(directory);
+    auto openMenu = [&] {
+        reader->showCitesMenu();
+        auto *menu = dynamic_cast<CRCitesMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu && menu->isActionMenu());
+        wm.update(true, true);
+        CHECK(menu->getItems()[0]->getLabel() == lString32(_("Export citations")));
+        return menu;
+    };
+    auto *menu = openMenu();
+    CHECK(menu->onCommand(MCMD_SELECT_1, 0));
+    CHECK(citationExportMessage == _("No citations to export."));
+    CHECK(!LVDirectoryExists(directory));
+    menu->closeMenu(0);
+
+    LVDocView &view = *reader->getDocView();
+    CRFileHistRecord *record = view.getCurrentFileHistRecord();
+    CHECK(record);
+    const auto location = view.getBookmark();
+    CHECK(!location.isNull());
+    auto *citation = new CRBookmark(location);
+    citation->setType(bmkt_comment);
+    citation->setTitleText(lString32(U"Глава #1"));
+    citation->setPercent(4200);
+    citation->setPosText(lString32(U"Цитата [1]\r\n\r\nقراءة"));
+    citation->setCommentText(lString32(U"Моя заметка\n*Plain text*"));
+    record->getBookmarks().add(citation);
+    auto *correction = new CRBookmark(location);
+    correction->setType(bmkt_correction);
+    correction->setPosText(lString32(U"Correction quote"));
+    correction->setCommentText(lString32(U"Correction note"));
+    record->getBookmarks().add(correction);
+    auto *shortcut = new CRBookmark(location);
+    shortcut->setType(bmkt_pos);
+    shortcut->setCommentText(lString32(U"Shortcut must stay out"));
+    record->getBookmarks().add(shortcut);
+    const int bookmarkCount = record->getBookmarks().length();
+    const int page = view.getCurPage();
+
+    menu = openMenu();
+    lvRect client;
+    CHECK(menu->getClientRect(client));
+    tap(wm, client.left + client.width() / 2, client.top + menu->getMaxItemSize().y / 2);
+    CHECK(wm.getTopVisibleWindow() == menu && citationExportIcon == ICON_INFORMATION);
+    const std::string prefix = UnicodeToUtf8(directory + U"/").c_str();
+    const size_t pathStart = citationExportMessage.find(prefix);
+    CHECK(pathStart != std::string::npos);
+    const lString32 path = Utf8ToUnicode(citationExportMessage.substr(pathStart).c_str());
+    CHECK(path.endsWith(U".citations.md"));
+    const lString8 saved = readCitationExport(path);
+    CHECK(saved.startsWith("# Long title \\& \\<metadata\\> Привет\n\n"));
+    CHECK(saved.pos(lString8("\n\n") + UnicodeToUtf8(view.getAuthors()) + "\n\n") >= 0);
+    CHECK(saved.pos("## Глава \\#1 · 42%") >= 0);
+    CHECK(saved.pos("> Цитата \\[1\\]\n> \n> قراءة\n\nМоя заметка\n\\*Plain text\\*") >= 0);
+    CHECK(saved.pos("> Correction quote\n\nCorrection note") >= 0);
+    CHECK(saved.pos("Shortcut must stay out") < 0);
+
+    citation->setCommentText(lString32(U"Replacement note"));
+    struct rlimit original, limited;
+    struct sigaction ignore = {}, oldAction;
+    ignore.sa_handler = SIG_IGN;
+    sigemptyset(&ignore.sa_mask);
+    CHECK(sigaction(SIGXFSZ, &ignore, &oldAction) == 0);
+    CHECK(getrlimit(RLIMIT_FSIZE, &original) == 0);
+    limited = original;
+    limited.rlim_cur = 3;
+    CHECK(setrlimit(RLIMIT_FSIZE, &limited) == 0);
+    CHECK(menu->onCommand(MCMD_SELECT_1, 0));
+    CHECK(setrlimit(RLIMIT_FSIZE, &original) == 0);
+    CHECK(sigaction(SIGXFSZ, &oldAction, nullptr) == 0);
+    CHECK(citationExportIcon == ICON_ERROR && citationExportMessage ==
+          _("Could not save citations. Check free space and storage access."));
+    CHECK(readCitationExport(path) == saved);
+    CHECK(menu->onCommand(MCMD_SELECT_1, 0));
+    CHECK(citationExportMessage.find(UnicodeToUtf8(path).c_str()) != std::string::npos);
+    CHECK(readCitationExport(path).pos("Replacement note") >= 0);
+    CHECK(view.getCurPage() == page && record->getBookmarks().length() == bookmarkCount);
+    menu->closeMenu(0);
+    CHECK(wm.getTopVisibleWindow() == reader);
+    CHECK(LVDeleteFile(path));
+    CHECK(rmdir(UnicodeToUtf8(directory).c_str()) == 0);
+    CHECK(rmdir(temporary.c_str()) == 0);
 }
 
 static void checkModalInputs(CRGUIWindowManager &wm, V3DocViewWin *reader) {
@@ -232,9 +340,7 @@ int main(int argc,char **argv) {
         wm.activateWindow(bookmarks);wm.update(true,true);CHECK(bookmarks->isActionMenu() && bookmarks->getSkinName()==U"#settings");
         preview(screen,std::string(argv[5])+"/bookmarks-"+(size?"632":"629")+".pgm");
         bookmarks->onCommand(DCMD_BUTTON_PRESSED,BTN_SETTINGS_DONE);wm.processPostedEvents();CHECK(wm.getTopVisibleWindow()==reader);
-        reader->showCitesMenu();
-        auto *cites=dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());CHECK(cites && cites->isActionMenu());
-        wm.update(true,true);cites->onCommand(DCMD_BUTTON_PRESSED,BTN_SETTINGS_DONE);wm.processPostedEvents();CHECK(wm.getTopVisibleWindow()==reader);
+        checkCitationExport(wm, reader, argv[5]);
         auto *previous=new CRFileHistRecord();previous->setTitle(lString32(U"Previous book · Предыдущая книга"));previous->setAuthor(lString32("Test Author"));
         reader->getDocView()->getHistory()->getRecords().add(previous);
         auto *recent=new CRRecentBooksMenu(&wm,reader->getDocView(),8,rc);

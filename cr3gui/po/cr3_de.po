@@ -3105,3 +3105,15 @@ msgstr "Wörterbuch aktivieren"
 
 msgid "No dictionary sources enabled."
 msgstr "Keine Wörterbuchquellen aktiviert."
+
+msgid "Export citations"
+msgstr "Zitate exportieren"
+
+msgid "Citations saved to:\n$1"
+msgstr "Zitate gespeichert unter:\n$1"
+
+msgid "No citations to export."
+msgstr "Keine Zitate zum Exportieren."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Zitate konnten nicht gespeichert werden. Prüfen Sie den freien Speicherplatz und den Zugriff auf den Speicher."

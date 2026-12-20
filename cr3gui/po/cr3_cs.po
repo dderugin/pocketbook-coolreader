@@ -3100,3 +3100,15 @@ msgstr "Zapnout slovník"
 
 msgid "No dictionary sources enabled."
 msgstr "Nejsou povoleny žádné zdroje slovníků."
+
+msgid "Export citations"
+msgstr "Exportovat citace"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citace byly uloženy do:\n$1"
+
+msgid "No citations to export."
+msgstr "Nejsou žádné citace k exportu."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Citace nelze uložit. Zkontrolujte volné místo a přístup k úložišti."

@@ -606,6 +606,8 @@ public:
     CRBookmark * saveRangeBookmark( ldomXRange & range, bmk_type type, lString32 comment );
 	/// export bookmarks to text file
 	bool exportBookmarks( lString32 filename );
+    enum class CitationExportResult { Saved, Empty, WriteError };
+    CitationExportResult exportCitationsMarkdown(lString32 directory, lString32 &savedPath);
 	/// saves current page bookmark under numbered shortcut
     CRBookmark * saveCurrentPageShortcutBookmark( int number );
     /// saves current page bookmark under numbered shortcut

@@ -287,6 +287,7 @@ bool CRBookmarkMenu::onCommand( int command, int params )
 
 #ifdef CR_POCKETBOOK
 static CRCitesMenu *citesDialog = NULL;
+static constexpr int exportCitationsId = -1;
 
 static imenu _cites_contextMenu[] = {
         {ITEM_ACTIVE, DCMD_BOOKMARK_GO_N, NULL, NULL},
@@ -301,6 +302,7 @@ static void handle_citesContextMenu(int index)
 
 void CRCitesMenu::showContextMenu()
 {
+    if (_items[_selectedItem]->getId() == exportCitationsId) return;
     CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[_selectedItem]);
     if (item->getBookmark() == NULL)
         return;
@@ -320,11 +322,43 @@ void CRCitesMenu::showContextMenu()
                 handle_citesContextMenu);
 }
 
+static void dismissCitationExport(int)
+{
+#ifdef POCKETBOOK_FW6
+    SetHardTimer("CitationExport_restore", pbRestoreUpdateScreen, 150);
+#endif
+}
+
+void CRCitesMenu::exportCitations()
+{
+    lString32 path;
+    lString32 message;
+    int icon = ICON_INFORMATION;
+    switch (_docview->exportCitationsMarkdown(_exportDirectory, path)) {
+    case LVDocView::CitationExportResult::Saved:
+        message = lString32(_("Citations saved to:\n$1"));
+        message.replaceParam(1, path);
+        break;
+    case LVDocView::CitationExportResult::Empty:
+        message = lString32(_("No citations to export."));
+        break;
+    case LVDocView::CitationExportResult::WriteError:
+        icon = ICON_ERROR;
+        message = lString32(_("Could not save citations. Check free space and storage access."));
+        break;
+    }
+    Dialog(icon, _("Export citations"), UnicodeToUtf8(message).c_str(), _("OK"), nullptr, dismissCitationExport);
+}
+
 #endif
 
-CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc)
+CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc,
+                         const lString32 &exportDirectory)
     : CRFullScreenMenu( wm, MCMD_CITES_LIST, lString32(_("Citations")), numItems, rc )
     , _docview(docview)
+#ifdef CR_POCKETBOOK
+    , _exportDirectory(exportDirectory)
+#endif
 {
     CRGUIAcceleratorTableRef acc = _wm->getAccTables().get("bookmarks");
     if ( acc.isNull() )
@@ -336,9 +370,14 @@ CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numIt
     if ( _pageItems < mc )
         _pageItems = mc;
     CRFileHistRecord * rec = docview->getCurrentFileHistRecord();
-    LVPtrVector < CRBookmark > &bookmarks = rec->getBookmarks();
-    for ( int i=0; i < bookmarks.length(); i++ ) {
-        CRBookmark * bmk = bookmarks[i];
+#ifdef CR_POCKETBOOK
+    addItem(new CRMenuItem(this, exportCitationsId, _("Export citations"), LVImageSourceRef(), LVFontRef()));
+#else
+    CR_UNUSED(exportDirectory);
+#endif
+    const int firstCitation = _items.length();
+    for (int i = 0; rec && i < rec->getBookmarks().length(); ++i) {
+        CRBookmark * bmk = rec->getBookmarks()[i];
         if (!bmk || ((bmk->getType() != bmkt_comment && bmk->getType() != bmkt_correction)))
             continue;
         ldomXPointer p = docview->getDocument()->createXPointer( bmk->getStartPos() );
@@ -354,7 +393,7 @@ CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numIt
 #ifdef CR_POCKETBOOK
     citesDialog = this;
 #endif
-    if (_items.length() == 0)
+    if (_items.length() == firstCitation)
         createDefaultItem();
 }
 
@@ -389,17 +428,15 @@ bool CRCitesMenu::onCommand( int command, int params )
         goToCitePage( _selectedItem );
         return true;
     } else if (command == PB_CMD_BOOKMARK_REMOVE && _selectedItem >= 0) {
+        if (_items[_selectedItem]->getId() == exportCitationsId) return true;
         CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[_selectedItem]);
         CRBookmark *bm = item->getBookmark();
         if (bm && _docview->removeBookmark(bm)) {
             item = static_cast<CRBookmarkMenuItem *>(_items.remove(_selectedItem));
             delete item;
+            if (_items.length() == 1) createDefaultItem();
             if (_selectedItem >= _items.length()) {
                 _selectedItem = _items.length() -1;
-                if (_selectedItem < 0) {
-                    createDefaultItem();
-                    _selectedItem = 0;
-                }
             }
             setDirty();
             _pageUpdate = true;
@@ -418,6 +455,12 @@ bool CRCitesMenu::onCommand( int command, int params )
 void CRCitesMenu::goToCitePage(int selecteditem)
 {
     if (selecteditem >= 0 && selecteditem < _items.length()) {
+#ifdef CR_POCKETBOOK
+        if (_items[selecteditem]->getId() == exportCitationsId) {
+            exportCitations();
+            return;
+        }
+#endif
         CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[selecteditem]);
         if (item->getBookmark() == NULL)
             closeMenu(MCMD_CITE);
@@ -430,8 +473,11 @@ int CRCitesMenu::getSelectedItemIndex()
 {
     int curPage = _docview->getCurPage();
     for (int i = 0; i < _items.length(); i++) {
+#ifdef CR_POCKETBOOK
+        if (_items[i]->getId() == exportCitationsId) continue;
+#endif
         CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[i]);
-        if (item->getPage() == curPage)
+        if (item->getBookmark() && item->getPage() == curPage)
             return i;
     }
     return -1;

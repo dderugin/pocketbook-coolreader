@@ -3089,3 +3089,15 @@ msgstr "Ativar dicionário"
 
 msgid "No dictionary sources enabled."
 msgstr "Nenhuma fonte de dicionários ativada."
+
+msgid "Export citations"
+msgstr "Exportar citações"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citações guardadas em:\n$1"
+
+msgid "No citations to export."
+msgstr "Não há citações para exportar."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Não foi possível guardar as citações. Verifique o espaço livre e o acesso ao armazenamento."

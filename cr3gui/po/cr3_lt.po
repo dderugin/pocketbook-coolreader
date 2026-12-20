@@ -3095,3 +3095,15 @@ msgstr "Įjungti žodyną"
 
 msgid "No dictionary sources enabled."
 msgstr "Nėra įjungtų žodynų šaltinių."
+
+msgid "Export citations"
+msgstr "Eksportuoti citatas"
+
+msgid "Citations saved to:\n$1"
+msgstr "Citatos išsaugotos čia:\n$1"
+
+msgid "No citations to export."
+msgstr "Nėra eksportuotinų citatų."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Nepavyko išsaugoti citatų. Patikrinkite laisvą vietą ir prieigą prie saugyklos."

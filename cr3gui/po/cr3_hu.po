@@ -3087,3 +3087,15 @@ msgstr "Szótár engedélyezése"
 
 msgid "No dictionary sources enabled."
 msgstr "Nincs engedélyezett szótárforrás."
+
+msgid "Export citations"
+msgstr "Idézetek exportálása"
+
+msgid "Citations saved to:\n$1"
+msgstr "Idézetek mentve ide:\n$1"
+
+msgid "No citations to export."
+msgstr "Nincs exportálható idézet."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Az idézeteket nem sikerült menteni. Ellenőrizze a szabad helyet és a tárhely hozzáférését."

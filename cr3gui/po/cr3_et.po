@@ -3069,3 +3069,15 @@ msgstr "Luba sõnastik"
 
 msgid "No dictionary sources enabled."
 msgstr "Ükski sõnastikuallikas pole lubatud."
+
+msgid "Export citations"
+msgstr "Ekspordi tsitaadid"
+
+msgid "Citations saved to:\n$1"
+msgstr "Tsitaadid salvestati asukohta:\n$1"
+
+msgid "No citations to export."
+msgstr "Eksporditavaid tsitaate pole."
+
+msgid "Could not save citations. Check free space and storage access."
+msgstr "Tsitaate ei saanud salvestada. Kontrolli vaba ruumi ja juurdepääsu salvestusruumile."
