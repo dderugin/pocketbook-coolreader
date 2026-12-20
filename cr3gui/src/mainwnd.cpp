@@ -51,6 +51,7 @@
 
 #ifdef POCKETBOOK_FW6
 #include "reader_menu.h"
+#include "readingpresets.h"
 #endif
 
 #define SECONDS_BEFORE_PROGRESS_BAR 2
@@ -560,11 +561,41 @@ void V3DocViewWin::closing()
 
 bool V3DocViewWin::loadDocument( lString32 filename )
 {
+#ifdef POCKETBOOK_FW6
+    const lString32 previousFile = _fileName;
+    if (!_appearanceScope.empty()) {
+        checkpointState();
+        _docview->propsApply(_baseAppearance);
+        readingpresets::removeMissingAppearance(_baseAppearance, _docview->propsGetCurrent());
+        readingpresets::replaceAppearance(_baseAppearance, _props);
+    }
+#endif
     _fileName = filename;
     if ( !_docview->LoadDocument( filename.c_str() ) ) {
     	CRLog::error("V3DocViewWin::loadDocument( %s ) - failed!", UnicodeToUtf8(filename).c_str() );
+#ifdef POCKETBOOK_FW6
+        _fileName = previousFile;
+        if (!_appearanceScope.empty()) {
+            _docview->propsApply(_appliedAppearance);
+            readingpresets::removeMissingAppearance(_appliedAppearance, _docview->propsGetCurrent());
+            readingpresets::replaceAppearance(_appliedAppearance, _props);
+        }
+#endif
         return false;
     }
+#ifdef POCKETBOOK_FW6
+    if (!_readingPresetFile.empty()) {
+        CRReadingStateWriter::syncFontSettings(*_docview, _props);
+        _baseAppearance = readingpresets::appearance(_props);
+        resolveReadingAppearance(_props);
+        if (!_appearanceScope.empty()) {
+            _docview->propsApply(_appliedAppearance);
+            readingpresets::removeMissingAppearance(_appliedAppearance, _docview->propsGetCurrent());
+            CRReadingStateWriter::syncFontSettings(*_docview, _props);
+            _appliedAppearance = readingpresets::appearance(_props);
+        }
+    }
+#endif
     //_docview->swapToCache();
     _docview->restorePosition();
     return true;
@@ -666,12 +697,84 @@ bool V3DocViewWin::saveSettings( lString32 filename )
     }
     _settingsFileName = filename;
     log << "V3DocViewWin::saveSettings(" << filename << ")";
-    bool saved = _stateWriter.saveSettings(*_docview, _props, filename);
+    bool saved;
+#ifdef POCKETBOOK_FW6
+    if (!_appearanceScope.empty()) {
+        CRReadingStateWriter::syncFontSettings(*_docview, _props);
+        CRPropRef appearance = readingpresets::appearance(_props);
+        if ((_appliedAppearance ^ appearance)->getCount() || (appearance ^ _appliedAppearance)->getCount()) {
+            CRPropRef changes = LVCreatePropsContainer();
+            readingpresets::copyAppearance(appearance, changes->getSubProps(_appearanceScope.c_str()));
+            if (!readingpresets::save(_readingPresetFile, changes, _appearanceScope)) {
+                reportSaveResult(false, false);
+                return false;
+            }
+            _appliedAppearance = appearance;
+        }
+        // Checkpoints still write the legacy settings file. Keep scoped
+        // appearance values out of it so they cannot leak to other books.
+        CRPropRef base = LVClonePropsContainer(_props);
+        readingpresets::replaceAppearance(_baseAppearance, base);
+        saved = _stateWriter.saveSettings(base, filename);
+    } else
+#endif
+    saved = _stateWriter.saveSettings(*_docview, _props, filename);
     if (!saved)
         CRLog::error("Cannot save settings to %s", LCSTR(filename));
     reportSaveResult(saved, false);
     return saved;
 }
+
+#ifdef POCKETBOOK_FW6
+readingpresets::Context V3DocViewWin::readingPresetContext()
+{
+    using namespace readingpresets;
+    Context context;
+    if (!_fileName.empty()) {
+        const auto doc = _docview->getDocProps();
+        const auto archive = doc->getStringDef(DOC_PROP_ARC_NAME);
+        const auto identity = archive.empty() ? _fileName : doc->getStringDef(DOC_PROP_ARC_PATH) +
+            archive + U"@/" + doc->getStringDef(DOC_PROP_FILE_NAME);
+        context.book = lString8("book.") + keyForText(identity) + ".";
+        const auto format = _docview->getDocFormat();
+        if (format > doc_format_none && format <= doc_format_max) {
+            context.format = lString8("format.") + lString8::itoa(format) + ".";
+            context.formatName = lString32(format == doc_format_pdb ? U"PDB" : getDocFormatName(format));
+        }
+        if (_settingsFileName == bookSettingsPath(_fileName))
+            context.legacy = Context::LegacyScope::Book;
+        else if (!_settingsFileName.endsWith(U"_cr3.ini") &&
+                 !_settingsFileName.empty() && LVExtractFilename(_settingsFileName) != U"cr3.ini")
+            context.legacy = Context::LegacyScope::Format;
+    }
+    return context;
+}
+
+void V3DocViewWin::resolveReadingAppearance(CRPropRef destination)
+{
+    using namespace readingpresets;
+    CRPropRef store = load(_readingPresetFile);
+    _appearanceScope = store.isNull() ? lString8() : effectiveScope(store, readingPresetContext());
+    replaceAppearance(_appearanceScope.empty() ? _baseAppearance : store->getSubProps(_appearanceScope.c_str()),
+                      destination);
+    _appliedAppearance = appearance(destination);
+}
+
+bool V3DocViewWin::commitReadingPresetEdit()
+{
+    auto edit = std::move(_presetEdit);
+    if (!edit || (edit->destination.empty() && !edit->changes->getCount())) return true;
+    if (!edit->commit(_newProps)) {
+        Message(ICON_WARNING, _("Reading presets"), _("Could not save reading presets."), 4000);
+        return false;
+    }
+    if (!edit->destination.empty()) {
+        if (_appearanceScope.empty()) _baseAppearance = readingpresets::appearance(_props);
+        resolveReadingAppearance(_newProps);
+    }
+    return true;
+}
+#endif
 
 bool V3DocViewWin::checkpointState(bool exportBookmarks)
 {
@@ -696,6 +799,10 @@ void V3DocViewWin::applySettings()
     }
 #endif
     _docview->propsApply( delta );
+#ifdef POCKETBOOK_FW6
+    if (!_readingPresetFile.empty())
+        readingpresets::removeMissingAppearance(_newProps, _docview->propsGetCurrent());
+#endif
     _props = _newProps; // | _props;
     // A settings-only change must repaint the reader after the menu closes.
     setDirty();
@@ -709,11 +816,25 @@ void V3DocViewWin::showSettingsMenu()
     //_props->set( _docview->propsGetCurrent() );
     _props = _docview->propsGetCurrent() | _props;
     _newProps = LVClonePropsContainer( _props );
+    lString32 scope(_(_settingsFileName.endsWith(U"_cr3.ini") ? "This book" :
+                   (_settingsFileName.endsWith(U"/cr3.ini") ? "Reader defaults" : "Format defaults")));
+#ifdef POCKETBOOK_FW6
+    _presetEdit.reset();
+    if (!_readingPresetFile.empty()) {
+        const auto context = readingPresetContext();
+        _presetEdit = std::make_shared<readingpresets::Edit>(_readingPresetFile, context);
+        if (!_appearanceScope.empty())
+            scope = lString32(_appearanceScope == context.book ? _("This book") :
+                _appearanceScope == context.format ? _("Format defaults") : _("Reader defaults"));
+    }
+#endif
     lvRect rc = _wm->getScreen()->getRect();
     CRMenu * mainMenu = new CRSettingsMenu( _wm, _newProps, MCMD_SETTINGS_APPLY, menuFont,
-                                           getMenuAccelerators(), rc,
-                                           lString32(_(_settingsFileName.endsWith(U"_cr3.ini") ? "This book" :
-                                               (_settingsFileName.endsWith(U"/cr3.ini") ? "Reader defaults" : "Format defaults"))) );
+                                           getMenuAccelerators(), rc, scope
+#ifdef POCKETBOOK_FW6
+                                           , _presetEdit
+#endif
+                                           );
     _wm->activateWindow( mainMenu );
 }
 
@@ -1194,6 +1315,10 @@ bool V3DocViewWin::onCommand( int command, int params )
         _docview->doCommand( DCMD_GO_POS, params * _docview->GetFullHeight() / 100 );
         return true;
     case MCMD_SETTINGS_APPLY:
+#ifdef POCKETBOOK_FW6
+        if (!commitReadingPresetEdit()) return true;
+#endif
+        // fall through
 #if CR_INTERNAL_PAGE_ORIENTATION==1
     case mm_Orientation:
 #endif

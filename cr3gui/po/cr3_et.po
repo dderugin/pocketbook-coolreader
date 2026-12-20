@@ -3081,3 +3081,24 @@ msgstr "Eksporditavaid tsitaate pole."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Tsitaate ei saanud salvestada. Kontrolli vaba ruumi ja juurdepääsu salvestusruumile."
+
+msgid "Reading presets"
+msgstr "Lugemise eelseaded"
+
+msgid "Preset name"
+msgstr "Eelseade nimi"
+
+msgid "Save as preset"
+msgstr "Salvesta eelseadena"
+
+msgid "Could not save reading presets."
+msgstr "Lugemise eelseadeid ei saanud salvestada."
+
+msgid "A preset with this name already exists."
+msgstr "Selle nimega eelseade on juba olemas."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Kasuta 1–40 märgi pikkust nime."
+
+msgid "Format defaults"
+msgstr "Vormingu vaikeseaded"

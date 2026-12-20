@@ -3212,3 +3212,21 @@ msgstr "Нет цитат для экспорта."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Не удалось сохранить цитаты. Проверьте свободное место и доступ к хранилищу."
+
+msgid "Reading presets"
+msgstr "Профили чтения"
+
+msgid "Preset name"
+msgstr "Название профиля"
+
+msgid "Save as preset"
+msgstr "Сохранить как профиль"
+
+msgid "Could not save reading presets."
+msgstr "Не удалось сохранить профили чтения."
+
+msgid "A preset with this name already exists."
+msgstr "Профиль с таким названием уже существует."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Введите название длиной от 1 до 40 символов."

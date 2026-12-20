@@ -3131,3 +3131,24 @@ msgstr "No hi ha citacions per exportar."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "No s’han pogut desar les citacions. Comprova l’espai lliure i l’accés a l’emmagatzematge."
+
+msgid "Reading presets"
+msgstr "Perfils de lectura"
+
+msgid "Preset name"
+msgstr "Nom del perfil"
+
+msgid "Save as preset"
+msgstr "Desa com a perfil"
+
+msgid "Could not save reading presets."
+msgstr "No s’han pogut desar els perfils de lectura."
+
+msgid "A preset with this name already exists."
+msgstr "Ja existeix un perfil amb aquest nom."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Fes servir un nom d’entre 1 i 40 caràcters."
+
+msgid "Format defaults"
+msgstr "Valors predeterminats del format"

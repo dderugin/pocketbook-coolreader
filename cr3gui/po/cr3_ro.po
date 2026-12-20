@@ -3102,3 +3102,24 @@ msgstr "Nu există citate de exportat."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Citatele nu au putut fi salvate. Verifică spațiul liber și accesul la stocare."
+
+msgid "Reading presets"
+msgstr "Profiluri de lectură"
+
+msgid "Preset name"
+msgstr "Numele profilului"
+
+msgid "Save as preset"
+msgstr "Salvează ca profil"
+
+msgid "Could not save reading presets."
+msgstr "Profilurile de lectură nu au putut fi salvate."
+
+msgid "A preset with this name already exists."
+msgstr "Există deja un profil cu acest nume."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Folosește un nume de 1 până la 40 de caractere."
+
+msgid "Format defaults"
+msgstr "Setări implicite pentru format"

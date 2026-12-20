@@ -3077,3 +3077,24 @@ msgstr "Dışa aktarılacak alıntı yok."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Alıntılar kaydedilemedi. Boş alanı ve depolama erişimini kontrol edin."
+
+msgid "Reading presets"
+msgstr "Okuma ön ayarları"
+
+msgid "Preset name"
+msgstr "Ön ayar adı"
+
+msgid "Save as preset"
+msgstr "Ön ayar olarak kaydet"
+
+msgid "Could not save reading presets."
+msgstr "Okuma ön ayarları kaydedilemedi."
+
+msgid "A preset with this name already exists."
+msgstr "Bu ada sahip bir ön ayar zaten var."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "1 ile 40 karakter arasında bir ad kullanın."
+
+msgid "Format defaults"
+msgstr "Biçim varsayılanları"

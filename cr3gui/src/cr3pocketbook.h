@@ -10,11 +10,15 @@
 #endif
 
 #ifdef POCKETBOOK_FW6
+#include <functional>
+class CRGUIWindowManager;
+class lString32;
 #define PROP_OTA_AUTO_CHECK "cr3.ota.auto.check"
 bool pbAutoUpdateEnabled();
 bool pbCanRunBackgroundUpdate();
 bool pbCanShowUpdatePrompt();
 void pbRestoreUpdateScreen();
+void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit);
 #endif
 
 #define PB_COMMANDS_START 6200

@@ -27,6 +27,7 @@
 #ifdef POCKETBOOK_FW6
 #include "ota_menu.h"
 #include "dictionary_download.h"
+#include "readingpresets.h"
 #endif
 #endif
 #ifdef POCKETBOOK_FW6
@@ -1301,10 +1302,11 @@ public:
 
 class CRSettingsFontSample : public CRMenuItem {
     CRPropRef _preferences;
+    bool _previewLayout;
 public:
-    CRSettingsFontSample(CRMenu *parent, CRPropRef preferences)
+    CRSettingsFontSample(CRMenu *parent, CRPropRef preferences, bool previewLayout = false)
         : CRMenuItem(parent,0,lString32(_("Font sample")),LVImageSourceRef(),LVFontRef()),
-          _preferences(preferences) {}
+          _preferences(preferences), _previewLayout(previewLayout) {}
     virtual bool isSettingsPreview() const { return true; }
     virtual int onSelect() { return 1; }
     virtual void Draw(LVDrawBuf &buf, lvRect &rect, CRRectSkinRef skin,
@@ -1329,6 +1331,17 @@ public:
         LVFontRef font=fontMan->GetFont(size,400+(int)(strength*300+0.5),false,
             css_ff_sans_serif,UnicodeToUtf8(_preferences->getStringDef(PROP_FONT_FACE,"DejaVu Sans")));
         if (font.isNull()) return;
+        int lineHeight = font->getHeight();
+        if (_previewLayout) {
+            auto margin = [&](const char *key, int available) {
+                return std::max(0, std::min(_preferences->getIntDef(key, 0), available / 6));
+            };
+            const lvRect margins(margin(PROP_PAGE_MARGIN_LEFT, rc.width()), margin(PROP_PAGE_MARGIN_TOP, rc.height()),
+                                 margin(PROP_PAGE_MARGIN_RIGHT, rc.width()), margin(PROP_PAGE_MARGIN_BOTTOM, rc.height()));
+            rc.shrinkBy(margins);
+            const int spacing = std::max(50, std::min(300, _preferences->getIntDef(PROP_INTERLINE_SPACE, 100)));
+            lineHeight = std::max(1, lineHeight * spacing / 100);
+        }
         lString32 text(_("The quick brown fox jumps over lazy dog"));
         while (!text.empty() && rc.top+font->getHeight()<=rc.bottom) {
             int count=0;
@@ -1340,13 +1353,109 @@ public:
                 if (space>0) count=space;
             }
             font->DrawTextString(&buf,rc.left,rc.top,text.c_str(),count,U'?');
-            rc.top+=font->getHeight(); text.erase(0,count);
+            rc.top+=lineHeight; text.erase(0,count);
             while (!text.empty() && text[0]==U' ') text.erase(0,1);
         }
     }
 };
 
-CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int id, LVFontRef font, CRGUIAcceleratorTableRef menuAccelerators, lvRect &rc, lString32 scope )
+#ifdef POCKETBOOK_FW6
+class CRPresetAction : public CRMenuItem {
+    lString32 _detail;
+    std::function<void()> _action;
+public:
+    CRPresetAction(CRMenu *menu, const lString32 &label, const lString32 &detail, std::function<void()> action)
+        : CRMenuItem(menu, 0, label, LVImageSourceRef(), LVFontRef()), _detail(detail), _action(std::move(action)) {}
+    lString32 getSubmenuValue() override { return _detail; }
+    int onSelect() override { _action(); return 1; }
+};
+
+class CRPresetScopeMenu : public CRMenu {
+    std::shared_ptr<readingpresets::Edit> _edit;
+    CRPropRef _staged, _preview;
+
+    void addScope(const lString8 &key, const char *label, const lString32 &detail = lString32()) {
+        if (key.empty()) return;
+        addItem(new CRPresetAction(this, lString32(label), detail, [this, key] {
+            readingpresets::replaceAppearance(_preview, _staged);
+            _edit->destination = key;
+            _edit->selectedName = _label;
+            _menu->closeMenu(0);
+        }));
+    }
+
+public:
+    CRPresetScopeMenu(CRMenu *parent, const lString32 &name,
+                      const std::shared_ptr<readingpresets::Edit> &edit, CRPropRef staged, CRPropRef preset)
+        : CRMenu(parent->getWindowManager(), parent, 0, name, LVImageSourceRef(), LVFontRef(), parent->getValueFont()),
+          _edit(edit), _staged(staged), _preview(readingpresets::appearance(preset)) {
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+        addScope(_edit->context.book, _("This book"));
+        addScope(_edit->context.format, _("Format defaults"), _edit->context.formatName);
+        addScope(lString8("defaults."), _("Reader defaults"));
+        addItem(new CRSettingsFontSample(this, _preview, true));
+    }
+};
+
+class CRReadingPresetsMenu : public CRSettingsGroupMenu {
+    std::shared_ptr<readingpresets::Edit> _edit;
+    CRPropRef _staged;
+
+    void addPreset(const lString32 &name, CRPropRef store) {
+        addItem(new CRPresetScopeMenu(this, name, _edit, _staged,
+                  store->getSubProps(readingpresets::Edit::presetKey(name).c_str())));
+    }
+
+    void askForName() {
+        auto *wm = _wm;
+        pbOpenPresetKeyboard(wm, [this, wm](const lString32 &input) {
+            if (wm->getTopVisibleWindow() != this) return;
+            lString32 name = input;
+            name.trim();
+            auto store = _edit->presets();
+            if (store->getSubProps(readingpresets::Edit::presetKey(name).c_str())->hasProperty("name")) {
+                Message(ICON_WARNING, _("Reading presets"), _("A preset with this name already exists."), 3000);
+            } else if (_edit->savePreset(name, _staged)) {
+                addPreset(name, _edit->presets());
+                reconfigure(0);
+                setCurPage((_items.length() - 1) / _pageItems);
+                setCurItem(_items.length() - 1);
+            } else {
+                Message(ICON_WARNING, _("Reading presets"), _("Use a preset name of 1 to 40 characters."), 3000);
+            }
+            wm->update(true);
+        });
+    }
+
+public:
+    CRReadingPresetsMenu(CRMenu *parent, int id, LVFontRef valueFont,
+                         const std::shared_ptr<readingpresets::Edit> &edit, CRPropRef staged)
+        : CRSettingsGroupMenu(parent->getWindowManager(), parent, id, _("Reading presets"), "", valueFont),
+          _edit(edit), _staged(staged) {
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+        addItem(new CRPresetAction(this, lString32(_("Save as preset")), lString32(), [this] { askForName(); }));
+        auto store = _edit->presets();
+        for (const auto &name : readingpresets::Edit::names(store))
+            addPreset(name, store);
+    }
+
+    lString32 getSubmenuValue() override {
+        if (_edit->destination.empty()) return lString32();
+        const char *scope = _edit->destination == _edit->context.book ? _("This book") :
+            _edit->destination == _edit->context.format ? _("Format defaults") : _("Reader defaults");
+        return _edit->selectedName + U" · " + scope;
+    }
+};
+#endif
+
+CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int id, LVFontRef font,
+                               CRGUIAcceleratorTableRef menuAccelerators, lvRect &rc, lString32 scope
+#ifdef POCKETBOOK_FW6
+                               , std::shared_ptr<readingpresets::Edit> presets
+#endif
+                               )
 : CRFullScreenMenu( wm, id, lString32(_("Settings")), 8, rc ),
   props( newProps ),
   _menuAccelerators( menuAccelerators ), _menuItemId(mm_Last)
@@ -2222,6 +2331,10 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     #endif
 
     mainMenu->addItem(fontMenu);
+#ifdef POCKETBOOK_FW6
+    if (presets)
+        mainMenu->addItem(new CRReadingPresetsMenu(mainMenu, _menuItemId++, valueFont, presets, props));
+#endif
     mainMenu->addItem(pageMenu);
     mainMenu->addItem(screenMenu);
     if (controlSettingsMenu) mainMenu->addItem(controlSettingsMenu);

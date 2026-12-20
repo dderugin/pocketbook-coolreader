@@ -103,6 +103,10 @@ enum CRMainMenuCmd
 #endif
 };
 
+#ifdef POCKETBOOK_FW6
+namespace readingpresets { struct Context; struct Edit; }
+#endif
+
 class V3DocViewWin : public CRViewDialog, public LVDocViewCallback
 {
 protected:
@@ -122,7 +126,19 @@ protected:
     void reportSaveResult(bool saved, bool history);
     time_t _loadFileStart;
     lString32 _fileName;
+#ifdef POCKETBOOK_FW6
+    lString32 _readingPresetFile;
+    CRPropRef _baseAppearance, _appliedAppearance;
+    lString8 _appearanceScope;
+    std::shared_ptr<readingpresets::Edit> _presetEdit;
+    readingpresets::Context readingPresetContext();
+    void resolveReadingAppearance(CRPropRef destination);
+    bool commitReadingPresetEdit();
+#endif
 public:
+#ifdef POCKETBOOK_FW6
+    void setReadingPresetFile(const lString32 &path) { _readingPresetFile = path; }
+#endif
     lString32 getBookmarkDir() { return _bookmarkDir; }
     lString32 getBookLanguage();
     void setBookmarkDir( lString32 dir ) { _bookmarkDir = dir; }

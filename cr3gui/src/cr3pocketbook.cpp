@@ -25,6 +25,9 @@
 #include "dictionary_download.h"
 #include "pb_dictionary_engine.h"
 #include "dictionary_sources.h"
+#ifdef POCKETBOOK_FW6
+#include "readingpresets.h"
+#endif
 #include "stardict.h"
 #endif
 #include "pbgrayupdate.h"
@@ -1040,7 +1043,7 @@ public:
 class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
 {
 public:
-    enum class Mode { BookSearch, DictionarySearch, PageNumber };
+    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName };
 private:
     Mode _mode;
     std::function<void(const lString32 &)> _submit;
@@ -1093,10 +1096,12 @@ private:
         CRPocketBookScreen::instance->setKeyboardOpen(true);
         const bool pageNumber = _mode == Mode::PageNumber;
         const bool dictionary = _mode == Mode::DictionarySearch;
-        const char *title = pageNumber ? "@Page" : (dictionary ? _("Edit word") : _("Search"));
+        const bool preset = _mode == Mode::PresetName;
+        const char *title = preset ? _("Preset name") : pageNumber ? "@Page" :
+            dictionary ? _("Edit word") : _("Search");
         int flags = pageNumber ? KBD_NUMERIC : 0;
 #ifdef POCKETBOOK_FW6
-        if (!pageNumber && QueryTouchpanel())
+        if (!pageNumber && !preset && QueryTouchpanel())
             flags = KBD_PASSEVENTS;
 #endif
         if (dictionary)
@@ -1152,6 +1157,14 @@ public:
         return true;
     }
 };
+
+#ifdef POCKETBOOK_FW6
+void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::PresetName,
+                                                      lString32(), std::move(submit)));
+}
+#endif
 
 class CRPocketBookSearchWindow : public CRSelNavigationDialog
 {
@@ -5734,12 +5747,16 @@ int InitDoc(const char *exename, char *fileName)
         CRPropRef props = LVClonePropsContainer(defaults);
         int bpp = 0;
 
+#ifdef POCKETBOOK_FW6
+        ini = readingpresets::bookSettingsPath(filename16);
+#else
         int fb2Pos = filename16.pos(lString32(U".fb2"));
         if (fb2Pos < 0)
             ini = dir + LVExtractFilenameWithoutExtension(filename16);
         else
             ini = filename16.substr(0, fb2Pos);
         ini.append((lChar32 *)U"_cr3.ini");
+#endif
         LVStreamRef stream = LVOpenFileStream( ini.c_str(), LVOM_READ );
         if ( stream.isNull() || !props->loadFromStream( stream.get())) {
             for (int i = 0; dirs[i]; i++ ) {
@@ -5877,6 +5894,9 @@ int InitDoc(const char *exename, char *fileName)
 
         CRLog::trace("creating main window...");
         main_win = new CRPocketBookDocView(wm, lString32(USERDATA"/share/cr3"));
+#ifdef POCKETBOOK_FW6
+        main_win->setReadingPresetFile(lString32(STATEPATH "/cr3/reading-presets.ini"));
+#endif
         CRLog::trace("setting colors...");
         main_win->getDocView()->setBackgroundColor(0xFFFFFF);
         main_win->getDocView()->setTextColor(0x000000);

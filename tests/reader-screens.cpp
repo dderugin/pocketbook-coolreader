@@ -4,6 +4,7 @@
 #include "../cr3gui/src/selnavig.h"
 #include "../cr3gui/src/numedit.h"
 #include "../cr3gui/src/scrkbd.h"
+#include "../cr3gui/src/readingpresets.h"
 #include "cri18n.h"
 #include "testutil.h"
 #include <inkview.h>
@@ -269,6 +270,80 @@ static void checkSearchNavigation(CRGUIWindowManager &wm, Screen &screen, V3DocV
     wm.processPostedEvents();
 }
 
+static void checkReadingPresetScopes(const char *skin, const char *scratch) {
+    using namespace readingpresets;
+    std::string folder = std::string(scratch) + "/presets-scopes-XXXXXX";
+    CHECK(mkdtemp(&folder[0]));
+    const lString32 dir = Utf8ToUnicode(folder.c_str()) + U"/";
+    const lString32 store = dir + U"presets.ini", settings = dir + U"cr3.ini";
+    const lString32 a = dir + U"a.fb2", b = dir + U"b.fb2", c = dir + U"c.txt";
+    const lString8 book("<FictionBook><body><section><p>A book to test scoped reading presets.</p></section></body></FictionBook>");
+    for (const auto &path : {a, b})
+        CHECK(LVWriteFileAtomic(path, LVCreateStringStream(book), false));
+    CHECK(LVWriteFileAtomic(c, LVCreateStringStream(lString8("A plain text reading preset fixture.\n\nAnother paragraph.\n")), false));
+    CHECK(LVWriteFileAtomic(settings, LVCreateStringStream(lString8(PROP_FONT_SIZE "=40\r\n")), false));
+
+    Screen screen(1072, 1448);
+    CRGUIWindowManager wm(&screen);
+    CHECK(wm.loadSkin(lString32(skin)));
+    auto *reader = new V3DocViewWin(&wm, lString32(), true);
+    reader->setRect(screen.getRect());
+    reader->setReadingPresetFile(store);
+    reader->getDocView()->setCallback(nullptr);
+    CHECK(reader->loadSettings(settings));
+    reader->loadHistory(dir + U"history.txt");
+    CHECK(reader->loadDocument(a));
+    wm.activateWindow(reader);
+
+    Edit library(store, Context());
+    for (const auto &entry : {std::make_pair(U"Book style", 48), std::make_pair(U"Format style", 56),
+                              std::make_pair(U"Default style", 60)}) {
+        auto props = appearance(reader->getProps());
+        props->setInt(PROP_FONT_SIZE, entry.second);
+        props->setInt(PROP_INTERLINE_SPACE, 130);
+        props->setInt(PROP_PAGE_MARGIN_LEFT, 35);
+        CHECK(library.savePreset(lString32(entry.first), props));
+    }
+    CHECK(library.commit(reader->getProps()));
+
+    auto apply = [&](const lString32 &name, int scope, bool done) {
+        reader->showSettingsMenu();
+        auto *root = dynamic_cast<CRSettingsMenu *>(wm.getTopVisibleWindow());
+        CHECK(root && root->getItems()[1]->getLabel() == U"Reading presets");
+        CHECK(root->getItems()[1]->onSelect() == 1);
+        auto *presets = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(presets);
+        int index = 1;
+        while (index < presets->getItems().length() && presets->getItems()[index]->getLabel() != name) ++index;
+        CHECK(index < presets->getItems().length());
+        CHECK(presets->onCommand(MCMD_SELECT_1 + index));
+        auto *scopes = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(scopes && scopes->onCommand(MCMD_SELECT_1 + scope));
+        CHECK(wm.getTopVisibleWindow() == root);
+        CHECK(root->onCommand(DCMD_BUTTON_PRESSED, done ? BTN_SETTINGS_DONE : BTN_CLOSE));
+        wm.processPostedEvents();
+        CHECK(wm.getTopVisibleWindow() == reader);
+    };
+    auto fontSize = [&] { return reader->getDocView()->getRequestedFontSize(); };
+    apply(lString32(U"Book style"), 0, false);
+    CHECK(fontSize() == 40);
+    apply(lString32(U"Book style"), 0, true);
+    CHECK(fontSize() == 48 && reader->getProps()->getIntDef(PROP_PAGE_MARGIN_LEFT) == 35);
+    apply(lString32(U"Format style"), 1, true);
+    apply(lString32(U"Default style"), 2, true);
+    CHECK(fontSize() == 48);
+    CHECK(reader->loadDocument(b) && fontSize() == 56);
+    CHECK(reader->loadDocument(c) && fontSize() == 60);
+    CHECK(reader->loadDocument(a) && fontSize() == 48);
+    auto legacy = load(settings);
+    CHECK(legacy->getIntDef(PROP_FONT_SIZE) == 40);
+    wm.closeWindow(reader);
+    for (const auto &path : {a, b, c, store, settings, settings + U".bak", dir + U"history.txt", dir + U"history.txt.bak"})
+        LVDeleteFile(path);
+    CHECK(rmdir(folder.c_str()) == 0);
+    puts("PASS: preset settings preview, scoped commits, reopen precedence and clean legacy settings");
+}
+
 int main(int argc,char **argv) {
     CHECK(argc==6);InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));CHECK(fontMan->RegisterFont(lString8(argv[2])));
@@ -365,6 +440,8 @@ int main(int argc,char **argv) {
         settings->onCommand(DCMD_BUTTON_PRESSED,BTN_CLOSE);CHECK(wm.getTopVisibleWindow()==reader);
         wm.closeWindow(reader);
     }
-    CRI18NTranslator::setTranslator(NULL);ShutdownFontManager();
+    CRI18NTranslator::setTranslator(NULL);
+    checkReadingPresetScopes(argv[3], argv[5]);
+    ShutdownFontManager();
     puts("PASS: actual Book info, escaped metadata, Russian text, portrait/landscape, paging, Back/Read, bookmarks and recent-book shared design");
 }

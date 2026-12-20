@@ -50,6 +50,10 @@ public:
     bool saveSettings(LVDocView &view, CRPropRef props, lString32 path) {
         if (path.empty()) return false;
         syncFontSettings(view, props);
+        return saveSettings(props, path);
+    }
+    bool saveSettings(CRPropRef props, lString32 path) {
+        if (path.empty()) return false;
         if (!_savedSettings.isNull() && path == _savedSettingsFile && LVFileExists(path) &&
             (_savedSettings ^ props)->getCount() == 0 && (props ^ _savedSettings)->getCount() == 0)
             return true;

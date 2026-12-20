@@ -15,6 +15,11 @@
 
 #include <crgui.h>
 #include "fsmenu.h"
+#include <memory>
+
+#ifdef POCKETBOOK_FW6
+namespace readingpresets { struct Edit; }
+#endif
 
 #define MENU_FONT_SIZE 28
 #define MENU_FONT_FACE_SIZE 36
@@ -156,7 +161,11 @@ class CRSettingsMenu : public CRFullScreenMenu
 
         CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef props, int id, LVFontRef font,
                        CRGUIAcceleratorTableRef menuAccelerators, lvRect & rc,
-                       lString32 scope = lString32() );
+                       lString32 scope = lString32()
+#ifdef POCKETBOOK_FW6
+                       , std::shared_ptr<readingpresets::Edit> presets = nullptr
+#endif
+                       );
         virtual bool onCommand( int command, int params );
         virtual ~CRSettingsMenu()
         {

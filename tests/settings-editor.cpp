@@ -2,6 +2,7 @@
 #include "../cr3gui/src/reader_menu.h"
 #include "../cr3gui/src/cr3pocketbook.h"
 #include "../cr3gui/src/pb_ui_language.h"
+#include "../cr3gui/src/readingpresets.h"
 #include "lvdocviewprops.h"
 #include "lvrend.h"
 #include "testutil.h"
@@ -20,6 +21,10 @@ bool isFrontLightSupported() { return true; }
 bool isTaskManagerSupported() { return true; }
 void OTA_scheduleUpdate(const char *) {}
 void OTA_showVersion() {}
+static std::function<void(const lString32 &)> presetKeyboard;
+void pbOpenPresetKeyboard(CRGUIWindowManager *, std::function<void(const lString32 &)> submit) {
+    presetKeyboard = std::move(submit);
+}
 CRMenu *pbCreateDictionaryDownloadsMenu(CRMenu *parent,int id) {
     return new CRMenu(parent->getWindowManager(),parent,id,"Dictionaries","",LVFontRef(),LVFontRef());
 }
@@ -65,6 +70,70 @@ static CRSettingsMenu *makeMenu(Manager &wm,CRPropRef props) {
 }
 static CRMenu *child(CRMenu *parent,int index) {
     return static_cast<CRMenu *>(parent->getItems()[index]);
+}
+
+static void checkReadingPresetEditor(const char *skin, const char *out) {
+    using namespace readingpresets;
+    TouchScreen screen;
+    Manager wm(&screen);
+    CHECK(wm.loadSkin(lString32(skin)));
+    std::string folder = std::string(out) + "/presets-editor-XXXXXX";
+    CHECK(mkdtemp(&folder[0]));
+    const lString32 path = Utf8ToUnicode(folder.c_str()) + U"/presets.ini";
+    Context context;
+    context.book = "book.test.";
+    context.format = "format.1.";
+    context.formatName = U"FB2";
+    CRPropRef original = LVCreatePropsContainer();
+    original->setString(PROP_FONT_FACE, "DejaVu Sans");
+    original->setInt(PROP_FONT_SIZE, 42);
+    original->setString(PROP_FONT_WEIGHT_EMBOLDEN, "0.75");
+    original->setInt(PROP_INTERLINE_SPACE, 130);
+    original->setInt(PROP_PAGE_MARGIN_LEFT, 35);
+    original->setBool(PROP_EMBEDDED_FONTS, true);
+
+    for (bool done : {false, true}) {
+        CRPropRef staged = LVClonePropsContainer(original);
+        auto edit = std::make_shared<Edit>(path, context);
+        lvRect rect = screen.getRect();
+        auto *root = new CRSettingsMenu(&wm, staged, 9000, LVFontRef(), CRGUIAcceleratorTableRef(), rect,
+                                        lString32(U"This book"), edit);
+        wm.activateWindow(root);
+        auto *presets = child(root, 1);
+        CHECK(presets->getLabel() == U"Reading presets");
+        CHECK(presets->onSelect() == 1);
+        CHECK(presets->onCommand(MCMD_SELECT_1));
+        CHECK(bool(presetKeyboard));
+        auto submit = std::move(presetKeyboard);
+        submit(lString32(U"  Night reading  "));
+        CHECK(presets->getItems().length() == 2);
+        CHECK(presets->getItems()[1]->getLabel() == U"Night reading");
+        CHECK(!LVFileExists(path));
+        staged->setInt(PROP_FONT_SIZE, 56);
+        staged->setInt(PROP_INTERLINE_SPACE, 90);
+        staged->setInt(PROP_PAGE_MARGIN_LEFT, 5);
+        CHECK(presets->onCommand(MCMD_SELECT_2));
+        auto *scopes = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(scopes && scopes->getItems()[3]->isSettingsPreview());
+        CHECK(scopes->onCommand(MCMD_SELECT_2));
+        CHECK(wm.getTopVisibleWindow() == root && edit->destination == context.format);
+        CHECK(staged->getIntDef(PROP_FONT_SIZE) == 42 && staged->getIntDef(PROP_INTERLINE_SPACE) == 130);
+        CHECK(staged->getIntDef(PROP_PAGE_MARGIN_LEFT) == 35 && staged->getBoolDef(PROP_EMBEDDED_FONTS));
+        CHECK(!LVFileExists(path));
+        CHECK(root->onCommand(DCMD_BUTTON_PRESSED, done ? BTN_SETTINGS_DONE : BTN_CLOSE));
+        if (done) {
+            CHECK(wm.applied == 1 && edit->commit(staged));
+            auto store = load(path);
+            CHECK(Edit::names(store) == (std::vector<lString32>{lString32(U"Night reading")}));
+            CHECK(effectiveScope(store, context) == context.format);
+            CHECK(!store->getSubProps(context.format.c_str())->hasProperty(PROP_EMBEDDED_FONTS));
+        } else {
+            CHECK(wm.applied == 0 && !LVFileExists(path));
+        }
+    }
+    CHECK(LVDeleteFile(path));
+    CHECK(rmdir(folder.c_str()) == 0);
+    puts("PASS: named preset creation, preview staging, Cancel and Done");
 }
 static int check(const char *skin,const char *out) {
     TouchScreen screen; Manager wm(&screen);
@@ -336,5 +405,6 @@ int main(int argc,char **argv) {
     CHECK(fontMan->RegisterFont(lString8(argv[1])));
     CHECK(fontMan->RegisterFont(lString8(argv[2])));
     int result=check(argv[3],argv[4]);
+    if (!result) checkReadingPresetEditor(argv[3], argv[4]);
     ShutdownFontManager(); return result;
 }

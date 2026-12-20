@@ -3107,3 +3107,24 @@ msgstr "Nėra eksportuotinų citatų."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Nepavyko išsaugoti citatų. Patikrinkite laisvą vietą ir prieigą prie saugyklos."
+
+msgid "Reading presets"
+msgstr "Skaitymo profiliai"
+
+msgid "Preset name"
+msgstr "Profilio pavadinimas"
+
+msgid "Save as preset"
+msgstr "Išsaugoti kaip profilį"
+
+msgid "Could not save reading presets."
+msgstr "Nepavyko išsaugoti skaitymo profilių."
+
+msgid "A preset with this name already exists."
+msgstr "Profilis tokiu pavadinimu jau yra."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Naudokite 1–40 ženklų pavadinimą."
+
+msgid "Format defaults"
+msgstr "Numatytieji formato nustatymai"

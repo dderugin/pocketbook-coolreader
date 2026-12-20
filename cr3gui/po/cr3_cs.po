@@ -3112,3 +3112,21 @@ msgstr "Nejsou žádné citace k exportu."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Citace nelze uložit. Zkontrolujte volné místo a přístup k úložišti."
+
+msgid "Reading presets"
+msgstr "Předvolby čtení"
+
+msgid "Preset name"
+msgstr "Název předvolby"
+
+msgid "Save as preset"
+msgstr "Uložit jako předvolbu"
+
+msgid "Could not save reading presets."
+msgstr "Předvolby čtení nelze uložit."
+
+msgid "A preset with this name already exists."
+msgstr "Předvolba s tímto názvem již existuje."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Zadejte název o délce 1 až 40 znaků."

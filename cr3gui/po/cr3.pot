@@ -2400,3 +2400,21 @@ msgstr ""
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr ""
+
+msgid "Reading presets"
+msgstr ""
+
+msgid "Preset name"
+msgstr ""
+
+msgid "Save as preset"
+msgstr ""
+
+msgid "Could not save reading presets."
+msgstr ""
+
+msgid "A preset with this name already exists."
+msgstr ""
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr ""

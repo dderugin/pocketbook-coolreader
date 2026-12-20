@@ -3099,3 +3099,24 @@ msgstr "Nincs exportálható idézet."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Az idézeteket nem sikerült menteni. Ellenőrizze a szabad helyet és a tárhely hozzáférését."
+
+msgid "Reading presets"
+msgstr "Olvasási profilok"
+
+msgid "Preset name"
+msgstr "Profil neve"
+
+msgid "Save as preset"
+msgstr "Mentés profilként"
+
+msgid "Could not save reading presets."
+msgstr "Az olvasási profilokat nem sikerült menteni."
+
+msgid "A preset with this name already exists."
+msgstr "Már létezik ilyen nevű profil."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "A profil neve 1–40 karakterből állhat."
+
+msgid "Format defaults"
+msgstr "Formátum alapbeállításai"

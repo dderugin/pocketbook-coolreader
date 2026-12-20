@@ -3072,3 +3072,24 @@ msgstr "אין ציטוטים לייצוא."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "לא ניתן לשמור את הציטוטים. יש לבדוק שיש מקום פנוי וגישה לאחסון."
+
+msgid "Reading presets"
+msgstr "הגדרות קריאה שמורות"
+
+msgid "Preset name"
+msgstr "שם ההגדרה"
+
+msgid "Save as preset"
+msgstr "שמירה כהגדרת קריאה"
+
+msgid "Could not save reading presets."
+msgstr "לא ניתן לשמור את הגדרות הקריאה."
+
+msgid "A preset with this name already exists."
+msgstr "כבר קיימת הגדרה בשם זה."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "יש להזין שם באורך 1 עד 40 תווים."
+
+msgid "Format defaults"
+msgstr "ברירות מחדל לתבנית"

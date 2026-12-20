@@ -3101,3 +3101,24 @@ msgstr "Não há citações para exportar."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Não foi possível guardar as citações. Verifique o espaço livre e o acesso ao armazenamento."
+
+msgid "Reading presets"
+msgstr "Perfis de leitura"
+
+msgid "Preset name"
+msgstr "Nome do perfil"
+
+msgid "Save as preset"
+msgstr "Guardar como perfil"
+
+msgid "Could not save reading presets."
+msgstr "Não foi possível guardar os perfis de leitura."
+
+msgid "A preset with this name already exists."
+msgstr "Já existe um perfil com este nome."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Utilize um nome com 1 a 40 caracteres."
+
+msgid "Format defaults"
+msgstr "Predefinições do formato"

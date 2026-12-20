@@ -3042,3 +3042,24 @@ msgstr "没有可导出的引文。"
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "无法保存引文。请检查可用空间和存储访问权限。"
+
+msgid "Reading presets"
+msgstr "阅读预设"
+
+msgid "Preset name"
+msgstr "预设名称"
+
+msgid "Save as preset"
+msgstr "保存为预设"
+
+msgid "Could not save reading presets."
+msgstr "无法保存阅读预设。"
+
+msgid "A preset with this name already exists."
+msgstr "已有同名预设。"
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "请输入 1 到 40 个字符的预设名称。"
+
+msgid "Format defaults"
+msgstr "格式默认设置"

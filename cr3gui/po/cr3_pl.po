@@ -3092,3 +3092,24 @@ msgstr "Brak cytatów do wyeksportowania."
 
 msgid "Could not save citations. Check free space and storage access."
 msgstr "Nie udało się zapisać cytatów. Sprawdź wolne miejsce i dostęp do pamięci."
+
+msgid "Reading presets"
+msgstr "Profile czytania"
+
+msgid "Preset name"
+msgstr "Nazwa profilu"
+
+msgid "Save as preset"
+msgstr "Zapisz jako profil"
+
+msgid "Could not save reading presets."
+msgstr "Nie udało się zapisać profili czytania."
+
+msgid "A preset with this name already exists."
+msgstr "Profil o tej nazwie już istnieje."
+
+msgid "Use a preset name of 1 to 40 characters."
+msgstr "Użyj nazwy zawierającej od 1 do 40 znaków."
+
+msgid "Format defaults"
+msgstr "Ustawienia domyślne formatu"
