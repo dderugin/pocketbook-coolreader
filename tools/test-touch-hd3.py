@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse, datetime, io, json, os, re, shlex, subprocess, zipfile
 import struct, zlib, shutil, sys, warnings
 import http.server, ssl, threading
+from tempfile import TemporaryDirectory
 from build_metadata import sha256, source_metadata
 from targets import DEFAULT_TARGET, load_target, firmware_path, tool, target_evidence, verify_build_target
 from runtime_compatibility import check_runtime
@@ -401,7 +402,13 @@ for name, sources, engine, arguments in [
     if engine:
         command += ['-Wl,--exclude-libs,ALL', '-Wl,--start-group'] + libraries + ['-Wl,--end-group', '-linkview'] + ['-l' + name for name in dependencies['runtime']]
     subprocess.run([str(x) for x in command + ['-o', binary]], check=True)
-    subprocess.run([str(x) for x in [qemu, '-L', runtime, '-E', 'LD_LIBRARY_PATH=' + str(runtime / 'lib'), binary] + arguments], check=True, timeout=30)
+    test_command = [str(x) for x in [qemu, '-L', runtime, '-E',
+                                    'LD_LIBRARY_PATH=' + str(runtime / 'lib'), binary] + arguments]
+    subprocess.run(test_command, check=True, timeout=30)
+    if name == 'reader-screens':
+        with TemporaryDirectory(prefix='history-retention-', dir=out) as directory:
+            for mode in ('save-history', 'reopen-history'):
+                subprocess.run(test_command[:-1] + [directory, mode], check=True, timeout=30)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

@@ -38,9 +38,7 @@ public:
             LVStreamRef stream = LVOpenFileStream(file.c_str(), LVOM_READ);
             CRFileHist parsed;
             if (!stream.isNull() && parsed.loadFromStream(stream)) {
-                view.getHistory()->clear();
-                while (parsed.getRecords().length())
-                    view.getHistory()->getRecords().add(parsed.getRecords().remove((int)0));
+                view.getHistory()->getRecords().swap(parsed.getRecords());
                 _recoveredHistoryFile = backup ? path : lString32::empty_str;
                 return true;
             }
@@ -70,7 +68,6 @@ public:
     bool saveHistory(LVDocView &view, lString32 path) {
         if (path.empty() || !view.isDocumentOpened()) return false;
         view.savePosition();
-        view.getHistory()->limit(32);
         LVStreamRef data = LVCreateMemoryStream();
         bool saved = view.getHistory()->saveToStream(data.get()) &&
             LVWriteFileAtomic(path, data, _recoveredHistoryFile != path);

@@ -535,7 +535,6 @@ bool V3DocViewWin::saveHistory( LVStreamRef stream )
         CRLog::error("Cannot open history file for write" );
         return false;
     }
-    _docview->getHistory()->limit( 32 );
     return _docview->getHistory()->saveToStream( stream.get() );
 }
 

@@ -117,8 +117,9 @@ CRRecentBooksMenu::CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docvie
     docview->savePosition(); // to move current file to top
     LVPtrVector<CRFileHistRecord> & files = docview->getHistory()->getRecords();
     _files = &files;
-    // skip Null
-    for ( int i=1; i<files.length(); i++ ) {
+    // The first history record is the current book. Older records still keep their saved positions.
+    const int maxRecentBooks = 32;
+    for ( int i = 1; i < files.length() && i <= maxRecentBooks; ++i ) {
         CRFileHistRecord * file = files.get( i );
         CRRecentBookMenuItem * item = new CRRecentBookMenuItem( this, i, file );
         addItem( item );

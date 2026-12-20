@@ -344,9 +344,104 @@ static void checkReadingPresetScopes(const char *skin, const char *scratch) {
     puts("PASS: preset settings preview, scoped commits, reopen precedence and clean legacy settings");
 }
 
+static void checkHistoryRetention(const char *skin, const char *scratch, bool reopen)
+{
+    const lString32 directory = Utf8ToUnicode(scratch) + U"/";
+    const lString32 original = directory + U"original.fb2";
+    const lString32 settings = directory + U"cr3.ini";
+    const lString32 history = directory + U"history.xml";
+    const auto otherBook = [&](int number) { return directory + U"other-" + lString32::itoa(number) + U".fb2"; };
+    const auto writeText = [](const lString32 &path, const lString8 &text) {
+        CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
+    };
+
+    Screen screen(758, 1024);
+    CRGUIWindowManager wm(&screen);
+    CHECK(wm.loadSkin(lString32(skin)));
+    auto *reader = new V3DocViewWin(&wm, lString32(), true);
+    reader->setRect(screen.getRect());
+    auto &view = *reader->getDocView();
+    view.setCallback(nullptr);
+    if (!reopen)
+        writeText(settings, lString8(PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=32\n"));
+    CHECK(reader->loadSettings(settings));
+    const bool loaded = reader->loadHistory(history);
+    CHECK(loaded == reopen);
+    if (!reopen) {
+        lString8 text("<FictionBook><body><section>");
+        for (int i = 0; i < 180; ++i)
+            text << "<p>Paragraph " << i << ". This book will fall out of Recent Books.</p>";
+        text << "</section></body></FictionBook>";
+        writeText(original, text);
+        CHECK(reader->loadDocument(original));
+        wm.activateWindow(reader);
+        wm.update(true);
+        CHECK(view.getPageCount() > 5);
+        CHECK(view.goToPage(1));
+        CHECK(view.saveCurrentPageShortcutBookmark(1));
+        CHECK(view.goToPage(3));
+        CHECK(view.saveCurrentPageShortcutBookmark(2));
+        CHECK(view.goToPage(5));
+        CHECK(reader->saveHistory(history, false));
+
+        for (int i = 1; i <= 50; ++i) {
+            const auto path = otherBook(i);
+            lString8 filler("<FictionBook><description><title-info><book-title>Later book ");
+            filler << i << "</book-title></title-info></description>"
+                "<body><section><p>A later book.</p></section></body></FictionBook>";
+            writeText(path, filler);
+            CHECK(reader->loadDocument(path));
+            CHECK(reader->saveHistory(history, false));
+        }
+        LVStreamRef exported = LVCreateMemoryStream();
+        CRFileHist parsed;
+        CHECK(reader->saveHistory(exported));
+        exported->SetPos(0);
+        CHECK(parsed.loadFromStream(exported));
+        CHECK(parsed.getRecords().length() == 51);
+        puts("PASS: saved reading history after opening 50 other books");
+    } else {
+        CHECK(view.getHistory()->getRecords().length() == 51);
+        CHECK(reader->loadDocument(otherBook(50)));
+        wm.activateWindow(reader);
+        wm.update(true);
+        reader->showRecentBooksMenu();
+        auto *recent = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
+        CHECK(recent && recent->getItems().length() == 32);
+        auto &records = view.getHistory()->getRecords();
+        for (int i = 0; i < recent->getItems().length(); ++i) {
+            const int index = recent->getItems()[i]->getId();
+            CHECK(index == i + 1 && records[index]->getFilePathName() == otherBook(49 - i));
+        }
+        recent->closeMenu(0);
+
+        CHECK(reader->loadDocument(original));
+        reader->setDirty();
+        wm.update(true);
+        CHECK(view.getCurPage() == 5);
+        auto *record = view.getCurrentFileHistRecord();
+        CHECK(record && record->getBookmarks().length() == 2);
+        for (int i = 1; i <= 2; ++i) {
+            auto *bookmark = record->getShortcutBookmark(i);
+            CHECK(bookmark);
+            const auto anchor = view.getDocument()->createXPointer(bookmark->getStartPos());
+            CHECK(!anchor.isNull() && view.getBookmarkPage(anchor) == 2 * i - 1);
+        }
+        puts("PASS: 32 Recent Books rows, original position and bookmarks restored in a fresh process");
+    }
+    wm.closeWindow(reader);
+}
+
 int main(int argc,char **argv) {
-    CHECK(argc==6);InitFontManager(lString8());
+    CHECK(argc==6 || argc==7);InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));CHECK(fontMan->RegisterFont(lString8(argv[2])));
+    if (argc == 7) {
+        const std::string mode(argv[6]);
+        CHECK(mode == "save-history" || mode == "reopen-history");
+        checkHistoryRetention(argv[3], argv[5], mode == "reopen-history");
+        ShutdownFontManager();
+        return 0;
+    }
     auto *russian=new CRMoFileTranslator();CHECK(russian->openMoFile(Utf8ToUnicode(lString8(argv[4]))));
     CRI18NTranslator::setTranslator(russian);
     for(int size=0;size<2;++size) {
