@@ -3063,3 +3063,9 @@ msgstr "请输入 1 到 40 个字符的预设名称。"
 
 msgid "Format defaults"
 msgstr "格式默认设置"
+
+msgid "Touch locked"
+msgstr "触控已锁定"
+
+msgid "Touch unlocked"
+msgstr "触控已解锁"

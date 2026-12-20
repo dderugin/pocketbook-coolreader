@@ -3230,3 +3230,9 @@ msgstr "Профиль с таким названием уже существу�
 
 msgid "Use a preset name of 1 to 40 characters."
 msgstr "Введите название длиной от 1 до 40 символов."
+
+msgid "Touch locked"
+msgstr "Сенсор заблокирован"
+
+msgid "Touch unlocked"
+msgstr "Сенсор разблокирован"

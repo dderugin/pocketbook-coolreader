@@ -3130,3 +3130,9 @@ msgstr "Předvolba s tímto názvem již existuje."
 
 msgid "Use a preset name of 1 to 40 characters."
 msgstr "Zadejte název o délce 1 až 40 znaků."
+
+msgid "Touch locked"
+msgstr "Dotyk je uzamčen"
+
+msgid "Touch unlocked"
+msgstr "Dotyk je odemčen"

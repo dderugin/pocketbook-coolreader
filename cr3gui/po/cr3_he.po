@@ -3093,3 +3093,9 @@ msgstr "יש להזין שם באורך 1 עד 40 תווים."
 
 msgid "Format defaults"
 msgstr "ברירות מחדל לתבנית"
+
+msgid "Touch locked"
+msgstr "המגע נעול"
+
+msgid "Touch unlocked"
+msgstr "המגע שוחרר"

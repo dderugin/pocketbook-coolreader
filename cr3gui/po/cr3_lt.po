@@ -3128,3 +3128,9 @@ msgstr "Naudokite 1–40 ženklų pavadinimą."
 
 msgid "Format defaults"
 msgstr "Numatytieji formato nustatymai"
+
+msgid "Touch locked"
+msgstr "Lietimas užrakintas"
+
+msgid "Touch unlocked"
+msgstr "Lietimas atrakintas"

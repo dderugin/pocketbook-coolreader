@@ -3113,3 +3113,9 @@ msgstr "Użyj nazwy zawierającej od 1 do 40 znaków."
 
 msgid "Format defaults"
 msgstr "Ustawienia domyślne formatu"
+
+msgid "Touch locked"
+msgstr "Dotyk zablokowany"
+
+msgid "Touch unlocked"
+msgstr "Dotyk odblokowany"

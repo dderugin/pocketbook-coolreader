@@ -3122,3 +3122,9 @@ msgstr "Utilize um nome com 1 a 40 caracteres."
 
 msgid "Format defaults"
 msgstr "Predefinições do formato"
+
+msgid "Touch locked"
+msgstr "Toque bloqueado"
+
+msgid "Touch unlocked"
+msgstr "Toque desbloqueado"

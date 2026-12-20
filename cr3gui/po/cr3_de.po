@@ -3138,3 +3138,9 @@ msgstr "Verwenden Sie einen Profilnamen mit 1 bis 40 Zeichen."
 
 msgid "Format defaults"
 msgstr "Standardwerte für dieses Format"
+
+msgid "Touch locked"
+msgstr "Touch gesperrt"
+
+msgid "Touch unlocked"
+msgstr "Touch entsperrt"

@@ -3123,3 +3123,9 @@ msgstr "Folosește un nume de 1 până la 40 de caractere."
 
 msgid "Format defaults"
 msgstr "Setări implicite pentru format"
+
+msgid "Touch locked"
+msgstr "Comenzi tactile blocate"
+
+msgid "Touch unlocked"
+msgstr "Comenzi tactile deblocate"

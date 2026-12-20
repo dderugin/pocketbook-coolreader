@@ -3122,3 +3122,9 @@ msgstr "Gebruik een naam van 1 tot 40 tekens."
 
 msgid "Format defaults"
 msgstr "Standaardinstellingen voor dit formaat"
+
+msgid "Touch locked"
+msgstr "Aanraakbediening vergrendeld"
+
+msgid "Touch unlocked"
+msgstr "Aanraakbediening ontgrendeld"

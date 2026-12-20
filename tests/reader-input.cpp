@@ -58,6 +58,7 @@ void SendEvent(iv_handler callback, int type, int a, int b) {
     callback(type, a, b);
 }
 void Stretch(const unsigned char *, int, int, int, int, int, int, int, int, int) {}
+void DimArea(int, int, int, int, int) {}
 void FullUpdate() { recordRefresh(fullUpdates); }
 void SoftUpdate() { recordRefresh(softUpdates); }
 void PartialUpdate(int, int, int, int) { SoftUpdate(); }
@@ -251,6 +252,79 @@ static void checkRotation(CRPocketBookWindowManager &wm, CRPocketBookDocView &re
     CHECK(panelOrientation == ROTATE270 && wm.getScreen()->getWidth() == 1448);
     wm.processPostedEvents();
     CHECK(fullUpdates + softUpdates == submissions + 1);
+}
+
+static void checkTouchFeedback(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    auto &view = *reader.getDocView();
+    auto props = reader.getProps();
+    const char *action = PROP_TAP_ZONE_ACTION "5";
+    const auto oldAction = props->getStringDef(action);
+    const auto oldStatus = props->getStringDef(PROP_STATUS_LINE);
+    props->setString(action, "PB_TOGGLE_TOUCH_INPUT");
+    view.propApply(lString8(PROP_STATUS_LINE), lString32(U"2"));
+    CHECK(view.getPageHeaderHeight() == 0);
+
+    const auto pixels = [&] {
+        auto canvas = wm.getScreen()->getCanvas();
+        return std::string(reinterpret_cast<const char *>(canvas->GetScanLine(0)),
+                           canvas->GetRowSize() * canvas->GetHeight());
+    };
+    const auto tap = [&](int x) {
+        const int y = wm.getScreen()->getHeight() / 2;
+        main_handler(EVT_POINTERDOWN, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+    };
+    const auto toggle = [&] {
+        tap(wm.getScreen()->getWidth() / 2);
+        CHECK(timers.count(touch_feedback_timer) == 1);
+    };
+    const auto expire = [&] {
+        nowMs = timers.at(touch_feedback_timer);
+        timers.erase(touch_feedback_timer);
+        touch_feedback_timer();
+    };
+
+    reader.dismissTouchFeedback();
+    reader.setDirty();
+    wm.update(false);
+    const auto landscape = pixels();
+    const int page = view.getCurPage();
+    toggle();
+    CHECK(pixels() != landscape);
+    tap(wm.getScreen()->getWidth() - 150);
+    CHECK(view.getCurPage() == page);
+    expire();
+    CHECK(pixels() == landscape);
+
+    main_handler(EVT_ORIENTATION, ROTATE0, 0);
+    advanceRotation(nowMs + 400);
+    CHECK(panelOrientation == ROTATE0 && view.getPageHeaderHeight() == 0);
+    const auto portrait = pixels();
+    toggle();
+    const auto unlocked = pixels();
+    CHECK(unlocked != portrait);
+    expire();
+    CHECK(pixels() == portrait);
+    toggle();
+    CHECK(pixels() != portrait && pixels() != unlocked);
+    enterStandByMode();
+    CHECK(isStandByMode && timers.count(touch_feedback_timer) == 0);
+    main_handler(EVT_POINTERUP, 0, 0);
+    CHECK(!isStandByMode && pixels() == portrait);
+    const int wakePage = view.getCurPage();
+    tap(wm.getScreen()->getWidth() - 150);
+    CHECK(view.getCurPage() == wakePage);
+    toggle();
+    CHECK(pixels() == unlocked);
+    expire();
+    CHECK(pixels() == portrait);
+
+    view.propApply(lString8(PROP_STATUS_LINE), oldStatus);
+    props->setString(action, oldAction);
+    reader.setDirty();
+    wm.update(false);
+    puts("Touch lock feedback clears with the status bar hidden and the gesture unlocks after rotation and wake");
 }
 
 static double submitSearch(CRPocketBookDocView &reader, const char *query)
@@ -688,6 +762,7 @@ int main(int argc, char **argv)
     checkPageTurns(*wm, view);
     checkRotation(*wm, *reader);
     checkTouchScreen(*wm, *reader);
+    checkTouchFeedback(*wm, *reader);
     checkSearch(*wm, *reader, argv[3]);
     checkDictionaryScrolling(*wm, *reader);
     checkMergedDictionaryLookup(*wm, *reader);

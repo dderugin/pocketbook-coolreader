@@ -3140,3 +3140,9 @@ msgstr "Профіль із такою назвою вже існує."
 
 msgid "Use a preset name of 1 to 40 characters."
 msgstr "Введіть назву завдовжки від 1 до 40 символів."
+
+msgid "Touch locked"
+msgstr "Сенсор заблоковано"
+
+msgid "Touch unlocked"
+msgstr "Сенсор розблоковано"

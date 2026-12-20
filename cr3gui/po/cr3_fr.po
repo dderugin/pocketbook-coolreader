@@ -3129,3 +3129,9 @@ msgstr "Utilisez un nom de 1 à 40 caractères."
 
 msgid "Format defaults"
 msgstr "Réglages par défaut du format"
+
+msgid "Touch locked"
+msgstr "Tactile verrouillé"
+
+msgid "Touch unlocked"
+msgstr "Tactile déverrouillé"

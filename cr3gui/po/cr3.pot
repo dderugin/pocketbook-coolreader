@@ -2418,3 +2418,9 @@ msgstr ""
 
 msgid "Use a preset name of 1 to 40 characters."
 msgstr ""
+
+msgid "Touch locked"
+msgstr ""
+
+msgid "Touch unlocked"
+msgstr ""

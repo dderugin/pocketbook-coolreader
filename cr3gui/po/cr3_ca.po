@@ -3152,3 +3152,9 @@ msgstr "Fes servir un nom d’entre 1 i 40 caràcters."
 
 msgid "Format defaults"
 msgstr "Valors predeterminats del format"
+
+msgid "Touch locked"
+msgstr "Control tàctil bloquejat"
+
+msgid "Touch unlocked"
+msgstr "Control tàctil desbloquejat"

@@ -3112,3 +3112,9 @@ msgstr "Въведете име от 1 до 40 знака."
 
 msgid "Format defaults"
 msgstr "Настройки по формат"
+
+msgid "Touch locked"
+msgstr "Докосването е заключено"
+
+msgid "Touch unlocked"
+msgstr "Докосването е отключено"

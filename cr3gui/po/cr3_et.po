@@ -3102,3 +3102,9 @@ msgstr "Kasuta 1–40 märgi pikkust nime."
 
 msgid "Format defaults"
 msgstr "Vormingu vaikeseaded"
+
+msgid "Touch locked"
+msgstr "Puutetundlikkus lukustatud"
+
+msgid "Touch unlocked"
+msgstr "Puutetundlikkus avatud"

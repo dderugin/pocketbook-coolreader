@@ -185,6 +185,7 @@ static const int angles_measured[] = { 19, 24, 29, 33, 38, 43, 47, 50, 52, 55, 5
 static void translate_timer();
 static void rotate_timer();
 static void paused_rotate_timer();
+static void touch_feedback_timer();
 #ifdef BACKGROUND_CACHE_FILE_CREATION
 static void cache_timer();
 #endif
@@ -2279,6 +2280,7 @@ private:
     bool _rotatetimerset;
     bool _lastturn;
     bool _readingTouchEnabled = true;
+    bool _touchFeedbackVisible = false;
     int _pausedRotation = -1;
     int  m_goToPage;
     bool _restore_globOrientation;
@@ -2474,6 +2476,31 @@ public:
     }
 private:
 #endif
+    void drawTouchFeedback()
+    {
+        CRRectSkinRef skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        LVFontRef font = skin->getFont();
+        if (font.isNull())
+            return;
+
+        const lString32 label = Utf8ToUnicode(_readingTouchEnabled
+            ? _("Touch unlocked") : _("Touch locked"));
+        LVDrawBuf &canvas = *_wm->getScreen()->getCanvas().get();
+        const int lineHeight = font->getHeight();
+        const int padding = lineHeight / 2;
+        const int textWidth = font->getTextWidth(label.c_str(), label.length());
+        const int width = std::min(canvas.GetWidth() - 2 * padding, textWidth + 2 * padding);
+        const int left = (canvas.GetWidth() - width) / 2;
+        const int top = std::max(_docview->getPageHeaderHeight(), lineHeight) + padding;
+        const lvRect box(left, top, left + width, top + lineHeight + 2 * padding);
+        const lUInt32 background = _docview->getBackgroundColor();
+        const lUInt32 foreground = _docview->getTextColor();
+        canvas.FillRect(box, background);
+        canvas.Rect(box, foreground);
+        skin->drawText(canvas, box, label, font, foreground, background,
+            SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER);
+    }
+
     void draw()
     {
         if (m_goToPage != -1) {
@@ -2491,8 +2518,11 @@ private:
             rc.shrink(1);
             buf->Rect(rc, _docview->getTextColor());
             skin->drawText(*buf, rc, text);
-        } else
+        } else {
             V3DocViewWin::draw();
+            if (_touchFeedbackVisible)
+                drawTouchFeedback();
+        }
     }
 
     bool incrementPage(int delta)
@@ -3006,6 +3036,9 @@ public:
         case PB_CMD_TOGGLE_TOUCH_INPUT:
             _readingTouchEnabled = !_readingTouchEnabled;
             _docview->setTouchInputDisabled(!_readingTouchEnabled);
+            _touchFeedbackVisible = true;
+            ClearTimer(touch_feedback_timer);
+            SetWeakTimer("TouchFeedback", touch_feedback_timer, 2400);
             setDirty();
             touchPointing = 0;
             ignoreNextTouchRelease = false;
@@ -3295,6 +3328,7 @@ public:
     void readingOff()
     {
         CRLog::trace("readingOff()");
+        dismissTouchFeedback();
         cancelPausedRotation();
         if (_rotatetimerset) {
             ClearTimer(rotate_timer);
@@ -3333,6 +3367,7 @@ public:
 
     virtual ~CRPocketBookDocView()
     {
+        ClearTimer(touch_feedback_timer);
         instance = NULL;
         if (main_win==this) main_win=NULL;
         if (_dictDlg != NULL)
@@ -3419,6 +3454,15 @@ public:
             return;
         _pausedRotation = -1;
         ClearTimer(paused_rotate_timer);
+    }
+
+    void dismissTouchFeedback()
+    {
+        if (!_touchFeedbackVisible)
+            return;
+        _touchFeedbackVisible = false;
+        ClearTimer(touch_feedback_timer);
+        setDirty();
     }
 
 private:
@@ -3578,6 +3622,21 @@ static void rotate_timer()
 static void paused_rotate_timer()
 {
     CRPocketBookDocView::instance->onPausedRotation();
+}
+
+static void touch_feedback_timer()
+{
+    auto *reader = CRPocketBookDocView::instance;
+    if (!reader)
+        return;
+    reader->dismissTouchFeedback();
+    auto *wm = CRPocketBookWindowManager::instance;
+    if (!exiting && !isStandByMode && wm->getTopVisibleWindow() == reader
+#ifdef POCKETBOOK_FW6
+        && IsTaskActive() && GetEventHandler() == main_handler
+#endif
+    )
+        wm->update(false);
 }
 
 CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDialog *parent)
@@ -6300,8 +6359,10 @@ void enterStandByMode() {
     if( isStandByMode )
         return;
     CRPocketBookSearchWindow::cancelActiveSearch();
-    if (CRPocketBookDocView::instance)
+    if (CRPocketBookDocView::instance) {
         CRPocketBookDocView::instance->cancelPausedRotation();
+        CRPocketBookDocView::instance->dismissTouchFeedback();
+    }
 #ifdef POCKETBOOK_FW6
     ClearTimer(readerCheckpointTimer);
     SetSaveStateTimer();
@@ -6700,8 +6761,10 @@ int main_handler(int type, int par1, int par2)
 #endif
     case EVT_BACKGROUND:
         CRPocketBookSearchWindow::cancelActiveSearch();
-        if (CRPocketBookDocView::instance)
+        if (CRPocketBookDocView::instance) {
             CRPocketBookDocView::instance->cancelPausedRotation();
+            CRPocketBookDocView::instance->dismissTouchFeedback();
+        }
 #ifdef POCKETBOOK_FW6
         pbCancelBrowser(false);
         pbCancelDictionaryDownload(false);

@@ -3098,3 +3098,9 @@ msgstr "1 ile 40 karakter arasında bir ad kullanın."
 
 msgid "Format defaults"
 msgstr "Biçim varsayılanları"
+
+msgid "Touch locked"
+msgstr "Dokunmatik kilitlendi"
+
+msgid "Touch unlocked"
+msgstr "Dokunmatik kilidi açıldı"

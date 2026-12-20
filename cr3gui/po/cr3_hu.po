@@ -3120,3 +3120,9 @@ msgstr "A profil neve 1–40 karakterből állhat."
 
 msgid "Format defaults"
 msgstr "Formátum alapbeállításai"
+
+msgid "Touch locked"
+msgstr "Érintés zárolva"
+
+msgid "Touch unlocked"
+msgstr "Érintés feloldva"
