@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <memory>
 #include <utility>
 #include <crengine.h>
 #include <crgui.h>
@@ -1900,12 +1901,36 @@ private:
     bool _bookInitialized = false, _bookSuggestionShown = false;
 #ifdef POCKETBOOK_FW6
     const cr3dict::Entry *_downloadSuggestion = nullptr;
-    bool lookupAcrossDictionaries(const lString32 &query);
 #endif
     struct DictionaryMatch {
         lString32 name;
         PbDictionary::ArticleSnapshot article;
     };
+#ifdef POCKETBOOK_FW6
+    struct CombinedLookup {
+        lString32 query;
+        lString32 lowerQuery;
+        lString8 original;
+        lString8 lower;
+        lString32 preferredName;
+        std::vector<int> order;
+        size_t next = 0;
+        std::string html = "<html><body>";
+        std::vector<DictionaryMatch> matches;
+        bool preferredMatched = false;
+        bool previewShown = false;
+    };
+    std::unique_ptr<CombinedLookup> _lookup;
+    CRGUIWindow *_lookupWindow = nullptr;
+    static CRPbDictionaryView *_lookupOwner;
+    static void lookupTimer();
+    void scheduleLookup();
+    bool startCombinedLookup(const lString32 &query);
+    void lookupNextSource();
+    void showCombinedArticle(const CombinedLookup &lookup);
+    void finishCombinedLookup();
+#endif
+    void translatePrimary(const lString32 &word);
     std::vector<DictionaryMatch> _dictionaryMatches;
     lString32 _dictionaryBeforeEntries;
     bool _active;
@@ -1984,7 +2009,17 @@ public:
     virtual void reconfigure( int flags );
     int getDesiredHeight();
     virtual bool isDirty();
-    virtual void clearSelection() { _word.clear(); }
+    virtual void clearSelection()
+    {
+#ifdef POCKETBOOK_FW6
+        cancelCombinedLookup();
+#endif
+        _word.clear();
+    }
+#ifdef POCKETBOOK_FW6
+    void setLookupWindow(CRGUIWindow *window) { _lookupWindow = window; }
+    void cancelCombinedLookup();
+#endif
     void noTranslation();
 };
 
@@ -2179,6 +2214,9 @@ public:
         _dictDlg->_wordTranslated = _dictDlg->_dictViewActive = false;
         _dictDlg->_selText.clear();
         _dictDlg->_dictView->prepareBookDictionary();
+#ifdef POCKETBOOK_FW6
+        _dictDlg->_dictView->setLookupWindow(this);
+#endif
         CRPocketBookScreen::instance->setForceSoftUpdate(true);
         lvRect rect = _wm->getScreen()->getRect();
         _dictDlg->setRect(rect);
@@ -2188,6 +2226,11 @@ public:
     }
     virtual ~CRPbDictionaryProxyWindow()
     {
+#ifdef POCKETBOOK_FW6
+        _dictDlg->_dictView->clearSelection();
+        _dictDlg->_dictView->setLookupWindow(nullptr);
+#endif
+        pbGlobals->killTranslateTimer();
         CRPocketBookScreen::instance->setForceSoftUpdate(false);
     }
     virtual void activateDictView(bool active)
@@ -3698,6 +3741,9 @@ void CRPbDictionaryView::rememberDictionary()
 
 void CRPbDictionaryView::prepareBookDictionary()
 {
+#ifdef POCKETBOOK_FW6
+    cancelCombinedLookup();
+#endif
     lString8 key = CRPocketBookDocView::instance->bookDictionaryKey();
     if (_bookInitialized && key == _bookDictionaryKey) {
 #ifdef POCKETBOOK_FW6
@@ -3882,6 +3928,9 @@ void CRPbDictionaryView::restoreDictionaryAfterEntries()
 
 CRPbDictionaryView::~CRPbDictionaryView()
 {
+#ifdef POCKETBOOK_FW6
+    cancelCombinedLookup();
+#endif
     if (_dictIndex >= 0)
         pbCloseDictionary();
 #ifdef POCKETBOOK_FW6
@@ -3933,8 +3982,12 @@ void CRPbDictionaryView::drawTitleBar()
     lvRect rc;
     CRWindowSkinRef skin = getSkin();
     if (skin.isNull() || !getTitleRect(rc)) return;
-    dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc,
-        dictview::name(_dictionaryMatches.empty() ? _caption : _dictionaryMatches.front().name),
+    lString32 title = _dictionaryMatches.empty() ? _caption : _dictionaryMatches.front().name;
+#ifdef POCKETBOOK_FW6
+    if (_lookup)
+        title = _lookup->matches.empty() ? _lookup->preferredName : _lookup->matches.front().name;
+#endif
+    dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc, dictview::name(title),
         _selectedIndex,_active,showToolbar(),canBrowseEntries());
 }
 
@@ -4175,9 +4228,12 @@ bool CRPbDictionaryView::changeSources(int index, int other)
         Message(ICON_WARNING, _("Dictionary sources"), _("Could not save settings. Changes may be lost when CoolReader closes."), 3000);
         return false;
     }
+    const lString32 word = _missedWord.empty() ? _word : _missedWord;
+#ifdef POCKETBOOK_FW6
+    cancelCombinedLookup();
+#endif
     _sources = std::move(updated);
     _sourcePreferencesSaved = true;
-    const lString32 word = _missedWord.empty() ? _word : _missedWord;
     _dictionaryBeforeEntries.clear();
     openLookupDictionary();
     _word.clear();
@@ -4199,6 +4255,10 @@ bool CRPbDictionaryView::changeSources(int index, int other)
 void CRPbDictionaryView::selectDictionary()
 {
     CRLog::trace("selectDictionary()");
+#ifdef POCKETBOOK_FW6
+    const lString32 pendingWord = _lookup ? _lookup->query : lString32();
+    cancelCombinedLookup();
+#endif
     LVFontRef valueFont(fontMan->GetFont( VALUE_FONT_SIZE, 400, true, css_ff_sans_serif, lString8("Liberation Sans")));
     _dictionaryChoice = LVCreatePropsContainer();
     CRMenu * dictsMenu = new CRMenu(_wm, NULL, PB_CMD_SELECT_DICT,
@@ -4232,6 +4292,10 @@ void CRPbDictionaryView::selectDictionary()
 #endif
     dictsMenu->reconfigure( 0 );
     _wm->activateWindow(dictsMenu);
+#ifdef POCKETBOOK_FW6
+    if (!pendingWord.empty())
+        translate(pendingWord);
+#endif
 }
 
 bool CRPbDictionaryView::isArticleListActive()
@@ -4242,6 +4306,9 @@ bool CRPbDictionaryView::isArticleListActive()
 
 bool CRPbDictionaryView::canBrowseEntries()
 {
+#ifdef POCKETBOOK_FW6
+    if (_lookup) return false;
+#endif
     return _translateResult != 0 && !_word.empty() && _missedWord.empty() && !_parent->isSelectingWord();
 }
 
@@ -4252,13 +4319,16 @@ void CRPbDictionaryView::onDictionarySelect()
     _dictionaryChoice.Clear();
     int index = -1;
     if (!_dictsTable.get(chosen, index) || !_sources.enabled(index)) return;
+    const lString32 word = _missedWord.empty() ? _word : _missedWord;
+#ifdef POCKETBOOK_FW6
+    cancelCombinedLookup();
+#endif
     if (openDictionaryIndex(index)) {
         _dictionaryBeforeEntries.clear();
         rememberDictionary();
     } else {
         openAvailableDictionary(_caption);
     }
-    lString32 word = _missedWord.empty() ? _word : _missedWord;
     _word.clear();
     _parent->setDocDirty();
     _selectedIndex = PB_DICT_DEACTIVATE;
@@ -4268,6 +4338,9 @@ void CRPbDictionaryView::onDictionarySelect()
 
 void CRPbDictionaryView::noTranslation()
 {
+#ifdef POCKETBOOK_FW6
+    cancelCombinedLookup();
+#endif
     setTranslation(CRViewDialog::makeFb2Xml(lString8::empty_str));
     _pendingArticle.clear();
     setCurItem(PB_DICT_EXIT);
@@ -4283,6 +4356,9 @@ void CRPbDictionaryView::setCurItem(int index)
             index = 0;
     }
     if (index == PB_DICT_ARTICLE_LIST) {
+#ifdef POCKETBOOK_FW6
+        if (_lookup) return;
+#endif
         if (!_dictionaryMatches.empty()) {
             if (!canBrowseEntries() || (!isArticleListActive() && !showMatchedEntries()))
                 return;
@@ -4577,63 +4653,161 @@ lString32 CRPbDictionaryView::detectDictionaryRedirectFor(const char *translatio
 }
 
 #ifdef POCKETBOOK_FW6
-bool CRPbDictionaryView::lookupAcrossDictionaries(const lString32 &query)
+CRPbDictionaryView *CRPbDictionaryView::_lookupOwner = nullptr;
+
+void CRPbDictionaryView::scheduleLookup()
 {
-    const auto order = _sources.order(true, _dictIndex);
+    // InkView dictionaries share a cursor and must stay on the UI thread.
+    _lookupOwner = this;
+    SetWeakTimer("DictionaryLookup", lookupTimer, 30);
+}
+
+void CRPbDictionaryView::lookupTimer()
+{
+    auto *view = _lookupOwner;
+    if (!view || exiting) return;
+    if (isStandByMode || !IsTaskActive() || GetEventHandler() != main_handler ||
+        view->_wm->getTopVisibleWindow() != view->_lookupWindow || view->hasCapturedTouch()) {
+        SetWeakTimer("DictionaryLookup", lookupTimer, 150);
+        return;
+    }
+
+    auto &lookup = *view->_lookup;
+    view->lookupNextSource();
+    if (lookup.next == lookup.order.size()) {
+        view->finishCombinedLookup();
+        view->Update();
+        return;
+    }
+    view->scheduleLookup();
+    // Paint the first definition immediately and replace it once with the complete article.
+    if (!lookup.previewShown && !lookup.matches.empty()) {
+        view->showCombinedArticle(lookup);
+        lookup.previewShown = true;
+        view->Update();
+    }
+}
+
+void CRPbDictionaryView::cancelCombinedLookup()
+{
+    if (!_lookup) return;
+    if (_lookupOwner == this) {
+        ClearTimer(lookupTimer);
+        _lookupOwner = nullptr;
+    }
+    const lString32 preferred = _lookup->preferredName;
+    _lookup.reset();
+    if (!exiting && CRPocketBookDocView::instance)
+        openAvailableDictionary(preferred, defaultDictionary());
+    _word.clear();
+}
+
+bool CRPbDictionaryView::startCombinedLookup(const lString32 &query)
+{
+    auto order = _sources.order(true, _dictIndex);
     if (order.size() < 2 || _dictIndex < 0 || query.empty()) return false;
 
-    const int preferred = _dictIndex;
-    const lString32 preferredName = _caption;
-    const lString8 original = UnicodeToUtf8(query);
-    lString32 lowerQuery = query;
-    lowerQuery.lowercase();
-    const lString8 lower = UnicodeToUtf8(lowerQuery);
-    std::string html = "<html><body>";
-    PbDictionary::appendHeadword(html, original.c_str());
-    std::vector<DictionaryMatch> matches;
-    bool preferredMatched = false;
-    auto lookup = [&](int index) {
-        if (!openDictionaryIndex(index, true)) return;
-        const bool starDict = pbUsingStarDict();
-        char *word = nullptr;
-        char *translation = nullptr;
-        int found = pbLookupWordExact(const_cast<char *>(original.c_str()), &word, &translation);
-        if (!starDict && !found)
-            found = pbLookupWord(const_cast<char *>(lower.c_str()), &word, &translation);
-        if (!found || !word || !translation || !*translation) return;
-        if (found != 2) {
-            lString32 candidate = Utf8ToUnicode(word);
-            candidate.lowercase();
-            if (candidate != lowerQuery) return;
+    _lookup.reset(new CombinedLookup);
+    auto &lookup = *_lookup;
+    lookup.query = query;
+    lookup.lowerQuery = query;
+    lookup.lowerQuery.lowercase();
+    lookup.original = UnicodeToUtf8(query);
+    lookup.lower = UnicodeToUtf8(lookup.lowerQuery);
+    lookup.preferredName = _caption;
+    lookup.order = std::move(order);
+    PbDictionary::appendHeadword(lookup.html, lookup.original.c_str());
+
+    lookupNextSource();
+    if (_lookupWindow) {
+        _pendingArticle.clear();
+        _translateResult = 0;
+        _selectedIndex = PB_DICT_DEACTIVATE;
+        if (lookup.matches.empty()) {
+            lString8 body;
+            body << "<p>" << _("Searching...") << "</p>";
+            setTranslation(CRViewDialog::makeFb2Xml(body));
+            setDirty();
+        } else {
+            showCombinedArticle(lookup);
+            lookup.previewShown = true;
         }
-        const lString32 dictionaryName = dictview::name(_caption);
-        if (!matches.empty()) html += "<hr/>";
-        matches.push_back({_caption, PbDictionary::ArticleSnapshot(word, translation)});
-        PbDictionary::appendDictionaryArticle(html, original.c_str(), word, translation,
-                                              UnicodeToUtf8(dictionaryName).c_str(), starDict);
-        preferredMatched = preferredMatched || index == preferred;
-    };
-
-    for (int index : order)
-        lookup(index);
-    openAvailableDictionary(preferredName, defaultDictionary());
-
-    // Keep the existing suggestion and nearby-entry experience for the primary dictionary.
-    if (matches.empty() || (matches.size() == 1 && preferredMatched)) return false;
-    html += "</body></html>";
-    _pendingArticle.clear();
-    _translateResult = 2;
-    _selectedIndex = PB_DICT_DEACTIVATE;
-    setTranslation(lString8(html.c_str()), true);
-    _dictionaryMatches = std::move(matches);
-    setDirty();
+        scheduleLookup();
+    } else {
+        while (lookup.next < lookup.order.size())
+            lookupNextSource();
+        finishCombinedLookup();
+    }
     return true;
+}
+
+void CRPbDictionaryView::lookupNextSource()
+{
+    LVPerfScope timing("dictionary.source");
+    auto &lookup = *_lookup;
+    const int index = lookup.order[lookup.next++];
+    if (!openDictionaryIndex(index, true)) return;
+
+    const bool starDict = pbUsingStarDict();
+    char *word = nullptr;
+    char *translation = nullptr;
+    int found = pbLookupWordExact(const_cast<char *>(lookup.original.c_str()), &word, &translation);
+    if (!starDict && !found)
+        found = pbLookupWord(const_cast<char *>(lookup.lower.c_str()), &word, &translation);
+    if (!found || !word || !translation || !*translation) return;
+    if (found != 2) {
+        lString32 candidate = Utf8ToUnicode(word);
+        candidate.lowercase();
+        if (candidate != lookup.lowerQuery) return;
+    }
+    const lString32 dictionaryName = dictview::name(_caption);
+    if (!lookup.matches.empty()) lookup.html += "<hr/>";
+    lookup.matches.push_back({_caption, PbDictionary::ArticleSnapshot(word, translation)});
+    if (lookup.next == 1) lookup.preferredMatched = true;
+    PbDictionary::appendDictionaryArticle(lookup.html, lookup.original.c_str(), word, translation,
+                                          UnicodeToUtf8(dictionaryName).c_str(), starDict);
+}
+
+void CRPbDictionaryView::showCombinedArticle(const CombinedLookup &lookup)
+{
+    const std::string html = lookup.html + "</body></html>";
+    setTranslation(lString8(html.c_str()), true);
+    setDirty();
+}
+
+void CRPbDictionaryView::finishCombinedLookup()
+{
+    auto lookup = std::move(_lookup);
+    if (_lookupOwner == this)
+        _lookupOwner = nullptr;
+    openAvailableDictionary(lookup->preferredName, defaultDictionary());
+
+    // A sole preferred match keeps the primary dictionary's redirects and nearby entries.
+    const bool primaryOnly = lookup->matches.size() == 1 && lookup->preferredMatched;
+    const int page = lookup->previewShown ? getDocView()->getCurPage() : 0;
+    if (lookup->matches.empty() || primaryOnly) {
+        translatePrimary(lookup->query);
+    } else {
+        if (!lookup->previewShown || lookup->matches.size() > 1)
+            showCombinedArticle(*lookup);
+        _pendingArticle.clear();
+        _translateResult = 2;
+        _selectedIndex = PB_DICT_DEACTIVATE;
+        _dictionaryMatches = std::move(lookup->matches);
+        setDirty();
+    }
+    if (page > 0 && !isArticleListActive() && _missedWord.empty())
+        getDocView()->goToPage(page);
 }
 #endif
 
 void CRPbDictionaryView::translate(const lString32 &w)
 {
-    getDocView()->setFontSize( pbCrFontSize );
+#ifdef POCKETBOOK_FW6
+    if (_lookup && w == _lookup->query) return;
+    cancelCombinedLookup();
+#endif
+    getDocView()->setFontSize(pbCrFontSize);
 
     // The cached dialog can gain an enabled source after an installation.
     if (_dictIndex < 0) {
@@ -4642,22 +4816,26 @@ void CRPbDictionaryView::translate(const lString32 &w)
         if (_dictIndex >= 0) _word.clear();
     }
 
-    lString8 body;
-
-    lString32 s16 = w;
-    if (s16 == _word) {
+    if (w == _word) {
         CRLog::trace("CRPbDictionaryView::translate() - the same word");
         return;
     }
     restoreDictionaryAfterEntries();
-    _word = s16;
+    _word = w;
     _missedWord.clear();
     _suggestedDictionary.clear();
     _dictionaryMatches.clear();
 #ifdef POCKETBOOK_FW6
     _downloadSuggestion = nullptr;
-    if (lookupAcrossDictionaries(w)) return;
+    if (startCombinedLookup(w)) return;
 #endif
+    translatePrimary(w);
+}
+
+void CRPbDictionaryView::translatePrimary(const lString32 &w)
+{
+    lString8 body;
+    lString32 s16 = w;
     PbDictionary::RedirectChain redirects;
 
     CRLog::trace("CRPbDictionaryView::translate() start, _dictIndex = %d", _dictIndex);
@@ -5169,7 +5347,12 @@ void CRPbDictionaryDialog::onWordSelection(bool translate)
     _lastWordX = middle.x;
     _lastWordY = middle.y;
     bool firstTime = _selText.empty();
-    _selText = word->getText();
+    const lString32 selected = word->getText();
+#ifdef POCKETBOOK_FW6
+    if (selected != _selText)
+        _dictView->cancelCombinedLookup();
+#endif
+    _selText = selected;
     CRLog::trace("_selText = %s", UnicodeToUtf8( _selText).c_str());
     if (!translate) {
         pbGlobals->killTranslateTimer();

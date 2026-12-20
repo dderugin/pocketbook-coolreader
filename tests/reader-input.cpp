@@ -25,6 +25,7 @@ static int noMatchMessages;
 static iv_keyboardhandler keyboardCallback;
 static bool active = true;
 static std::map<iv_timerproc, int> timers;
+static iv_timerproc dictionaryLookupTimer;
 
 static void recordRefresh(int &count)
 {
@@ -49,7 +50,11 @@ int IsCharging() { return 0; }
 int GetPanelType() { return PANEL_DISABLED; }
 iv_handler GetEventHandler() { return main_handler; }
 void SetAutoPowerOff(bool) {}
-void SetWeakTimer(const char *, iv_timerproc callback, int delay) { timers[callback] = nowMs + delay; }
+void SetWeakTimer(const char *name, iv_timerproc callback, int delay) {
+    if (name && std::strcmp(name, "DictionaryLookup") == 0)
+        dictionaryLookupTimer = callback;
+    timers[callback] = nowMs + delay;
+}
 void SetHardTimer(const char *, iv_timerproc callback, int delay) { timers[callback] = nowMs + delay; }
 void ClearTimer(iv_timerproc callback) { timers.erase(callback); }
 void SendEvent(iv_handler callback, int type, int a, int b) {
@@ -559,6 +564,71 @@ public:
     void setBookForDictionary(const lString32 &name) { _fileName = name; }
 };
 
+static void checkProgressiveDictionaryLookup(CRPocketBookWindowManager &wm, TestDictionaryReader &reader)
+{
+    reader.getProps()->setString(PROP_POCKETBOOK_DICT, U"Preferred definitions (StarDict)");
+    TestDictionaryDialog panel(&wm, &reader, lString8());
+    auto &dictionary = panel.dictionary();
+    const auto text = [&] { return dictionary.getDocView()->getDocument()->getRootNode()->getText(); };
+    dictionary.translate(U"combined");
+    const auto complete = text();
+    CHECK(complete.pos(U"Preferred definition.") >= 0);
+    CHECK(complete.pos(U"Second definition.") > complete.pos(U"Preferred definition."));
+
+    auto *proxy = new CRPbDictionaryProxyWindow(&panel);
+    wm.activateWindow(proxy);
+    const auto tick = [&] {
+        CHECK(timers.count(dictionaryLookupTimer) == 1);
+        nowMs = timers.at(dictionaryLookupTimer);
+        timers.erase(dictionaryLookupTimer);
+        dictionaryLookupTimer();
+    };
+    const auto finish = [&] {
+        int slices = 0;
+        while (timers.count(dictionaryLookupTimer)) {
+            CHECK(++slices < 32);
+            tick();
+        }
+        CHECK(slices > 0);
+    };
+    dictionary.translate(U"combined");
+    const auto preview = text();
+    CHECK(preview.pos(U"Preferred definition.") >= 0 && preview.pos(U"Second definition.") < 0);
+    CHECK(timers.count(dictionaryLookupTimer) == 1);
+    active = false;
+    tick();
+    active = true;
+    CHECK(text() == preview);
+    finish();
+    CHECK(text() == complete);
+
+    dictionary.translate(U"secondary");
+    CHECK(text().pos(U"Searching...") >= 0);
+    dictionary.translate(U"primary");
+    CHECK(text().pos(U"Only in the preferred dictionary.") >= 0);
+    finish();
+    CHECK(text().pos(U"Only in the preferred dictionary.") >= 0);
+    CHECK(text().pos(U"Only in the other dictionary.") < 0);
+
+    dictionary.translate(U"combined");
+    dictionary.setCurItem(PB_DICT_SELECT);
+    CHECK(dictionary.onCommand(MCMD_OK, 0));
+    auto *chooser = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+    CHECK(chooser);
+    tick();
+    CHECK(wm.getTopVisibleWindow() == chooser && text() == preview);
+    chooser->closeMenu(0);
+    finish();
+    CHECK(text() == complete);
+
+    dictionary.translate(U"primary");
+    dictionary.translate(U"combined");
+    CHECK(timers.count(dictionaryLookupTimer) == 1);
+    CHECK(proxy->onCommand(MCMD_CANCEL, 0));
+    CHECK(timers.count(dictionaryLookupTimer) == 0 && wm.getTopVisibleWindow() == &reader);
+    puts("PASS: early dictionary definition, ordered completion, replacement query and cancellation");
+}
+
 static void checkMergedDictionaryLookup(CRPocketBookWindowManager &wm, TestDictionaryReader &reader)
 {
     reader.getProps()->setString(PROP_POCKETBOOK_DICT, U"Preferred definitions (StarDict)");
@@ -765,6 +835,7 @@ int main(int argc, char **argv)
     checkTouchFeedback(*wm, *reader);
     checkSearch(*wm, *reader, argv[3]);
     checkDictionaryScrolling(*wm, *reader);
+    checkProgressiveDictionaryLookup(*wm, *reader);
     checkMergedDictionaryLookup(*wm, *reader);
     checkCustomTapActions(*wm, *reader);
     CHECK(view.LoadDocument(argv[4]));
