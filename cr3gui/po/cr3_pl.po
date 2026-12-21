@@ -3248,3 +3248,15 @@ msgstr "Brak dopasowania"
 
 msgid "Landmarks"
 msgstr "Punkty orientacyjne"
+
+msgid "Screen page"
+msgstr "Strona na ekranie"
+
+msgid "Printed page"
+msgstr "Strona drukowana"
+
+msgid "Printed page not found."
+msgstr "Nie znaleziono strony drukowanej."
+
+msgid "More than one printed page has this label."
+msgstr "Kilka stron drukowanych ma to oznaczenie."

@@ -3233,3 +3233,15 @@ msgstr "Eşleşme yok"
 
 msgid "Landmarks"
 msgstr "Başvuru noktaları"
+
+msgid "Screen page"
+msgstr "Ekrandaki sayfa"
+
+msgid "Printed page"
+msgstr "Basılı sayfa"
+
+msgid "Printed page not found."
+msgstr "Basılı sayfa bulunamadı."
+
+msgid "More than one printed page has this label."
+msgstr "Birden fazla basılı sayfada bu etiket var."

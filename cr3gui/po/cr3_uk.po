@@ -3275,3 +3275,15 @@ msgstr "Немає збігу"
 
 msgid "Landmarks"
 msgstr "Орієнтири"
+
+msgid "Screen page"
+msgstr "Сторінка на екрані"
+
+msgid "Printed page"
+msgstr "Друкована сторінка"
+
+msgid "Printed page not found."
+msgstr "Друковану сторінку не знайдено."
+
+msgid "More than one printed page has this label."
+msgstr "Кілька друкованих сторінок мають це позначення."

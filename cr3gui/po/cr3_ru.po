@@ -3365,3 +3365,15 @@ msgstr "Нет совпадения"
 
 msgid "Landmarks"
 msgstr "Ориентиры"
+
+msgid "Screen page"
+msgstr "Страница на экране"
+
+msgid "Printed page"
+msgstr "Печатная страница"
+
+msgid "Printed page not found."
+msgstr "Печатная страница не найдена."
+
+msgid "More than one printed page has this label."
+msgstr "Несколько печатных страниц имеют это обозначение."

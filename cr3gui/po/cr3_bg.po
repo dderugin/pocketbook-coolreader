@@ -3247,3 +3247,15 @@ msgstr "Няма съвпадение"
 
 msgid "Landmarks"
 msgstr "Ориентири"
+
+msgid "Screen page"
+msgstr "Екранна страница"
+
+msgid "Printed page"
+msgstr "Печатна страница"
+
+msgid "Printed page not found."
+msgstr "Печатната страница не е намерена."
+
+msgid "More than one printed page has this label."
+msgstr "Няколко печатни страници имат този номер."

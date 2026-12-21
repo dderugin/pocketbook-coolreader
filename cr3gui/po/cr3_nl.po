@@ -3257,3 +3257,15 @@ msgstr "Geen overeenkomst"
 
 msgid "Landmarks"
 msgstr "Oriëntatiepunten"
+
+msgid "Screen page"
+msgstr "Schermpagina"
+
+msgid "Printed page"
+msgstr "Gedrukte pagina"
+
+msgid "Printed page not found."
+msgstr "Gedrukte pagina niet gevonden."
+
+msgid "More than one printed page has this label."
+msgstr "Meerdere gedrukte pagina’s hebben dit label."

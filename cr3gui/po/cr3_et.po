@@ -3237,3 +3237,15 @@ msgstr "Vaste puudub"
 
 msgid "Landmarks"
 msgstr "Tähised"
+
+msgid "Screen page"
+msgstr "Ekraanilehekülg"
+
+msgid "Printed page"
+msgstr "Trükitud lehekülg"
+
+msgid "Printed page not found."
+msgstr "Trükitud lehekülge ei leitud."
+
+msgid "More than one printed page has this label."
+msgstr "Selle tähisega on mitu trükitud lehekülge."

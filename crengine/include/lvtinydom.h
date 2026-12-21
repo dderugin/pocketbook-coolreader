@@ -2309,6 +2309,8 @@ public:
     lString32 getLabel() const { return _label; }
     /// returns position pointer
     ldomXPointer getXPointer();
+    /// resolves the page marker to a rendered position, which may be nearby visible text
+    ldomXPointer getNavigationTarget(int *docY = nullptr);
     /// returns position path
     lString32 getPath();
     /// returns Y position

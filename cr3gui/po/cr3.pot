@@ -2553,3 +2553,15 @@ msgstr ""
 
 msgid "Landmarks"
 msgstr ""
+
+msgid "Screen page"
+msgstr ""
+
+msgid "Printed page"
+msgstr ""
+
+msgid "Printed page not found."
+msgstr ""
+
+msgid "More than one printed page has this label."
+msgstr ""

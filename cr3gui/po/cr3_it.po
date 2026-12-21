@@ -3254,3 +3254,15 @@ msgstr "Nessuna corrispondenza"
 
 msgid "Landmarks"
 msgstr "Punti di riferimento"
+
+msgid "Screen page"
+msgstr "Pagina a schermo"
+
+msgid "Printed page"
+msgstr "Pagina stampata"
+
+msgid "Printed page not found."
+msgstr "Pagina stampata non trovata."
+
+msgid "More than one printed page has this label."
+msgstr "Più pagine stampate hanno questa etichetta."

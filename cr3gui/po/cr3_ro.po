@@ -3258,3 +3258,15 @@ msgstr "Nicio potrivire"
 
 msgid "Landmarks"
 msgstr "Repere"
+
+msgid "Screen page"
+msgstr "Pagină pe ecran"
+
+msgid "Printed page"
+msgstr "Pagină tipărită"
+
+msgid "Printed page not found."
+msgstr "Pagina tipărită nu a fost găsită."
+
+msgid "More than one printed page has this label."
+msgstr "Mai multe pagini tipărite au această etichetă."

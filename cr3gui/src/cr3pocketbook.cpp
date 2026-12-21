@@ -40,6 +40,7 @@
 #include "pb_device_profile.h"
 #include "pb_ui_language.h"
 #include "reader_ui.h"
+#include "reader_menu.h"
 #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
 #include "pbquickmenu.h"
 #endif
@@ -1063,7 +1064,7 @@ public:
 class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
 {
 public:
-    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch, SettingsSearch };
+    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch, SettingsSearch, PrintedPage };
 private:
     Mode _mode;
     std::function<void(const lString32 &)> _submit;
@@ -1120,10 +1121,11 @@ private:
         const char *title = preset ? _("Preset name") : pageNumber ? "@Page" :
             dictionary ? _("Edit word") :
             _mode == Mode::SettingsSearch ? _("Search Settings") :
-            _mode == Mode::ChapterSearch ? _("Find chapter") : _("Search");
+            _mode == Mode::ChapterSearch ? _("Find chapter") :
+            _mode == Mode::PrintedPage ? _("Printed page") : _("Search");
         int flags = pageNumber ? KBD_NUMERIC : 0;
 #ifdef POCKETBOOK_FW6
-        if (!pageNumber && !preset && QueryTouchpanel())
+        if (!pageNumber && !preset && _mode != Mode::PrintedPage && QueryTouchpanel())
             flags = KBD_PASSEVENTS;
 #endif
         if (dictionary)
@@ -3048,6 +3050,63 @@ private:
         _wm->activateWindow(menu);
     }
 #endif
+    LVPageMap *printedPageMap()
+    {
+        auto *document = _docview->getDocument();
+        return document && _docview->getDocFormat() == doc_format_epub ? document->getPageMap() : nullptr;
+    }
+
+    void openPrintedPageKeyboard()
+    {
+        auto *pages = printedPageMap();
+        if (!pages || !pages->getChildCount())
+            return;
+        auto *document = _docview->getDocument();
+        _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::PrintedPage,
+            lString32(), [this, document](const lString32 &label) {
+                if (_docview->getDocument() == document)
+                    jumpToPrintedPage(label);
+            }));
+    }
+
+    void jumpToPrintedPage(lString32 label)
+    {
+        auto *pages = printedPageMap();
+        if (!pages)
+            return;
+        _docview->checkRender();
+        ldomXPointer target;
+        bool ambiguous = false;
+        label.trimDoubleSpaces(false, false);
+        label.lowercase();
+        for (int i = 0; i < pages->getChildCount(); ++i) {
+            auto *page = pages->getChild(i);
+            auto text = page->getLabel();
+            text.trimDoubleSpaces(false, false);
+            if (text.lowercase() != label)
+                continue;
+            const auto candidate = page->getNavigationTarget();
+            if (candidate.isNull())
+                continue;
+            if (!target.isNull() && target != candidate) {
+                ambiguous = true;
+                break;
+            }
+            target = candidate;
+        }
+        if (ambiguous || target.isNull()) {
+            _wm->update(true);
+            Message(ICON_WARNING, _("Printed page"), ambiguous ? _("More than one printed page has this label.")
+                                                               : _("Printed page not found."), 3500);
+            return;
+        }
+        _docview->savePosToNavigationHistory();
+        _docview->goToBookmark(target);
+        _docview->updateBookMarksRanges();
+        requestFullRedraw();
+        _wm->update(true);
+    }
+
     void onBookSwitched() override
     {
         delete _dictDlg;
@@ -3683,10 +3742,22 @@ public:
                 }));
             return true;
         case MCMD_GO_PAGE:
-            {
-                CRPocketBookPageSelectorWindow *wnd = new CRPocketBookPageSelectorWindow(_wm);
-                _wm->activateWindow(wnd);
+            if (auto *pages = printedPageMap()) {
+                if (pages->getChildCount()) {
+                    auto *menu = new CRReaderMenu(_wm, nullptr, _("Go to page"), "", getMenuAccelerators());
+                    menu->addItem(new CRReaderCommandItem(menu, PB_CMD_GO_SCREEN_PAGE, 0, _("Screen page"), ""));
+                    menu->addItem(new CRReaderCommandItem(menu, PB_CMD_GO_PRINTED_PAGE, 0, _("Printed page"), ""));
+                    menu->reconfigure(0);
+                    _wm->activateWindow(menu);
+                    return true;
+                }
             }
+            // fall through
+        case PB_CMD_GO_SCREEN_PAGE:
+            _wm->activateWindow(new CRPocketBookPageSelectorWindow(_wm));
+            return true;
+        case PB_CMD_GO_PRINTED_PAGE:
+            openPrintedPageKeyboard();
             return true;
         case MCMD_GO_PAGE_APPLY:
             if (params <= 0)

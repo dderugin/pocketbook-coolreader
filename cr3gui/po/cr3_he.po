@@ -3228,3 +3228,15 @@ msgstr "אין התאמה"
 
 msgid "Landmarks"
 msgstr "נקודות ציון"
+
+msgid "Screen page"
+msgstr "עמוד במסך"
+
+msgid "Printed page"
+msgstr "עמוד מודפס"
+
+msgid "Printed page not found."
+msgstr "העמוד המודפס לא נמצא."
+
+msgid "More than one printed page has this label."
+msgstr "לכמה עמודים מודפסים יש תווית זו."

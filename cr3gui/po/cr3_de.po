@@ -3273,3 +3273,15 @@ msgstr "Kein Treffer"
 
 msgid "Landmarks"
 msgstr "Sprungmarken"
+
+msgid "Screen page"
+msgstr "Bildschirmseite"
+
+msgid "Printed page"
+msgstr "Gedruckte Seite"
+
+msgid "Printed page not found."
+msgstr "Gedruckte Seite nicht gefunden."
+
+msgid "More than one printed page has this label."
+msgstr "Diese Seitenbezeichnung kommt mehrfach vor."

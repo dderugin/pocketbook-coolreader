@@ -260,13 +260,20 @@ with zipfile.ZipFile(epub) as original, zipfile.ZipFile(landmarks_epub, 'w') as 
             <li><a epub:type="glossary" href="reference.xhtml#glossary">Glossary</a></li>
             <li><a epub:type="index" href="reference.xhtml#index">Index</a></li>
             <li><a epub:type="appendix" href="reference.xhtml#absent">Broken landmark</a></li>
+        </ol></nav>
+        <nav epub:type="page-list" hidden="hidden"><ol>
+            <li><a href="text.xhtml#start">xii</a></li>
+            <li><a href="reference.xhtml#print-127">127</a></li>
+            <li><a href="reference.xhtml#glossary">128</a></li>
+            <li><a href="reference.xhtml#index">128</a></li>
         </ol></nav>'''))
     padding = '<p>Several sentences fill the page so pagination changes with the font size.</p>' * 155
     book.writestr('OPS/text.xhtml', html.format(
         '<h1 id="one">Chapter One heading</h1>' + padding + '<h2 id="start">Start of main text</h2>'
         '<p>The first landmark appears inside Chapter One.</p><h1 id="two">Chapter Two heading</h1>' + padding))
     book.writestr('OPS/reference.xhtml', html.format(
-        '<h1 id="glossary">Glossary target heading</h1>' + padding +
+        '<h1 id="glossary"><span id="print-127" epub:type="pagebreak" style="display:none">127</span>'
+        'Glossary target heading</h1>' + padding +
         '<h1 id="index">Index target heading</h1><p>The index is at the end of the book.</p>'))
 # Content sniffing and archive member order must agree with the FB2 association.
 fb2_fixtures = out / 'fb2-regressions'

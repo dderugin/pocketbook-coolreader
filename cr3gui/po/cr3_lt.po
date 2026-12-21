@@ -3263,3 +3263,15 @@ msgstr "Atitikmens nėra"
 
 msgid "Landmarks"
 msgstr "Orientyrai"
+
+msgid "Screen page"
+msgstr "Ekrano puslapis"
+
+msgid "Printed page"
+msgstr "Spausdintas puslapis"
+
+msgid "Printed page not found."
+msgstr "Spausdintas puslapis nerastas."
+
+msgid "More than one printed page has this label."
+msgstr "Šią žymą turi keli spausdinti puslapiai."

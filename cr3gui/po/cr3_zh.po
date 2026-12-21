@@ -3198,3 +3198,15 @@ msgstr "未找到匹配"
 
 msgid "Landmarks"
 msgstr "导航标志"
+
+msgid "Screen page"
+msgstr "屏幕页码"
+
+msgid "Printed page"
+msgstr "印刷页码"
+
+msgid "Printed page not found."
+msgstr "找不到该印刷页码。"
+
+msgid "More than one printed page has this label."
+msgstr "多个印刷页使用同一个页码。"

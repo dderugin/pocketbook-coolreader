@@ -20549,30 +20549,42 @@ lString32 LVPageMapItem::getPath()
     return _path;
 }
 
+ldomXPointer LVPageMapItem::getNavigationTarget(int *docY)
+{
+    auto target = getXPointer();
+#if BUILD_LITE!=1
+    int y = target.isNull() ? -1 : target.toPoint().y;
+    if (y < 0 && !target.isNull()) {
+        // EPUB pagebreak markers may be styled with display:none.
+        ldomXPointerEx visible(target);
+        if (!visible.isVisible()) {
+            if (visible.nextVisibleText()) {
+                target = visible;
+            } else {
+                visible = ldomXPointerEx(target);
+                if (visible.prevVisibleText())
+                    target = visible;
+            }
+            y = target.toPoint().y;
+        }
+    }
+    if (docY)
+        *docY = y;
+    if (y < 0)
+        return ldomXPointer();
+#else
+    if (docY)
+        *docY = 0;
+#endif
+    return target;
+}
+
 /// returns Y position
 int LVPageMapItem::getDocY(bool refresh)
 {
 #if BUILD_LITE!=1
-    if ( _doc_y < 0 || refresh )
-        _doc_y = getXPointer().toPoint().y;
-    if ( _doc_y < 0 && !_position.isNull() ) {
-        // We got a xpointer, that did not resolve to a point.
-        // It may be because the node it points to is invisible,
-        // which may happen with pagebreak spans (that may not
-        // be empty, and were set to "display: none").
-        ldomXPointerEx xp = _position;
-        if ( !xp.isVisible() ) {
-            if ( xp.nextVisibleText() ) {
-                _doc_y = xp.toPoint().y;
-            }
-            else {
-                xp = _position;
-                if ( xp.prevVisibleText() ) {
-                    _doc_y = xp.toPoint().y;
-                }
-            }
-        }
-    }
+    if (_doc_y < 0 || refresh)
+        getNavigationTarget(&_doc_y);
     return _doc_y;
 #else
     return 0;

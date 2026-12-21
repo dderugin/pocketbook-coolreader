@@ -3265,3 +3265,15 @@ msgstr "Žádná shoda"
 
 msgid "Landmarks"
 msgstr "Orientační body"
+
+msgid "Screen page"
+msgstr "Stránka na obrazovce"
+
+msgid "Printed page"
+msgstr "Tištěná stránka"
+
+msgid "Printed page not found."
+msgstr "Tištěná stránka nebyla nalezena."
+
+msgid "More than one printed page has this label."
+msgstr "Toto označení má více tištěných stránek."

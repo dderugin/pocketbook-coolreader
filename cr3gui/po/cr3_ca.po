@@ -3287,3 +3287,15 @@ msgstr "Cap coincidència"
 
 msgid "Landmarks"
 msgstr "Punts de referència"
+
+msgid "Screen page"
+msgstr "Pàgina en pantalla"
+
+msgid "Printed page"
+msgstr "Pàgina impresa"
+
+msgid "Printed page not found."
+msgstr "No s’ha trobat la pàgina impresa."
+
+msgid "More than one printed page has this label."
+msgstr "Més d’una pàgina impresa té aquesta etiqueta."

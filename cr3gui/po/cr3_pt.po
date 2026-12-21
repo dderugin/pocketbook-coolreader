@@ -3257,3 +3257,15 @@ msgstr "Sem correspondência"
 
 msgid "Landmarks"
 msgstr "Pontos de referência"
+
+msgid "Screen page"
+msgstr "Página no ecrã"
+
+msgid "Printed page"
+msgstr "Página impressa"
+
+msgid "Printed page not found."
+msgstr "Página impressa não encontrada."
+
+msgid "More than one printed page has this label."
+msgstr "Várias páginas impressas têm esta etiqueta."

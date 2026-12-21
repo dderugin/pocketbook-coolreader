@@ -23,6 +23,9 @@ static int globalOrientation = -1;
 static int fullUpdates, softUpdates, pageEvents, pointLookups;
 static int noMatchMessages;
 static iv_keyboardhandler keyboardCallback;
+static iv_pageselecthandler screenPageCallback;
+static int keyboardFlags;
+static std::string keyboardTitle, lastMessage;
 static bool active = true;
 static std::map<iv_timerproc, int> timers;
 static iv_timerproc dictionaryLookupTimer;
@@ -95,10 +98,16 @@ void SoftUpdate() { recordRefresh(softUpdates); }
 void PartialUpdate(int, int, int, int) { SoftUpdate(); }
 void PartialUpdateBW(int, int, int, int) { SoftUpdate(); }
 void BookReady(const char *) {}
-void OpenKeyboard(const char *, char *, int, int, iv_keyboardhandler callback) { keyboardCallback = callback; }
+void OpenPageSelector(iv_pageselecthandler callback) { screenPageCallback = callback; }
+void OpenKeyboard(const char *title, char *, int, int flags, iv_keyboardhandler callback) {
+    keyboardTitle = title;
+    keyboardFlags = flags;
+    keyboardCallback = callback;
+}
 int IsKeyboardOpened() { return keyboardCallback != nullptr; }
 void GetKeyboardRect(irect *rect) { *rect = irect{}; }
 void Message(int, const char *, const char *text, int) {
+    lastMessage = text;
     if (std::strcmp(text, "@No_more_matches") == 0)
         ++noMatchMessages;
 }
@@ -1210,6 +1219,81 @@ static void checkEpubLandmarks(CRPocketBookWindowManager &wm, CRPocketBookDocVie
     puts("PASS: EPUB Contents and Landmarks coexist, cached landmarks jump to their exact targets after reflow, and chapter search still jumps");
 }
 
+static void checkPrintedPages(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    auto &view = *reader.getDocView();
+    const auto selectPageKind = [&](int row) {
+        CHECK(reader.onCommand(MCMD_GO_PAGE, 0));
+        auto *menu = dynamic_cast<CRReaderMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu && menu->getItems().length() == 2);
+        CHECK(menu->getItems()[0]->getLabel() == U"Screen page");
+        CHECK(menu->getItems()[1]->getLabel() == U"Printed page");
+        CHECK(menu->onCommand(MCMD_SELECT_1 + row));
+        wm.processPostedEvents();
+    };
+    selectPageKind(0);
+    CHECK(dynamic_cast<CRPocketBookPageSelectorWindow *>(wm.getTopVisibleWindow()));
+    CHECK(screenPageCallback);
+    auto screenPage = screenPageCallback;
+    screenPageCallback = nullptr;
+    screenPage(2);
+    CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == 1);
+
+    const auto submit = [&](const char *label) {
+        lastMessage.clear();
+        selectPageKind(1);
+        CHECK(keyboardTitle == "Printed page" && keyboardCallback && !(keyboardFlags & KBD_NUMERIC));
+        auto callback = keyboardCallback;
+        keyboardCallback = nullptr;
+        std::string input(label ? label : "");
+        callback(label ? &input[0] : nullptr);
+        CHECK(wm.getTopVisibleWindow() == &reader);
+    };
+    const char *const labels[] = {" XII ", "127"};
+    const lChar32 *const headings[] = {U"Start of main text", U"Glossary target heading"};
+    int previousPages[2] = {-1, -1};
+    lString32 anchors[2];
+    for (int size : {28, 46}) {
+        view.setFontSize(size);
+        for (int i = 0; i < 2; ++i) {
+            submit(labels[i]);
+            CHECK(lastMessage.empty());
+            const int page = view.getCurPage();
+            CHECK(page != previousPages[i]);
+            auto path = view.getCurrentFileHistRecord()->getLastPos()->getStartPos();
+            auto anchor = view.getDocument()->createXPointer(path);
+            CHECK(!anchor.isNull() && anchor.getNode()->getText(U' ') == headings[i]);
+            CHECK(view.getBookmarkPage(anchor) == page);
+            if (previousPages[i] < 0)
+                anchors[i] = path;
+            else
+                CHECK(path == anchors[i]);
+            previousPages[i] = page;
+        }
+    }
+
+    const int page = view.getCurPage();
+    const int y = view.GetPos();
+    const auto anchor = view.getCurrentFileHistRecord()->getLastPos()->getStartPos();
+    auto &history = view.getNavigationHistory();
+    const int backCount = history.backCount(), forwardCount = history.forwardCount();
+    const auto unchanged = [&] {
+        CHECK(view.getCurPage() == page && view.GetPos() == y);
+        CHECK(view.getCurrentFileHistRecord()->getLastPos()->getStartPos() == anchor);
+        CHECK(history.backCount() == backCount && history.forwardCount() == forwardCount);
+    };
+    submit("2"); // A real screen page that does not appear in the EPUB page list.
+    CHECK(lastMessage == "Printed page not found.");
+    unchanged();
+    submit("128");
+    CHECK(lastMessage == "More than one printed page has this label.");
+    unchanged();
+    submit(nullptr);
+    CHECK(lastMessage.empty());
+    unchanged();
+    puts("PASS: screen page selector, printed Roman and numeric labels after font reflow, and unchanged location on unknown, ambiguous or canceled input");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 7);
@@ -1270,6 +1354,13 @@ int main(int argc, char **argv)
     CHECK(contents);
     puts("A single named FB2 chapter opens PocketBook Contents");
     CHECK(contents->onCommand(MCMD_CANCEL, 0));
+    CHECK(reader->onCommand(MCMD_GO_PAGE, 0));
+    CHECK(dynamic_cast<CRPocketBookPageSelectorWindow *>(wm->getTopVisibleWindow()) && screenPageCallback);
+    auto screenPage = screenPageCallback;
+    screenPageCallback = nullptr;
+    screenPage(1);
+    CHECK(wm->getTopVisibleWindow() == reader);
     checkEpubLandmarks(*wm, *reader, argv[5], argv[6]);
+    checkPrintedPages(*wm, *reader);
     return 0;
 }

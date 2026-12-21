@@ -3264,3 +3264,15 @@ msgstr "Aucune correspondance"
 
 msgid "Landmarks"
 msgstr "Repères"
+
+msgid "Screen page"
+msgstr "Page à l’écran"
+
+msgid "Printed page"
+msgstr "Page imprimée"
+
+msgid "Printed page not found."
+msgstr "Page imprimée introuvable."
+
+msgid "More than one printed page has this label."
+msgstr "Plusieurs pages imprimées portent ce numéro."
