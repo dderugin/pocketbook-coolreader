@@ -3135,3 +3135,39 @@ msgstr "Tactile verrouillé"
 
 msgid "Touch unlocked"
 msgstr "Tactile déverrouillé"
+
+msgid "Back up and restore"
+msgstr "Sauvegarde et restauration"
+
+msgid "Export backup"
+msgstr "Exporter la sauvegarde"
+
+msgid "Restore backup"
+msgstr "Restaurer la sauvegarde"
+
+msgid "Could not save the backup."
+msgstr "Impossible d’enregistrer la sauvegarde."
+
+msgid "Backup saved to $1"
+msgstr "Sauvegarde enregistrée dans $1"
+
+msgid "Could not prepare the restore."
+msgstr "Impossible de préparer la restauration."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copiez une sauvegarde dans $1 pour la restaurer."
+
+msgid "The backup is invalid."
+msgstr "La sauvegarde est invalide."
+
+msgid "Books in backup"
+msgstr "Livres dans la sauvegarde"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Les données actuelles seront remplacées. Rouvrez CoolReader pour terminer la restauration."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Remplacer la sauvegarde CoolReader existante ?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "La restauration n’a pas abouti. Vérifiez le stockage et rouvrez CoolReader pour réessayer."

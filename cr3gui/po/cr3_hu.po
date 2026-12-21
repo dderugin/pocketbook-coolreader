@@ -3126,3 +3126,39 @@ msgstr "Érintés zárolva"
 
 msgid "Touch unlocked"
 msgstr "Érintés feloldva"
+
+msgid "Back up and restore"
+msgstr "Biztonsági mentés és visszaállítás"
+
+msgid "Export backup"
+msgstr "Mentés exportálása"
+
+msgid "Restore backup"
+msgstr "Mentés visszaállítása"
+
+msgid "Could not save the backup."
+msgstr "A biztonsági mentés nem menthető."
+
+msgid "Backup saved to $1"
+msgstr "A mentés helye: $1"
+
+msgid "Could not prepare the restore."
+msgstr "A visszaállítás nem készíthető elő."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "A visszaállításhoz másolja a mentést ide: $1."
+
+msgid "The backup is invalid."
+msgstr "A biztonsági mentés érvénytelen."
+
+msgid "Books in backup"
+msgstr "Könyvek a mentésben"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "A jelenlegi adatok lecserélődnek. Nyissa meg újra a CoolReadert a visszaállítás befejezéséhez."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Lecseréli a meglévő CoolReader-mentést?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "A visszaállítás nem fejeződött be. Ellenőrizze a tárhelyet, majd nyissa meg újra a CoolReadert."

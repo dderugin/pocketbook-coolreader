@@ -3129,3 +3129,39 @@ msgstr "Comenzi tactile blocate"
 
 msgid "Touch unlocked"
 msgstr "Comenzi tactile deblocate"
+
+msgid "Back up and restore"
+msgstr "Copie de rezervă și restaurare"
+
+msgid "Export backup"
+msgstr "Exportă copia"
+
+msgid "Restore backup"
+msgstr "Restaurează copia"
+
+msgid "Could not save the backup."
+msgstr "Copia nu a putut fi salvată."
+
+msgid "Backup saved to $1"
+msgstr "Copia a fost salvată în $1"
+
+msgid "Could not prepare the restore."
+msgstr "Restaurarea nu a putut fi pregătită."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copiază o copie de rezervă în $1 pentru a o restaura."
+
+msgid "The backup is invalid."
+msgstr "Copia de rezervă nu este validă."
+
+msgid "Books in backup"
+msgstr "Cărți în copie"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Datele actuale vor fi înlocuite. Redeschide CoolReader pentru a finaliza restaurarea."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Înlocuiești copia existentă a CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Restaurarea nu s-a putut finaliza. Verifică spațiul de stocare și redeschide CoolReader."

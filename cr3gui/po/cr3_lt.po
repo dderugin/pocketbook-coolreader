@@ -3134,3 +3134,39 @@ msgstr "Lietimas užrakintas"
 
 msgid "Touch unlocked"
 msgstr "Lietimas atrakintas"
+
+msgid "Back up and restore"
+msgstr "Atsarginės kopijos ir atkūrimas"
+
+msgid "Export backup"
+msgstr "Eksportuoti kopiją"
+
+msgid "Restore backup"
+msgstr "Atkurti iš kopijos"
+
+msgid "Could not save the backup."
+msgstr "Nepavyko išsaugoti kopijos."
+
+msgid "Backup saved to $1"
+msgstr "Kopija išsaugota čia: $1"
+
+msgid "Could not prepare the restore."
+msgstr "Nepavyko paruošti atkūrimo."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Norėdami atkurti kopiją, nukopijuokite ją į $1."
+
+msgid "The backup is invalid."
+msgstr "Atsarginė kopija netinkama."
+
+msgid "Books in backup"
+msgstr "Knygos kopijoje"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Dabartiniai duomenys bus pakeisti. Atverkite „CoolReader“ iš naujo, kad baigtumėte atkūrimą."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Pakeisti esamą „CoolReader“ kopiją?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Nepavyko baigti atkūrimo. Patikrinkite saugyklą ir atverkite „CoolReader“ iš naujo."

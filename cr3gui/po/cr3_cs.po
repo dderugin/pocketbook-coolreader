@@ -3136,3 +3136,39 @@ msgstr "Dotyk je uzamčen"
 
 msgid "Touch unlocked"
 msgstr "Dotyk je odemčen"
+
+msgid "Back up and restore"
+msgstr "Záloha a obnova"
+
+msgid "Export backup"
+msgstr "Exportovat zálohu"
+
+msgid "Restore backup"
+msgstr "Obnovit ze zálohy"
+
+msgid "Could not save the backup."
+msgstr "Zálohu se nepodařilo uložit."
+
+msgid "Backup saved to $1"
+msgstr "Záloha uložena do $1"
+
+msgid "Could not prepare the restore."
+msgstr "Obnovu se nepodařilo připravit."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Zkopírujte zálohu do $1 a obnovte ji."
+
+msgid "The backup is invalid."
+msgstr "Záloha je neplatná."
+
+msgid "Books in backup"
+msgstr "Knihy v záloze"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Aktuální data budou nahrazena. Dokončete obnovu opětovným spuštěním CoolReaderu."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Nahradit stávající zálohu CoolReaderu?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Obnovu se nepodařilo dokončit. Zkontrolujte úložiště a znovu spusťte CoolReader."

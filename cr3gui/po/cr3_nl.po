@@ -3128,3 +3128,39 @@ msgstr "Aanraakbediening vergrendeld"
 
 msgid "Touch unlocked"
 msgstr "Aanraakbediening ontgrendeld"
+
+msgid "Back up and restore"
+msgstr "Back-up en herstel"
+
+msgid "Export backup"
+msgstr "Back-up exporteren"
+
+msgid "Restore backup"
+msgstr "Back-up herstellen"
+
+msgid "Could not save the backup."
+msgstr "De back-up kon niet worden opgeslagen."
+
+msgid "Backup saved to $1"
+msgstr "Back-up opgeslagen in $1"
+
+msgid "Could not prepare the restore."
+msgstr "Het herstel kon niet worden voorbereid."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Kopieer een back-up naar $1 om deze te herstellen."
+
+msgid "The backup is invalid."
+msgstr "De back-up is ongeldig."
+
+msgid "Books in backup"
+msgstr "Boeken in de back-up"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "De huidige gegevens worden vervangen. Open CoolReader opnieuw om het herstel te voltooien."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "De bestaande CoolReader-back-up vervangen?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Het herstel kon niet worden voltooid. Controleer de opslag en open CoolReader opnieuw."

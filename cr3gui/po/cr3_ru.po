@@ -3236,3 +3236,39 @@ msgstr "Сенсор заблокирован"
 
 msgid "Touch unlocked"
 msgstr "Сенсор разблокирован"
+
+msgid "Back up and restore"
+msgstr "Резервное копирование и восстановление"
+
+msgid "Export backup"
+msgstr "Экспорт копии"
+
+msgid "Restore backup"
+msgstr "Восстановление из копии"
+
+msgid "Could not save the backup."
+msgstr "Не удалось сохранить резервную копию."
+
+msgid "Backup saved to $1"
+msgstr "Копия сохранена в $1"
+
+msgid "Could not prepare the restore."
+msgstr "Не удалось подготовить восстановление."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Скопируйте резервную копию в $1 для восстановления."
+
+msgid "The backup is invalid."
+msgstr "Резервная копия недействительна."
+
+msgid "Books in backup"
+msgstr "Книги в копии"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Текущие данные будут заменены. Снова откройте CoolReader, чтобы завершить восстановление."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Заменить существующую копию CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Не удалось завершить восстановление. Проверьте хранилище и снова откройте CoolReader."

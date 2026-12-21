@@ -3104,3 +3104,39 @@ msgstr "Dokunmatik kilitlendi"
 
 msgid "Touch unlocked"
 msgstr "Dokunmatik kilidi açıldı"
+
+msgid "Back up and restore"
+msgstr "Yedekleme ve geri yükleme"
+
+msgid "Export backup"
+msgstr "Yedeği dışa aktar"
+
+msgid "Restore backup"
+msgstr "Yedeği geri yükle"
+
+msgid "Could not save the backup."
+msgstr "Yedek kaydedilemedi."
+
+msgid "Backup saved to $1"
+msgstr "Yedek $1 konumuna kaydedildi"
+
+msgid "Could not prepare the restore."
+msgstr "Geri yükleme hazırlanamadı."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Geri yüklemek için yedeği $1 konumuna kopyalayın."
+
+msgid "The backup is invalid."
+msgstr "Yedek geçersiz."
+
+msgid "Books in backup"
+msgstr "Yedekteki kitaplar"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Mevcut veriler değiştirilecek. Geri yüklemeyi tamamlamak için CoolReader’ı yeniden açın."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Mevcut CoolReader yedeği değiştirilsin mi?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Geri yükleme tamamlanamadı. Depolama alanını kontrol edip CoolReader’ı yeniden açın."

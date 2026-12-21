@@ -3099,3 +3099,39 @@ msgstr "המגע נעול"
 
 msgid "Touch unlocked"
 msgstr "המגע שוחרר"
+
+msgid "Back up and restore"
+msgstr "גיבוי ושחזור"
+
+msgid "Export backup"
+msgstr "ייצוא גיבוי"
+
+msgid "Restore backup"
+msgstr "שחזור גיבוי"
+
+msgid "Could not save the backup."
+msgstr "לא ניתן לשמור את הגיבוי."
+
+msgid "Backup saved to $1"
+msgstr "הגיבוי נשמר ב־$1"
+
+msgid "Could not prepare the restore."
+msgstr "לא ניתן להכין את השחזור."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "יש להעתיק גיבוי אל $1 כדי לשחזר אותו."
+
+msgid "The backup is invalid."
+msgstr "הגיבוי אינו תקין."
+
+msgid "Books in backup"
+msgstr "ספרים בגיבוי"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "הנתונים הנוכחיים יוחלפו. יש לפתוח מחדש את CoolReader להשלמת השחזור."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "להחליף את הגיבוי הקיים של CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "השחזור לא הושלם. יש לבדוק את האחסון ולפתוח מחדש את CoolReader."

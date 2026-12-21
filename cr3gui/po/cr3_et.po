@@ -3108,3 +3108,39 @@ msgstr "Puutetundlikkus lukustatud"
 
 msgid "Touch unlocked"
 msgstr "Puutetundlikkus avatud"
+
+msgid "Back up and restore"
+msgstr "Varundamine ja taastamine"
+
+msgid "Export backup"
+msgstr "Ekspordi varukoopia"
+
+msgid "Restore backup"
+msgstr "Taasta varukoopia"
+
+msgid "Could not save the backup."
+msgstr "Varukoopiat ei saanud salvestada."
+
+msgid "Backup saved to $1"
+msgstr "Varukoopia salvestati asukohta $1"
+
+msgid "Could not prepare the restore."
+msgstr "Taastamist ei saanud ette valmistada."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Taastamiseks kopeeri varukoopia asukohta $1."
+
+msgid "The backup is invalid."
+msgstr "Varukoopia on vigane."
+
+msgid "Books in backup"
+msgstr "Raamatuid varukoopias"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Praegused andmed asendatakse. Taastamise lõpetamiseks ava CoolReader uuesti."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Kas asendada olemasolev CoolReaderi varukoopia?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Taastamist ei saanud lõpetada. Kontrolli salvestusruumi ja ava CoolReader uuesti."

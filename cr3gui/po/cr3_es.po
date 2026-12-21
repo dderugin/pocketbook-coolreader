@@ -3132,3 +3132,39 @@ msgstr "Control táctil bloqueado"
 
 msgid "Touch unlocked"
 msgstr "Control táctil desbloqueado"
+
+msgid "Back up and restore"
+msgstr "Copia de seguridad y restauración"
+
+msgid "Export backup"
+msgstr "Exportar copia"
+
+msgid "Restore backup"
+msgstr "Restaurar copia"
+
+msgid "Could not save the backup."
+msgstr "No se pudo guardar la copia."
+
+msgid "Backup saved to $1"
+msgstr "Copia guardada en $1"
+
+msgid "Could not prepare the restore."
+msgstr "No se pudo preparar la restauración."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copia un archivo de respaldo en $1 para restaurarlo."
+
+msgid "The backup is invalid."
+msgstr "La copia no es válida."
+
+msgid "Books in backup"
+msgstr "Libros en la copia"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Se reemplazarán los datos actuales. Vuelve a abrir CoolReader para completar la restauración."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "¿Reemplazar la copia de CoolReader existente?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "No se pudo completar la restauración. Revisa el almacenamiento y vuelve a abrir CoolReader."

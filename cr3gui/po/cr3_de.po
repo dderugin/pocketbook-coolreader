@@ -3144,3 +3144,39 @@ msgstr "Touch gesperrt"
 
 msgid "Touch unlocked"
 msgstr "Touch entsperrt"
+
+msgid "Back up and restore"
+msgstr "Sichern und wiederherstellen"
+
+msgid "Export backup"
+msgstr "Sicherung exportieren"
+
+msgid "Restore backup"
+msgstr "Sicherung wiederherstellen"
+
+msgid "Could not save the backup."
+msgstr "Die Sicherung konnte nicht gespeichert werden."
+
+msgid "Backup saved to $1"
+msgstr "Sicherung gespeichert unter $1"
+
+msgid "Could not prepare the restore."
+msgstr "Die Wiederherstellung konnte nicht vorbereitet werden."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Kopieren Sie eine Sicherung nach $1, um sie wiederherzustellen."
+
+msgid "The backup is invalid."
+msgstr "Die Sicherung ist ungültig."
+
+msgid "Books in backup"
+msgstr "Bücher in der Sicherung"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Die aktuellen Daten werden ersetzt. Öffnen Sie CoolReader erneut, um die Wiederherstellung abzuschließen."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Vorhandene CoolReader-Sicherung ersetzen?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Die Wiederherstellung konnte nicht abgeschlossen werden. Prüfen Sie den Speicher und öffnen Sie CoolReader erneut."

@@ -3119,3 +3119,39 @@ msgstr "Dotyk zablokowany"
 
 msgid "Touch unlocked"
 msgstr "Dotyk odblokowany"
+
+msgid "Back up and restore"
+msgstr "Kopia zapasowa i przywracanie"
+
+msgid "Export backup"
+msgstr "Eksportuj kopię"
+
+msgid "Restore backup"
+msgstr "Przywróć kopię"
+
+msgid "Could not save the backup."
+msgstr "Nie udało się zapisać kopii."
+
+msgid "Backup saved to $1"
+msgstr "Kopię zapisano w $1"
+
+msgid "Could not prepare the restore."
+msgstr "Nie udało się przygotować przywracania."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Skopiuj plik kopii do $1, aby go przywrócić."
+
+msgid "The backup is invalid."
+msgstr "Kopia zapasowa jest nieprawidłowa."
+
+msgid "Books in backup"
+msgstr "Książki w kopii"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Bieżące dane zostaną zastąpione. Otwórz ponownie CoolReader, aby ukończyć przywracanie."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Zastąpić istniejącą kopię CoolReadera?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Nie udało się ukończyć przywracania. Sprawdź pamięć i otwórz ponownie CoolReader."

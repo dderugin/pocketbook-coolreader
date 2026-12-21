@@ -1,5 +1,8 @@
 #include "crengine.h"
 #include "../cr3gui/src/readingstate.h"
+#include "../cr3gui/src/readerbackup.h"
+#include "../cr3gui/src/readingpresets.h"
+#include "../cr3gui/src/dictionary_sources.h"
 #include "../cr3gui/src/pbcheckpoint.h"
 #include "../cr3gui/src/settings.h"
 #include "testutil.h"
@@ -20,6 +23,124 @@ static lString8 contents(lString32 path) {
         char ch; input->Read(&ch, 1, NULL); result.append(1, ch);
     }
     return result;
+}
+
+static int checkPortableBackup(const lString32 &directory)
+{
+    const auto paths = [&](const char *name) -> readerbackup::Paths {
+        const lString32 base = directory + lString32(name);
+        return {{base + U"/history.xml", base + U"/cr3.ini",
+                 base + U"/presets.ini", base + U"/dictionary-sources.ini"}};
+    };
+    const auto source = paths("/backup-source");
+    const auto fresh = paths("/backup-fresh");
+    for (const auto &path : fresh) {
+        LVDeleteFile(path);
+        LVDeleteFile(path + U".bak");
+        CHECK(!LVFileExists(path));
+    }
+
+    lString8 text("<FictionBook><body><section>");
+    for (int i = 0; i < 160; ++i)
+        text << "<p>Saved paragraph " << i << ". Reading position and bookmarks travel with the backup.</p>";
+    text << "</section></body></FictionBook>";
+    const auto book = [&]() { return LVCreateStringStream(text); };
+    LVDocView view(8);
+    view.Resize(600, 800);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    configureFontSizes(view);
+    auto prefs = LVCreatePropsContainer();
+    prefs->setString(PROP_FONT_FACE, "DejaVu Sans");
+    prefs->setInt(PROP_FONT_SIZE, 32);
+    view.propsUpdateDefaults(prefs);
+    view.propsApply(prefs);
+    CHECK(view.LoadDocument(book(), U"portable.fb2") && view.goToPage(2));
+    CHECK(view.saveCurrentPageShortcutBookmark(1));
+    const auto bookmark = view.getBookmark().toString();
+    CHECK(view.goToPage(4));
+    view.getPageImage(0);
+    const auto position = view.getBookmark().toString();
+    CRReadingStateWriter writer;
+    CHECK(writer.saveHistory(view, source[readerbackup::History]));
+    CHECK(writer.saveSettings(view, prefs, source[readerbackup::Settings]));
+
+    const readingpresets::Context context;
+    readingpresets::Edit edit(source[readerbackup::Presets], context);
+    CHECK(edit.savePreset(U"Evening", prefs));
+    CHECK(readingpresets::save(source[readerbackup::Presets], edit.changes));
+    DictionarySources dictionaries;
+    const std::vector<lString32> installed = {U"Alpha", U"Beta"};
+    dictionaries.refresh(installed);
+    dictionaries.toggle(0);
+    dictionaries.swap(0, 1);
+    CHECK(dictionaries.save(source[readerbackup::Dictionaries]));
+
+    const lString32 file = directory + U"/CoolReader-backup.cr3backup";
+    const lString32 journal = directory + U"/backup-fresh/restore-pending.cr3backup";
+    readerbackup::Bundle backup;
+    CHECK(backup.capture(source) && backup.save(file));
+    readerbackup::Bundle preview;
+    CHECK(preview.load(file));
+    const auto &summary = preview.summary();
+    CHECK(summary.books == 1 && summary.bookmarks == 1 && summary.settings > 0 &&
+          summary.presets == 1 && summary.dictionaries == 2);
+    for (const auto &path : fresh) CHECK(!LVFileExists(path));
+    CHECK(preview.save(journal));
+    CHECK(readerbackup::restorePending(journal, fresh) == readerbackup::RestoreResult::Restored);
+    CHECK(!LVFileExists(journal));
+
+    LVDocView reopened(8);
+    reopened.Resize(600, 800);
+    reopened.setDefaultFontFace(lString8("DejaVu Sans"));
+    configureFontSizes(reopened);
+    CRReadingStateWriter freshWriter;
+    auto loaded = LVCreatePropsContainer();
+    CHECK(freshWriter.loadSettings(fresh[readerbackup::Settings], loaded));
+    CHECK(loaded->getIntDef(PROP_FONT_SIZE) == 32);
+    reopened.propsUpdateDefaults(loaded);
+    reopened.propsApply(loaded);
+    CHECK(freshWriter.loadHistory(reopened, fresh[readerbackup::History]));
+    const auto sourceSize = book()->GetSize();
+    auto *record = reopened.getHistory()->getRecord(U"portable.fb2", sourceSize);
+    CHECK(record && record->getLastPos()->getStartPos() == position);
+    CHECK(record->getShortcutBookmark(1) && record->getShortcutBookmark(1)->getStartPos() == bookmark);
+    CHECK(reopened.LoadDocument(book(), U"portable.fb2"));
+    reopened.restorePosition();
+    reopened.getPageImage(0);
+    CHECK(reopened.getCurPage() == 4 && reopened.getBookmark().toString() == position);
+    auto presets = readingpresets::load(fresh[readerbackup::Presets]);
+    CHECK(!presets.isNull() && readingpresets::Edit::names(presets) == std::vector<lString32>{U"Evening"});
+    dictionaries.load(fresh[readerbackup::Dictionaries]);
+    dictionaries.refresh(installed);
+    CHECK(dictionaries.order(false) == (std::vector<int>{1, 0}));
+    CHECK(dictionaries.order(true) == std::vector<int>{1});
+
+    std::array<lString8, readerbackup::SectionCount> before;
+    for (int i = 0; i < readerbackup::SectionCount; ++i) before[i] = contents(fresh[i]);
+    std::string damaged;
+    CHECK(readerbackup::read(LVOpenFileStream(file.c_str(), LVOM_READ), readerbackup::maxSize, damaged));
+    damaged.back() ^= 1;
+    CHECK(LVWriteFileAtomic(journal, readerbackup::view(damaged), false));
+    CHECK(readerbackup::restorePending(journal, fresh) == readerbackup::RestoreResult::Invalid);
+    for (int i = 0; i < readerbackup::SectionCount; ++i) {
+        CHECK(contents(fresh[i]) == before[i]);
+        CHECK(!LVFileExists(fresh[i] + U".bak"));
+    }
+    CHECK(LVDeleteFile(journal));
+
+    // Interrupt a valid restore after its first section, then retry from the journal.
+    const auto blocked = fresh[readerbackup::Settings] + U".blocked";
+    LVDeleteFile(blocked);
+    CHECK(LVWriteFileAtomic(blocked, LVCreateStringStream(lString8("not a directory")), false));
+    auto interrupted = fresh;
+    interrupted[readerbackup::Settings] = blocked + U"/cr3.ini";
+    CHECK(preview.save(journal));
+    CHECK(readerbackup::restorePending(journal, interrupted) == readerbackup::RestoreResult::WriteFailed);
+    CHECK(LVFileExists(journal));
+    CHECK(readerbackup::restorePending(journal, fresh) == readerbackup::RestoreResult::Restored);
+    CHECK(!LVFileExists(journal) && LVDeleteFile(blocked));
+    puts("PASS: portable backup preview, fresh-install restore, all four sections, corrupt backup rejection and resumable writes");
+    return 0;
 }
 
 static int run(const char *directory) {
@@ -138,5 +259,8 @@ int main(int argc, char **argv) {
     if (argc != 5) return 1;
     InitFontManager(lString8::empty_str);
     for (int i = 1; i <= 3; ++i) CHECK(fontMan->RegisterFont(lString8(argv[i])));
-    int result = run(argv[4]); ShutdownFontManager(); return result;
+    int result = run(argv[4]);
+    if (!result) result = checkPortableBackup(Utf8ToUnicode(argv[4]));
+    ShutdownFontManager();
+    return result;
 }

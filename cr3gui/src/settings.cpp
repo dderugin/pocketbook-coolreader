@@ -2354,6 +2354,16 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
 #ifdef POCKETBOOK_FW6
     mainMenu->addItem(new CRDefaultReaderMenu(mainMenu, _menuItemId++, valueFont));
     mainMenu->addItem(pbCreateDictionaryDownloadsMenu(mainMenu, _menuItemId++));
+    auto *backupMenu = new CRSettingsGroupMenu(_wm, mainMenu, _menuItemId++,
+        _("Back up and restore"), "", valueFont);
+    backupMenu->setSkinName(U"#settings");
+    backupMenu->setAccelerators(_menuAccelerators);
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_EXPORT_READER_BACKUP,
+        _("Export backup"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_RESTORE_READER_BACKUP,
+        _("Restore backup"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->reconfigure(0);
+    mainMenu->addItem(backupMenu);
 #endif
     mainMenu->addItem(aboutMenu);
     captureSettingsBaseline();

@@ -3128,3 +3128,39 @@ msgstr "Toque bloqueado"
 
 msgid "Touch unlocked"
 msgstr "Toque desbloqueado"
+
+msgid "Back up and restore"
+msgstr "Cópia de segurança e restauro"
+
+msgid "Export backup"
+msgstr "Exportar cópia"
+
+msgid "Restore backup"
+msgstr "Restaurar cópia"
+
+msgid "Could not save the backup."
+msgstr "Não foi possível guardar a cópia."
+
+msgid "Backup saved to $1"
+msgstr "Cópia guardada em $1"
+
+msgid "Could not prepare the restore."
+msgstr "Não foi possível preparar o restauro."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copie uma cópia de segurança para $1 para a restaurar."
+
+msgid "The backup is invalid."
+msgstr "A cópia não é válida."
+
+msgid "Books in backup"
+msgstr "Livros na cópia"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Os dados atuais serão substituídos. Reabra o CoolReader para concluir o restauro."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Substituir a cópia existente do CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Não foi possível concluir o restauro. Verifique o armazenamento e reabra o CoolReader."

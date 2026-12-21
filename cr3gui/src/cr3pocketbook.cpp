@@ -26,6 +26,7 @@
 #include "dictionary_download.h"
 #include "pb_dictionary_engine.h"
 #include "dictionary_sources.h"
+#include "readerbackup.h"
 #ifdef POCKETBOOK_FW6
 #include "readingpresets.h"
 #endif
@@ -60,6 +61,22 @@
 #ifdef PB_DB_STATE_SUPPORTED
 #include <dlfcn.h>
 #include <bookstate.h>
+#endif
+
+#ifndef CR3_DICTIONARY_SOURCES_PATH
+#define CR3_DICTIONARY_SOURCES_PATH STATEPATH "/cr3/dictionary-sources.ini"
+#endif
+static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
+
+#ifdef POCKETBOOK_FW6
+static lString32 readerBackupFile() { return lString32(FLASHDIR "/CoolReader-backup.cr3backup"); }
+static lString32 readerRestoreJournal() { return lString32(STATEPATH "/cr3/restore-pending.cr3backup"); }
+
+static readerbackup::Paths readerBackupPaths(const lString32 &settings)
+{
+    return {{lString32(STATEPATH "/cr3/.cr3hist"), settings,
+             lString32(STATEPATH "/cr3/reading-presets.ini"), lString32(dictionarySourcesPath)}};
+}
 #endif
 
 static constexpr unsigned maxWordSuggestions = 8;
@@ -2427,6 +2444,74 @@ static imenu link_contextMenu[] = {
 };
 
 class CRPocketBookDocView : public V3DocViewWin {
+#ifdef POCKETBOOK_FW6
+    std::unique_ptr<readerbackup::Bundle> _backupPreview;
+
+    static void exportReaderBackup(int button)
+    {
+        auto *reader = instance;
+        if (button != 1 || !reader)
+            return;
+        auto paths = readerBackupPaths(reader->_settingsFileName);
+        paths[readerbackup::History] = reader->_historyFileName;
+        paths[readerbackup::Presets] = reader->_readingPresetFile;
+        readerbackup::Bundle backup;
+        const auto file = readerBackupFile();
+        if (!reader->checkpointState() || !backup.capture(paths) || !backup.save(file)) {
+            Message(ICON_ERROR, _("Export backup"), _("Could not save the backup."), 4500);
+            return;
+        }
+        lString32 message(_("Backup saved to $1"));
+        message.replaceParam(1, file);
+        Message(ICON_INFORMATION, _("Export backup"), UnicodeToUtf8(message).c_str(), 5000);
+    }
+
+    static void confirmReaderRestore(int button)
+    {
+        auto *reader = instance;
+        if (!reader)
+            return;
+        auto backup = std::move(reader->_backupPreview);
+        if (button != 1 || !backup)
+            return;
+        if (!backup->save(readerRestoreJournal())) {
+            Message(ICON_ERROR, _("Restore backup"), _("Could not prepare the restore."), 4500);
+            return;
+        }
+        exitApp();
+    }
+
+    void previewReaderRestore()
+    {
+        _backupPreview.reset();
+        const auto file = readerBackupFile();
+        if (!LVFileExists(file)) {
+            lString32 message(_("Copy a backup to $1 to restore it."));
+            message.replaceParam(1, file);
+            Message(ICON_INFORMATION, _("Restore backup"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        std::unique_ptr<readerbackup::Bundle> backup(new readerbackup::Bundle());
+        if (!backup->load(file)) {
+            Message(ICON_ERROR, _("Restore backup"), _("The backup is invalid."), 4500);
+            return;
+        }
+        const auto &summary = backup->summary();
+        lString32 message;
+        const auto appendCount = [&](const char *label, int count) {
+            message << lString32(label) << U": " << lString32::itoa(count) << U"\n";
+        };
+        appendCount(_("Books in backup"), summary.books);
+        appendCount(_("Bookmarks"), summary.bookmarks);
+        appendCount(_("Settings"), summary.settings);
+        appendCount(_("Reading presets"), summary.presets);
+        appendCount(_("Dictionary sources"), summary.dictionaries);
+        message << U"\n" << lString32(_("This replaces the current data. Reopen CoolReader to finish restoring."));
+        _backupPreview = std::move(backup);
+        Dialog(ICON_QUESTION, _("Restore backup"), UnicodeToUtf8(message).c_str(),
+               _("Restore backup"), _("Cancel"), confirmReaderRestore);
+    }
+#endif
 private:
     ibitmap *_bm3x3;
     const char *_strings3x3[9];
@@ -3074,6 +3159,18 @@ public:
         case PB_CMD_MAIN_MENU:
             OpenMainMenu();
             return true;
+#ifdef POCKETBOOK_FW6
+        case PB_CMD_EXPORT_READER_BACKUP:
+            if (LVFileExists(readerBackupFile()))
+                Dialog(ICON_QUESTION, _("Export backup"), _("Replace the existing CoolReader backup?"),
+                       _("Export backup"), _("Cancel"), exportReaderBackup);
+            else
+                exportReaderBackup(1);
+            return true;
+        case PB_CMD_RESTORE_READER_BACKUP:
+            previewReaderRestore();
+            return true;
+#endif
         case PB_CMD_UPDATE_WINDOW:
             {
                 bool save = CRPocketBookScreen::instance->setForceSoftUpdate(true);
@@ -3924,11 +4021,6 @@ void CRPbDictionaryView::offerBookDictionary()
 #endif
     if (recommendedBookDictionary() >= 0) selectDictionary();
 }
-
-#ifndef CR3_DICTIONARY_SOURCES_PATH
-#define CR3_DICTIONARY_SOURCES_PATH STATEPATH "/cr3/dictionary-sources.ini"
-#endif
-static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
 
 lString32 CRPbDictionaryView::sourceId(int index) const
 {
@@ -6129,6 +6221,25 @@ int InitDoc(const char *exename, char *fileName)
                 }
             }
         }
+#ifdef POCKETBOOK_FW6
+        const lString32 restoredSettings(CONFIGPATH "/cr3/cr3.ini");
+        const auto restore = readerbackup::restorePending(readerRestoreJournal(), readerBackupPaths(restoredSettings));
+        if (restore == readerbackup::RestoreResult::Invalid || restore == readerbackup::RestoreResult::WriteFailed) {
+            Message(ICON_ERROR, _("Restore backup"),
+                    _("The restore could not finish. Check storage and reopen CoolReader to retry."), 5000);
+            ShutdownCREngine();
+            return 0;
+        }
+        if (restore == readerbackup::RestoreResult::Restored) {
+            ini = restoredSettings;
+            props = LVClonePropsContainer(defaults);
+            auto restored = LVOpenFileStream(ini.c_str(), LVOM_READ);
+            if (!restored.isNull())
+                props->loadFromStream(restored.get());
+            pbGlobals->setInterfaceLanguage(
+                UnicodeToUtf8(props->getStringDef(pbuilanguage::property, pbuilanguage::system)), true);
+        }
+#endif
         int bppOption = props->getIntDef(PROP_POCKETBOOK_GRAYBUFFER_BPP, 0);
         if( bppOption == 0 || (bppOption != 2 && bppOption != 3 && bppOption != 4 && bppOption != 8) ) {
             bpp = GetHardwareDepth();

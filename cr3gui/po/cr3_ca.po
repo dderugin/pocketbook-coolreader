@@ -3158,3 +3158,39 @@ msgstr "Control tàctil bloquejat"
 
 msgid "Touch unlocked"
 msgstr "Control tàctil desbloquejat"
+
+msgid "Back up and restore"
+msgstr "Còpia de seguretat i restauració"
+
+msgid "Export backup"
+msgstr "Exporta la còpia"
+
+msgid "Restore backup"
+msgstr "Restaura la còpia"
+
+msgid "Could not save the backup."
+msgstr "No s’ha pogut desar la còpia."
+
+msgid "Backup saved to $1"
+msgstr "Còpia desada a $1"
+
+msgid "Could not prepare the restore."
+msgstr "No s’ha pogut preparar la restauració."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copia una còpia de seguretat a $1 per restaurar-la."
+
+msgid "The backup is invalid."
+msgstr "La còpia no és vàlida."
+
+msgid "Books in backup"
+msgstr "Llibres a la còpia"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Es reemplaçaran les dades actuals. Torna a obrir el CoolReader per completar la restauració."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Vols reemplaçar la còpia existent del CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "La restauració no s’ha pogut completar. Comprova l’emmagatzematge i torna a obrir el CoolReader."

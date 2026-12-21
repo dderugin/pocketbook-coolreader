@@ -2424,3 +2424,39 @@ msgstr ""
 
 msgid "Touch unlocked"
 msgstr ""
+
+msgid "Back up and restore"
+msgstr ""
+
+msgid "Export backup"
+msgstr ""
+
+msgid "Restore backup"
+msgstr ""
+
+msgid "Could not save the backup."
+msgstr ""
+
+msgid "Backup saved to $1"
+msgstr ""
+
+msgid "Could not prepare the restore."
+msgstr ""
+
+msgid "Copy a backup to $1 to restore it."
+msgstr ""
+
+msgid "The backup is invalid."
+msgstr ""
+
+msgid "Books in backup"
+msgstr ""
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr ""
+
+msgid "Replace the existing CoolReader backup?"
+msgstr ""
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr ""

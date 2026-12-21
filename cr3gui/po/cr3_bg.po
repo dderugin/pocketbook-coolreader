@@ -3118,3 +3118,39 @@ msgstr "Докосването е заключено"
 
 msgid "Touch unlocked"
 msgstr "Докосването е отключено"
+
+msgid "Back up and restore"
+msgstr "Архивиране и възстановяване"
+
+msgid "Export backup"
+msgstr "Експортиране на архив"
+
+msgid "Restore backup"
+msgstr "Възстановяване от архив"
+
+msgid "Could not save the backup."
+msgstr "Архивът не можа да се запише."
+
+msgid "Backup saved to $1"
+msgstr "Архивът е записан в $1"
+
+msgid "Could not prepare the restore."
+msgstr "Възстановяването не можа да се подготви."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Копирайте архив в $1, за да го възстановите."
+
+msgid "The backup is invalid."
+msgstr "Архивът е невалиден."
+
+msgid "Books in backup"
+msgstr "Книги в архива"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Текущите данни ще бъдат заменени. Отворете CoolReader отново, за да завършите възстановяването."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Да се замени ли съществуващият архив на CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Възстановяването не завърши. Проверете паметта и отворете CoolReader отново."

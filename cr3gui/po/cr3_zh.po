@@ -3069,3 +3069,39 @@ msgstr "触控已锁定"
 
 msgid "Touch unlocked"
 msgstr "触控已解锁"
+
+msgid "Back up and restore"
+msgstr "备份与恢复"
+
+msgid "Export backup"
+msgstr "导出备份"
+
+msgid "Restore backup"
+msgstr "恢复备份"
+
+msgid "Could not save the backup."
+msgstr "无法保存备份。"
+
+msgid "Backup saved to $1"
+msgstr "备份已保存至 $1"
+
+msgid "Could not prepare the restore."
+msgstr "无法准备恢复。"
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "将备份复制到 $1 后即可恢复。"
+
+msgid "The backup is invalid."
+msgstr "备份无效。"
+
+msgid "Books in backup"
+msgstr "备份中的书籍"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "当前数据将被替换。重新打开 CoolReader 以完成恢复。"
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "是否替换现有的 CoolReader 备份？"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "无法完成恢复。请检查存储空间并重新打开 CoolReader 重试。"
