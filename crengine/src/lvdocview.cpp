@@ -194,6 +194,8 @@ struct LVDocView::PageSearch {
     lString32 pattern;
     bool includeFooters;
     bool reverse;
+    bool collectResults = false;
+    std::vector<std::pair<int, lString32>> chapters;
     std::vector<Range> ranges;
     size_t index = 0;
     int page = -1;
@@ -251,6 +253,21 @@ struct LVDocView::PageSearch {
     {
         scan.reset();
         ++index;
+    }
+
+    int pageForMatch(LVRendPageList &pages, int y) const
+    {
+        const auto &range = ranges[index];
+        if (y < range.top || y >= range.bottom)
+            return -1;
+        if (range.footer)
+            return range.first;
+        const int match = pages.FindNearestPage(y, 0);
+        if (match < range.first || match > range.last ||
+            !(pages[match]->flags & RN_PAGE_TYPE_NORMAL) ||
+            y < pages[match]->start || y >= pages[match]->start + pages[match]->height)
+            return -1;
+        return match;
     }
 };
 
@@ -3102,21 +3119,11 @@ LVDocView::PageSearchStatus LVDocView::stepPageSearch(PageSearch &search,
                 ldomTextSearch::Clock::now() >= deadline)
             return PageSearchStatus::Pending;
         search.openRange(*m_doc);
-        const auto &range = search.ranges[search.index];
         int matchPage = -1;
         const int maxMatches = search.page < 0 ? 1 : 200;
         if (!search.scan->advance(deadline, search.words, maxMatches, [&](const ldomWord &word) {
-            const int y = word.getStartXPointer().toPoint().y;
-            if (y < range.top || y >= range.bottom)
-                return false;
-            if (range.footer) {
-                matchPage = range.first;
-                return true;
-            }
-            const int page = m_pages.FindNearestPage(y, 0);
-            if (page < range.first || page > range.last ||
-                    !(m_pages[page]->flags & RN_PAGE_TYPE_NORMAL) ||
-                    y < m_pages[page]->start || y >= m_pages[page]->start + m_pages[page]->height)
+            const int page = search.pageForMatch(m_pages, word.getStartXPointer().toPoint().y);
+            if (page < 0)
                 return false;
             matchPage = page;
             return true;
@@ -3166,7 +3173,7 @@ bool LVDocView::beginPageSearch(const lString32 &pattern, int origin, int direct
 LVDocView::PageSearchStatus LVDocView::continuePageSearch(int &foundPage)
 {
     LVLock lock(getMutex());
-    if (!m_pageSearch)
+    if (!m_pageSearch || m_pageSearch->collectResults)
         return PageSearchStatus::Canceled;
     auto deadline = ldomTextSearch::Clock::now() + std::chrono::milliseconds(8);
     auto status = stepPageSearch(*m_pageSearch, deadline, foundPage);
@@ -3179,6 +3186,110 @@ void LVDocView::cancelPageSearch()
 {
     LVLock lock(getMutex());
     m_pageSearch.reset();
+}
+
+bool LVDocView::beginSearchResults(const lString32 &pattern)
+{
+    LVLock lock(getMutex());
+    m_pageSearch.reset();
+    if (!m_doc || pattern.empty())
+        return false;
+    checkRender();
+    if (m_pages.empty())
+        return false;
+
+    auto search = std::unique_ptr<PageSearch>(
+        new PageSearch(pattern, isPageMode() && getDocFormat() == doc_format_fb2, false));
+    search->collectResults = true;
+    search->resetRanges(m_pages, 0, m_pages.length() - 1);
+    if (search->ranges.empty())
+        return false;
+    LVPtrVector<LVTocItem, false> toc;
+    getFlatToc(toc);
+    for (int i = 0; i < toc.length(); ++i) {
+        const auto title = toc[i]->getName();
+        if (title.empty())
+            continue;
+        const int y = toc[i]->getY();
+        if (y >= 0)
+            search->chapters.emplace_back(y, title);
+    }
+    std::stable_sort(search->chapters.begin(), search->chapters.end(),
+                     [](const std::pair<int, lString32> &left, const std::pair<int, lString32> &right) {
+                         return left.first < right.first;
+                     });
+    m_pageSearch = std::move(search);
+    return true;
+}
+
+LVDocView::PageSearchStatus LVDocView::continueSearchResults(std::vector<SearchResult> &results)
+{
+    LVLock lock(getMutex());
+    if (!m_pageSearch || !m_pageSearch->collectResults)
+        return PageSearchStatus::Canceled;
+    auto &search = *m_pageSearch;
+    const auto deadline = ldomTextSearch::Clock::now() + std::chrono::milliseconds(8);
+    const int batchSize = 12;
+    LVArray<ldomWord> words;
+    struct Location { int y, page; };
+    std::vector<Location> locations;
+    while (search.index < search.ranges.size() && words.length() < batchSize) {
+        if (ldomTextSearch::Clock::now() >= deadline)
+            break;
+        search.openRange(*m_doc);
+        const bool finished = search.scan->advance(deadline, words, batchSize, [&](const ldomWord &word) {
+            const int y = word.getStartXPointer().toPoint().y;
+            const int page = search.pageForMatch(m_pages, y);
+            if (page < 0)
+                return false;
+            locations.push_back({search.ranges[search.index].footer ? m_pages[page]->start : y, page});
+            return true;
+        });
+        if (!finished || words.length() == batchSize)
+            break;
+        search.nextRange();
+    }
+    for (int i = 0; i < words.length(); ++i) {
+        const auto &word = words[i];
+        const auto &location = locations[i];
+        const auto chapter = std::upper_bound(search.chapters.begin(), search.chapters.end(), location.y,
+            [](int y, const std::pair<int, lString32> &entry) { return y < entry.first; });
+        const lString32 text = word.getNode()->getText();
+        const int first = std::max(0, word.getStart() - 28);
+        const int last = std::min(text.length(), std::min(word.getEnd(), word.getStart() + 72) + 52);
+        lString32 snippet = text.substr(first, last - first);
+        snippet.trimDoubleSpaces(false, false);
+        if (first > 0) snippet = U"…" + snippet;
+        if (last < text.length()) snippet << U"…";
+        results.push_back({chapter == search.chapters.begin() ? lString32() : (chapter - 1)->second,
+                           snippet, word.getStartXPointer().toString(),
+                           word.getEnd() - word.getStart(), location.page});
+    }
+    if (search.index < search.ranges.size())
+        return PageSearchStatus::Pending;
+    m_pageSearch.reset();
+    return PageSearchStatus::Found;
+}
+
+int LVDocView::jumpToSearchResult(const SearchResult &result, lUInt32 renderingHash)
+{
+    LVLock lock(getMutex());
+    if (!m_doc)
+        return -1;
+    checkRender();
+    const auto position = m_doc->createXPointer(result.position);
+    if (position.isNull() || !position.getNode()->isText())
+        return -1;
+    const int page = renderingHash == getDocumentRenderingHash() ? result.page : getBookmarkPage(position);
+    if (page < 0 || page >= getPageCount())
+        return -1;
+    if (page != getCurPage())
+        savePosToNavigationHistory();
+    goToPage(page);
+    LVArray<ldomWord> words;
+    words.add(ldomWord(position.getNode(), position.getOffset(), position.getOffset() + result.length));
+    selectWords(words);
+    return page;
 }
 
 /// returns number of non-space characters on current page

@@ -598,6 +598,89 @@ static void checkSearch(CRPocketBookWindowManager &wm, CRPocketBookDocView &read
            view.getPageCount(), submission, missSlices, longestPendingSlice);
 }
 
+static void checkSearchResults(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    lString8 book("<FictionBook><body><section><title><p>First chapter</p></title>"
+                  "<p>The river lantern lit the landing.</p>");
+    for (int i = 0; i < 80; ++i)
+        book << "<p>The keeper walked the length of the shore and marked the tide.</p>";
+    book << "</section><section><title><p>Second chapter</p></title>";
+    for (int i = 0; i < 36; ++i)
+        book << "<p>Watch " << lString8::itoa(i) << ". A distant river lantern marked the bridge.</p>";
+    book << "</section></body></FictionBook>";
+    auto &view = *reader.getDocView();
+    CHECK(view.LoadDocument(LVCreateStringStream(book), U"search-results.fb2"));
+    reader.setDirty();
+    wm.update(true);
+    submitSearch(reader, "river lantern");
+    finishSearch();
+    const int first = view.getCurPage();
+    const auto anchor = view.getBookmark().toString();
+    auto &selection = view.getDocument()->getSelections();
+    CHECK(selection.length() == 1);
+    const auto highlight = selection[0]->getStart();
+    const int history = view.getNavigationHistory().backCount();
+    const auto tap = [](int x, int y) {
+        main_handler(EVT_POINTERDOWN, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+    };
+    const auto openResults = [&] {
+        auto *window = CRPocketBookSearchWindow::top();
+        CHECK(window);
+        const lvRect bar = window->getRect();
+        tap(bar.left + bar.width() * 3 / 8, bar.top + bar.height() / 2);
+        auto *results = CRPocketBookSearchResultsWindow::top();
+        CHECK(results && timers.count(CRPocketBookSearchResultsWindow::resultsTimer));
+        CHECK(view.getCurPage() == first && view.getBookmark().toString() == anchor);
+        return results;
+    };
+    const auto advance = [] {
+        auto timer = timers.find(CRPocketBookSearchResultsWindow::resultsTimer);
+        CHECK(timer != timers.end());
+        nowMs = timer->second;
+        timers.erase(timer);
+        CRPocketBookSearchResultsWindow::resultsTimer();
+    };
+    auto *results = openResults();
+    for (int i = 0; i < 100 && results->getItems()[0]->getLabel() != U"First chapter"; ++i)
+        advance();
+    CHECK(results->getItems()[0]->getLabel() == U"First chapter");
+    CHECK(results->getItems()[0]->getSubmenuValue().pos(U"river lantern lit the landing") >= 0);
+    CHECK(results->getItems().length() < 37); // The first batch is visible before the full scan.
+    lvRect title;
+    CHECK(results->getTitleRect(title));
+    tap(title.left + 45, title.top + title.height() / 2);
+    CHECK(CRPocketBookSearchWindow::top() && !timers.count(CRPocketBookSearchResultsWindow::resultsTimer));
+    CRPocketBookSearchResultsWindow::resultsTimer();
+    CHECK(view.getCurPage() == first && view.getBookmark().toString() == anchor);
+    CHECK(selection.length() == 1 && selection[0]->getStart() == highlight);
+    CHECK(view.getNavigationHistory().backCount() == history);
+
+    results = openResults();
+    for (int i = 0; timers.count(CRPocketBookSearchResultsWindow::resultsTimer); ++i) {
+        CHECK(i < 100);
+        advance();
+    }
+    CHECK(results->getItems().length() == 37);
+    auto *second = dynamic_cast<CRSearchResultItem *>(results->getItems()[1]);
+    CHECK(second && second->getLabel() == U"Second chapter");
+    CHECK(second->getSubmenuValue().pos(U"river lantern marked the bridge") >= 0);
+    CHECK(second->result().page > first && view.getCurPage() == first);
+    const int destination = second->result().page;
+    const lString32 position = second->result().position;
+    lvRect client;
+    CHECK(results->getClientRect(client));
+    tap(client.left + client.width() / 2, client.top + results->getMaxItemSize().y * 3 / 2);
+    CHECK(CRPocketBookSearchWindow::top() && view.getCurPage() == destination);
+    CHECK(selection.length() == 1 && selection[0]->getStart().toString() == position);
+    tapSearchButton(0);
+    finishSearch();
+    CHECK(view.getCurPage() == first);
+    tapSearchButton(1);
+    CHECK(wm.getTopVisibleWindow() == &reader);
+    puts("PASS: progressive in-book results, chapter names and snippets, touch jump, Previous, and position-preserving cancel");
+}
+
 class TestDictionaryDialog : public CRPbDictionaryDialog {
 public:
     using CRPbDictionaryDialog::CRPbDictionaryDialog;
@@ -1076,6 +1159,7 @@ int main(int argc, char **argv)
     checkMergedDictionaryLookup(*wm, *reader);
     checkCustomTapActions(*wm, *reader);
     checkChapterSearch(*wm, *reader);
+    checkSearchResults(*wm, *reader);
     CHECK(view.LoadDocument(argv[4]));
     reader->setDirty();
     wm->update(true);

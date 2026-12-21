@@ -3180,3 +3180,12 @@ msgstr "Effacer la recherche de chapitres"
 
 msgid "No matching chapters."
 msgstr "Aucun chapitre correspondant."
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "Page $1"
+msgstr "Page $1"
+
+msgid "No matching passages."
+msgstr "Aucun passage correspondant."

@@ -3173,3 +3173,12 @@ msgstr "Hoofdstukzoekopdracht wissen"
 
 msgid "No matching chapters."
 msgstr "Geen overeenkomende hoofdstukken."
+
+msgid "Results"
+msgstr "Resultaten"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Geen overeenkomende passages."

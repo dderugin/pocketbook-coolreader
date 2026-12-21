@@ -3149,3 +3149,12 @@ msgstr "Bölüm aramasını temizle"
 
 msgid "No matching chapters."
 msgstr "Eşleşen bölüm yok."
+
+msgid "Results"
+msgstr "Sonuçlar"
+
+msgid "Page $1"
+msgstr "Sayfa $1"
+
+msgid "No matching passages."
+msgstr "Eşleşen metin bulunamadı."

@@ -3163,3 +3163,12 @@ msgstr "Изчисти търсенето на глави"
 
 msgid "No matching chapters."
 msgstr "Няма съвпадащи глави."
+
+msgid "Results"
+msgstr "Резултати"
+
+msgid "Page $1"
+msgstr "Страница $1"
+
+msgid "No matching passages."
+msgstr "Няма съвпадащи пасажи."

@@ -3170,3 +3170,12 @@ msgstr "Cancella ricerca capitoli"
 
 msgid "No matching chapters."
 msgstr "Nessun capitolo corrispondente."
+
+msgid "Results"
+msgstr "Risultati"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Nessun passaggio corrispondente."

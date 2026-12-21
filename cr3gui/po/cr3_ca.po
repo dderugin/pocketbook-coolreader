@@ -3203,3 +3203,12 @@ msgstr "Neteja la cerca de capítols"
 
 msgid "No matching chapters."
 msgstr "No hi ha cap capítol coincident."
+
+msgid "Results"
+msgstr "Resultats"
+
+msgid "Page $1"
+msgstr "Pàgina $1"
+
+msgid "No matching passages."
+msgstr "No hi ha cap passatge coincident."

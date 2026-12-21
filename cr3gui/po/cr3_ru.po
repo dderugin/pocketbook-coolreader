@@ -3281,3 +3281,12 @@ msgstr "Очистить поиск глав"
 
 msgid "No matching chapters."
 msgstr "Подходящие главы не найдены."
+
+msgid "Results"
+msgstr "Результаты"
+
+msgid "Page $1"
+msgstr "Страница $1"
+
+msgid "No matching passages."
+msgstr "Подходящие отрывки не найдены."

@@ -3179,3 +3179,12 @@ msgstr "Išvalyti skyrių paiešką"
 
 msgid "No matching chapters."
 msgstr "Atitinkančių skyrių nėra."
+
+msgid "Results"
+msgstr "Rezultatai"
+
+msgid "Page $1"
+msgstr "$1 puslapis"
+
+msgid "No matching passages."
+msgstr "Atitinkančių ištraukų nėra."

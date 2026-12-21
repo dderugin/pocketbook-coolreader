@@ -3171,3 +3171,12 @@ msgstr "Fejezetkeresés törlése"
 
 msgid "No matching chapters."
 msgstr "Nincs egyező fejezet."
+
+msgid "Results"
+msgstr "Találatok"
+
+msgid "Page $1"
+msgstr "$1. oldal"
+
+msgid "No matching passages."
+msgstr "Nincs egyező szövegrész."

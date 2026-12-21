@@ -50,6 +50,7 @@
 #include "lvthread.h"
 #include "lvdocviewcmd.h"
 #include "lvdocviewprops.h"
+#include <vector>
 
 
 const lChar32 * getDocFormatName( doc_format_t fmt );
@@ -356,6 +357,10 @@ class LVDocView : public CacheLoadingCallback
     friend class LVDrawThread;
 public:
     enum class PageSearchStatus { Pending, Found, NotFound, Canceled };
+    struct SearchResult {
+        lString32 chapter, snippet, position;
+        int length, page;
+    };
 private:
     struct PageSearch;
     std::unique_ptr<PageSearch> m_pageSearch;
@@ -756,6 +761,10 @@ public:
     bool beginPageSearch(const lString32 &pattern, int origin, int direction, int fromPage = -1);
     PageSearchStatus continuePageSearch(int &foundPage);
     void cancelPageSearch();
+    /// Scan the whole book forward without changing the current page or selection.
+    bool beginSearchResults(const lString32 &pattern);
+    PageSearchStatus continueSearchResults(std::vector<SearchResult> &results);
+    int jumpToSearchResult(const SearchResult &result, lUInt32 renderingHash);
     /// get page text, -1 for current page
     lString32 getPageText( bool wrapWords, int pageIndex=-1 );
     /// returns number of non-space characters on current page

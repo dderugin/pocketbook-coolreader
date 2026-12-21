@@ -2469,3 +2469,12 @@ msgstr ""
 
 msgid "No matching chapters."
 msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "Page $1"
+msgstr ""
+
+msgid "No matching passages."
+msgstr ""

@@ -3114,3 +3114,12 @@ msgstr "清除章节搜索"
 
 msgid "No matching chapters."
 msgstr "没有匹配的章节。"
+
+msgid "Results"
+msgstr "结果"
+
+msgid "Page $1"
+msgstr "第 $1 页"
+
+msgid "No matching passages."
+msgstr "没有匹配的段落。"

@@ -3191,3 +3191,12 @@ msgstr "Очистити пошук розділів"
 
 msgid "No matching chapters."
 msgstr "Відповідних розділів не знайдено."
+
+msgid "Results"
+msgstr "Результати"
+
+msgid "Page $1"
+msgstr "Сторінка $1"
+
+msgid "No matching passages."
+msgstr "Відповідних уривків не знайдено."

@@ -3173,3 +3173,12 @@ msgstr "Limpar pesquisa de capítulos"
 
 msgid "No matching chapters."
 msgstr "Nenhum capítulo correspondente."
+
+msgid "Results"
+msgstr "Resultados"
+
+msgid "Page $1"
+msgstr "Página $1"
+
+msgid "No matching passages."
+msgstr "Nenhuma passagem correspondente."

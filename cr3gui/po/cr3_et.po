@@ -3153,3 +3153,12 @@ msgstr "Tühjenda peatükiotsing"
 
 msgid "No matching chapters."
 msgstr "Sobivaid peatükke ei leitud."
+
+msgid "Results"
+msgstr "Tulemused"
+
+msgid "Page $1"
+msgstr "Lehekülg $1"
+
+msgid "No matching passages."
+msgstr "Sobivaid tekstilõike ei leitud."

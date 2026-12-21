@@ -3189,3 +3189,12 @@ msgstr "Kapitelsuche zurücksetzen"
 
 msgid "No matching chapters."
 msgstr "Keine passenden Kapitel."
+
+msgid "Results"
+msgstr "Ergebnisse"
+
+msgid "Page $1"
+msgstr "Seite $1"
+
+msgid "No matching passages."
+msgstr "Keine passenden Textstellen."

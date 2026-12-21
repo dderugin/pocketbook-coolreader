@@ -3164,3 +3164,12 @@ msgstr "Wyczyść wyszukiwanie rozdziałów"
 
 msgid "No matching chapters."
 msgstr "Brak pasujących rozdziałów."
+
+msgid "Results"
+msgstr "Wyniki"
+
+msgid "Page $1"
+msgstr "Strona $1"
+
+msgid "No matching passages."
+msgstr "Brak pasujących fragmentów."

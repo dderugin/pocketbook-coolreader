@@ -3174,3 +3174,12 @@ msgstr "Șterge căutarea capitolelor"
 
 msgid "No matching chapters."
 msgstr "Niciun capitol corespunzător."
+
+msgid "Results"
+msgstr "Rezultate"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Niciun fragment corespunzător."

@@ -13,15 +13,14 @@
 #include "selnavig.h"
 #include "cri18n.h"
 #if CR_POCKETBOOK == 1
+#include "cr3pocketbook.h"
 #include "reader_ui.h"
 
 namespace {
-const int searchCommands[] = { MCMD_SCROLL_BACK, MCMD_OK, MCMD_SCROLL_FORWARD };
-
-lvRect searchButtonRect(const lvRect &bar, int index)
+lvRect searchButtonRect(const lvRect &bar, int index, int count)
 {
-    return lvRect(bar.left + bar.width() * index / 3, bar.top,
-                  bar.left + bar.width() * (index + 1) / 3, bar.bottom);
+    return lvRect(bar.left + bar.width() * index / count, bar.top,
+                  bar.left + bar.width() * (index + 1) / count, bar.bottom);
 }
 }
 
@@ -42,23 +41,39 @@ void CRSelNavigationDialog::draw()
     LVDrawStateSaver state(buf);
     buf.FillRect(_rect, 0xFFFFFF);
     buf.SetTextColor(0x000000);
-    LVFontRef font = fontMan->GetFont(_rect.height() * 2 / 5, 600, false,
+    const int fontSize = _rect.height() * 2 / 5;
+    LVFontRef font = fontMan->GetFont(fontSize, 600, false,
                                      css_ff_sans_serif, lString8("DejaVu Sans"));
-    const lString32 labels[] = { lString32(U"◀"), Utf8ToUnicode(_("Done")), lString32(U"▶") };
-    for (int i = 0; i < 3; ++i) {
+    const bool results = hasResultsAction();
+    const int count = results ? 4 : 3;
+    const lString32 labels[] = { lString32(U"◀"), Utf8ToUnicode(_("Results")),
+                                 Utf8ToUnicode(_("Done")), lString32(U"▶") };
+    for (int i = 0; i < count; ++i) {
         if (_searching && i == 1)
             continue;
-        lvRect button = searchButtonRect(_rect, i);
+        lvRect button = searchButtonRect(_rect, i, count);
         if (_searching && i == 0)
-            button.right = searchButtonRect(_rect, 1).right;
+            button.right = searchButtonRect(_rect, 1, count).right;
         button.shrinkBy(lvRect(4, 4, 4, 4));
-        if (!_searching || i == 2)
+        if (!_searching || i > 0)
             buf.DrawFrame(button, 0x000000, 2);
         if (!font.isNull()) {
-            const lString32 label = _searching ? Utf8ToUnicode(i == 0 ? _("Searching...") : _("Cancel")) : labels[i];
-            int width = font->getTextWidth(label.c_str(), label.length());
-            font->DrawTextString(&buf, button.left + (button.width() - width) / 2,
-                                 button.top + (button.height() - font->getHeight()) / 2,
+            const lString32 label = _searching
+                ? Utf8ToUnicode(i == 0 ? _("Searching...") : i == count - 1 ? _("Cancel") : _("Results"))
+                : labels[!results && i > 0 ? i + 1 : i];
+            LVFontRef labelFont = font;
+            int width = labelFont->getTextWidth(label.c_str(), label.length());
+            const int available = button.width() - 8;
+            if (width > available && available > 0) {
+                LVFontRef fitted = fontMan->GetFont(fontSize * available / width, 600, false,
+                                                     css_ff_sans_serif, lString8("DejaVu Sans"));
+                if (!fitted.isNull()) {
+                    labelFont = fitted;
+                    width = labelFont->getTextWidth(label.c_str(), label.length());
+                }
+            }
+            labelFont->DrawTextString(&buf, button.left + (button.width() - width) / 2,
+                                 button.top + (button.height() - labelFont->getHeight()) / 2,
                                  label.c_str(), label.length(), U'?');
         }
     }
@@ -75,9 +90,13 @@ bool CRSelNavigationDialog::onTouch(int x, int y, CRGUITouchEventType type)
 bool CRSelNavigationDialog::onTouchEvent(int x, int y, CRGUITouchEventType type)
 {
     int command = 0;
-    for (int i = 0; i < 3; ++i) {
-        if (searchButtonRect(_rect, i).isPointInside(lvPoint(x, y))) {
-            command = _searching ? (i == 2 ? MCMD_CANCEL : 0) : searchCommands[i];
+    const bool results = hasResultsAction();
+    const int count = results ? 4 : 3;
+    const int commands[] = { MCMD_SCROLL_BACK, PB_CMD_SEARCH_RESULTS, MCMD_OK, MCMD_SCROLL_FORWARD };
+    for (int i = 0; i < count; ++i) {
+        if (searchButtonRect(_rect, i, count).isPointInside(lvPoint(x, y))) {
+            command = _searching ? (i == count - 1 ? MCMD_CANCEL : i == 2 ? PB_CMD_SEARCH_RESULTS : 0)
+                                 : commands[!results && i > 0 ? i + 1 : i];
             break;
         }
     }

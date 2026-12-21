@@ -39,6 +39,7 @@
 #include "lvperf.h"
 #include "pb_device_profile.h"
 #include "pb_ui_language.h"
+#include "reader_ui.h"
 #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
 #include "pbquickmenu.h"
 #endif
@@ -1193,11 +1194,216 @@ void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lStri
 }
 #endif
 
+class CRSearchResultItem : public CRMenuItem
+{
+    LVDocView::SearchResult _result;
+
+    static lString32 label(const LVDocView::SearchResult &result)
+    {
+        if (!result.chapter.empty())
+            return result.chapter;
+        lString32 page(_("Page $1"));
+        page.replaceParam(1, lString32::itoa(result.page + 1));
+        return page;
+    }
+
+public:
+    CRSearchResultItem(CRMenu *menu, LVDocView::SearchResult result)
+        : CRMenuItem(menu, 0, label(result), LVImageSourceRef(), LVFontRef()), _result(std::move(result)) {}
+    lString32 getSubmenuValue() override { return _result.snippet; }
+    const LVDocView::SearchResult &result() const { return _result; }
+};
+
+class CRPocketBookSearchResultsWindow : public CRFullScreenMenu
+{
+    using Status = LVDocView::PageSearchStatus;
+    using Clock = std::chrono::steady_clock;
+    LVDocView *_view;
+    ldomDocument *_document;
+    lString32 _query;
+    std::function<void(int)> _finish;
+    lUInt32 _renderingHash = 0;
+    bool _scanning = false;
+    bool _hasResults = false;
+    bool _changed = false;
+    Clock::time_point _lastPaint;
+
+    void setPlaceholder(const char *label)
+    {
+        _items.clear();
+        addItem(new CRMenuItem(this, 0, label, LVImageSourceRef(), LVFontRef()));
+    }
+
+    void scanSlice(bool first)
+    {
+        if (_view->getDocument() != _document) {
+            closeMenu(0);
+            return;
+        }
+        std::vector<LVDocView::SearchResult> matches;
+        const auto status = _view->continueSearchResults(matches);
+        if (status == Status::Canceled && !first) {
+            closeMenu(0);
+            return;
+        }
+        if (!matches.empty()) {
+            if (!_hasResults)
+                _items.clear();
+            for (auto &match : matches)
+                addItem(new CRSearchResultItem(this, std::move(match)));
+            _hasResults = _changed = true;
+        }
+        _scanning = status == Status::Pending;
+        if (!_scanning && !_hasResults)
+            setPlaceholder(_("No matching passages."));
+
+        const auto now = Clock::now();
+        if (first || !_scanning || (_changed && now - _lastPaint >= std::chrono::milliseconds(100))) {
+            _lastPaint = now;
+            _changed = false;
+            invalidateControls();
+            _pageUpdate = true;
+            setDirty();
+            _wm->update(first);
+        }
+        if (_scanning)
+            SetWeakTimer("BookSearchResults", resultsTimer, 1);
+    }
+
+    void drawTitleBar() override
+    {
+        if (!isSettingsEditor()) {
+            CRFullScreenMenu::drawTitleBar();
+            return;
+        }
+        drawReaderHeader(_label, _scanning ? lString32(_("Searching...")) : _query,
+                         settingsFont(), settingsFont(true), lString32(_("Back")),
+                         lString32(_("Read")), BTN_SETTINGS_DONE);
+    }
+
+    bool onItemSelect(int index, int) override
+    {
+        if (index < 0 || index >= _items.length())
+            return true;
+        auto *item = dynamic_cast<CRSearchResultItem *>(_items[index]);
+        if (!item || _view->getDocument() != _document)
+            return true;
+        const int page = _view->jumpToSearchResult(item->result(), _renderingHash);
+        if (page >= 0) {
+            auto *wm = _wm;
+            auto finish = std::move(_finish);
+            closeMenu(0);
+            finish(page);
+            wm->update(true);
+        }
+        return true;
+    }
+
+public:
+    CRPocketBookSearchResultsWindow(CRGUIWindowManager *wm, LVDocView *view, const lString32 &query,
+                                     lvRect rect, std::function<void(int)> finish)
+        : CRFullScreenMenu(wm, 0, lString32(_("Results")), 8, rect),
+          _view(view), _document(view->getDocument()), _query(query), _finish(std::move(finish))
+    {
+        setAccelerators(wm->getAccTables().get("menu"));
+        reconfigure(0);
+        setPlaceholder(_("Searching..."));
+    }
+
+    void start()
+    {
+        _scanning = _view->beginSearchResults(_query);
+        _renderingHash = _view->getDocumentRenderingHash();
+        scanSlice(true);
+    }
+
+    static CRPocketBookSearchResultsWindow *top()
+    {
+        auto *wm = CRPocketBookWindowManager::instance;
+        return wm ? dynamic_cast<CRPocketBookSearchResultsWindow *>(wm->getTopVisibleWindow()) : nullptr;
+    }
+
+    static void resultsTimer()
+    {
+        auto *window = top();
+        if (!window || !window->_scanning)
+            return;
+        if (IsTaskActive() && GetEventHandler() == main_handler && !isStandByMode)
+            window->scanSlice(false);
+        else
+            window->closeMenu(0);
+    }
+
+    static void cancelActive()
+    {
+        auto *window = top();
+        if (window && window->_scanning)
+            window->closeMenu(0);
+    }
+
+    void covered() override { ClearTimer(resultsTimer); }
+    void reactivated() override
+    {
+        if (_scanning)
+            SetWeakTimer("BookSearchResults", resultsTimer, 1);
+    }
+    void closing() override
+    {
+        ClearTimer(resultsTimer);
+        if (_scanning)
+            _view->cancelPageSearch();
+    }
+    bool onKeyPressed(int key, int flags) override
+    {
+        if (key == IV_KEY_BACK) {
+            auto *event = new CRGUICommandEvent(MCMD_CANCEL, 0);
+            event->setTargetWindow(this);
+            _wm->postEvent(event);
+            return true;
+        }
+        return CRFullScreenMenu::onKeyPressed(key, flags);
+    }
+    bool onCommand(int command, int params) override
+    {
+        if (command == DCMD_BUTTON_PRESSED && params == BTN_SETTINGS_DONE) {
+            auto *wm = _wm;
+            auto finish = std::move(_finish);
+            closeMenu(0);
+            finish(-1);
+            wm->update(true);
+            return true;
+        }
+        return CRFullScreenMenu::onCommand(command, params);
+    }
+};
+
 class CRPocketBookSearchWindow : public CRSelNavigationDialog
 {
     using Status = LVDocView::PageSearchStatus;
     int _direction = 1;
     bool _wrapped = false;
+
+    bool hasResultsAction() const override { return true; }
+
+    void openResults()
+    {
+        if (_searching) {
+            ClearTimer(searchTimer);
+            _mainwin->getDocView()->cancelPageSearch();
+            setSearching(false);
+        }
+        auto *results = new CRPocketBookSearchResultsWindow(_wm, _mainwin->getDocView(), _pattern,
+            _wm->getScreen()->getRect(), [this](int page) {
+                if (page < 0) {
+                    CRSelNavigationDialog::onCommand(MCMD_OK, 0);
+                    return;
+                }
+                _searchPage = page;
+                _mainwin->setDirty();
+            });
+        _wm->activateWindow(results);
+        results->start();
+    }
 
     bool wrapSearch()
     {
@@ -1260,7 +1466,7 @@ class CRPocketBookSearchWindow : public CRSelNavigationDialog
 
     void moveBy(int direction) override
     {
-        beginSearch(1, direction, false);
+        beginSearch(_searchPage < 0 ? 0 : 1, direction, false);
     }
 
     void cancelSearch(bool redraw)
@@ -1306,6 +1512,7 @@ public:
 
     static void cancelActiveSearch()
     {
+        CRPocketBookSearchResultsWindow::cancelActive();
         if (auto *window = top())
             window->cancelSearch(false);
     }
@@ -1341,6 +1548,10 @@ public:
 
     bool onCommand(int command, int params) override
     {
+        if (command == PB_CMD_SEARCH_RESULTS) {
+            openResults();
+            return true;
+        }
         if (!_searching)
             return CRSelNavigationDialog::onCommand(command, params);
         if (command == MCMD_CANCEL || command == MCMD_OK)
