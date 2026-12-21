@@ -709,17 +709,19 @@ bool V3DocViewWin::loadSettings( lString32 filename )
 void V3DocViewWin::reportSaveResult(bool saved, bool history)
 {
     bool &failed = history ? _historySaveFailed : _settingsSaveFailed;
-    if (!saved && !failed) {
+    if (failed == !saved)
+        return;
+    failed = !saved;
+    if (history && onHistorySaveStateChanged(saved))
+        return;
 #if CR_POCKETBOOK == 1
-        // Show one warning per failure episode, including background/exit saves.
-        // A successful retry permits a warning for a later, independent failure.
+    if (!saved) {
         Message(ICON_WARNING, const_cast<char *>("CoolReader"),
             history ? _("Could not save reading position and bookmarks. Changes may be lost.")
                     : _("Could not save settings. Changes may be lost when CoolReader closes."),
             4000);
-#endif
     }
-    failed = !saved;
+#endif
 }
 
 bool V3DocViewWin::saveSettings( lString32 filename )
@@ -995,7 +997,8 @@ void V3DocViewWin::showMainMenu()
 {
 #ifdef POCKETBOOK_FW6
     CRMenu *menu=createReaderMenu(_wm,getMenuAccelerators(),
-        _wm->getAccTables().get(lString32("mainMenuItems")),!_helpFile.empty(), _docview->previousEdition() != nullptr);
+        _wm->getAccTables().get(lString32("mainMenuItems")), !_helpFile.empty(),
+        _docview->previousEdition() != nullptr, _historySaveFailed);
     _wm->activateWindow(menu);
 #else
     lvRect fullRc = _wm->getScreen()->getRect();

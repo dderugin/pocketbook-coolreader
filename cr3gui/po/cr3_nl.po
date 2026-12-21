@@ -3269,3 +3269,12 @@ msgstr "Gedrukte pagina niet gevonden."
 
 msgid "More than one printed page has this label."
 msgstr "Meerdere gedrukte pagina’s hebben dit label."
+
+msgid "Reading progress not saved"
+msgstr "Leesvoortgang niet opgeslagen"
+
+msgid "Retry save"
+msgstr "Opnieuw opslaan"
+
+msgid "Reading progress saved."
+msgstr "Leesvoortgang opgeslagen."

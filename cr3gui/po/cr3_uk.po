@@ -3287,3 +3287,12 @@ msgstr "Друковану сторінку не знайдено."
 
 msgid "More than one printed page has this label."
 msgstr "Кілька друкованих сторінок мають це позначення."
+
+msgid "Reading progress not saved"
+msgstr "Поступ читання не збережено"
+
+msgid "Retry save"
+msgstr "Зберегти ще раз"
+
+msgid "Reading progress saved."
+msgstr "Поступ читання збережено."

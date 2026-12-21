@@ -3267,3 +3267,12 @@ msgstr "A nyomtatott oldal nem található."
 
 msgid "More than one printed page has this label."
 msgstr "Több nyomtatott oldal viseli ezt a jelölést."
+
+msgid "Reading progress not saved"
+msgstr "Az olvasási haladás nincs mentve"
+
+msgid "Retry save"
+msgstr "Mentés újra"
+
+msgid "Reading progress saved."
+msgstr "Az olvasási haladás mentve."

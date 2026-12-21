@@ -3240,3 +3240,12 @@ msgstr "העמוד המודפס לא נמצא."
 
 msgid "More than one printed page has this label."
 msgstr "לכמה עמודים מודפסים יש תווית זו."
+
+msgid "Reading progress not saved"
+msgstr "התקדמות הקריאה לא נשמרה"
+
+msgid "Retry save"
+msgstr "לנסות לשמור שוב"
+
+msgid "Reading progress saved."
+msgstr "התקדמות הקריאה נשמרה."

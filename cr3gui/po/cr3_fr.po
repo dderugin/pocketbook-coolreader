@@ -3276,3 +3276,12 @@ msgstr "Page imprimée introuvable."
 
 msgid "More than one printed page has this label."
 msgstr "Plusieurs pages imprimées portent ce numéro."
+
+msgid "Reading progress not saved"
+msgstr "Progression de lecture non enregistrée"
+
+msgid "Retry save"
+msgstr "Réessayer"
+
+msgid "Reading progress saved."
+msgstr "Progression de lecture enregistrée."

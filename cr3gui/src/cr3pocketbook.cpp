@@ -71,6 +71,12 @@
 static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
 
 #ifdef POCKETBOOK_FW6
+static LVFontRef readingSaveStatusFont(CRRectSkinRef skin)
+{
+    return fontMan->GetFont((32 * readerUiDpi() + 150) / 300, 500, false,
+                            css_ff_sans_serif, UnicodeToUtf8(skin->getFontFace()));
+}
+
 static lString32 readerBackupFile() { return lString32(FLASHDIR "/CoolReader-backup.cr3backup"); }
 static lString32 readerRestoreJournal() { return lString32(STATEPATH "/cr3/restore-pending.cr3backup"); }
 
@@ -206,6 +212,9 @@ static void translate_timer();
 static void rotate_timer();
 static void paused_rotate_timer();
 static void touch_feedback_timer();
+#ifdef POCKETBOOK_FW6
+static void save_confirmation_timer();
+#endif
 #ifdef BACKGROUND_CACHE_FILE_CREATION
 static void cache_timer();
 #endif
@@ -2966,6 +2975,11 @@ private:
     bool _lastturn;
     bool _readingTouchEnabled = true;
     bool _touchFeedbackVisible = false;
+#ifdef POCKETBOOK_FW6
+    bool _showSaveConfirmation = false;
+    bool _retrySavePressed = false;
+    lvRect _retrySaveButton;
+#endif
     int _pausedRotation = -1;
     int  m_goToPage;
     bool _restore_globOrientation;
@@ -3268,6 +3282,83 @@ private:
             SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER);
     }
 
+#ifdef POCKETBOOK_FW6
+    bool onHistorySaveStateChanged(bool saved) override
+    {
+        const bool visible = !exiting && !isStandByMode && IsTaskActive() &&
+                             GetEventHandler() == main_handler && _wm->getTopVisibleWindow() == this;
+        ClearTimer(save_confirmation_timer);
+        _showSaveConfirmation = saved && visible;
+        if (_showSaveConfirmation)
+            SetWeakTimer("SaveConfirmation", save_confirmation_timer, 2500);
+        setDirty();
+        if (visible)
+            _wm->postEvent(new CRGUIUpdateEvent(false));
+        return visible;
+    }
+
+    void drawHistorySaveStatus()
+    {
+        _retrySaveButton.clear();
+        if (!_historySaveFailed && !_showSaveConfirmation)
+            return;
+        CRRectSkinRef skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        LVFontRef font = readingSaveStatusFont(skin);
+        if (font.isNull())
+            return;
+
+        const lString32 label(_historySaveFailed ? _("Reading progress not saved") : _("Reading progress saved."));
+        const lString32 retry(_("Retry save"));
+        LVDrawBuf &canvas = *_wm->getScreen()->getCanvas().get();
+        const int lineHeight = font->getHeight();
+        const int padding = std::max(8, lineHeight / 2);
+        const int labelWidth = font->getTextWidth(label.c_str(), label.length());
+        const int retryWidth = font->getTextWidth(retry.c_str(), retry.length());
+        const int width = std::min(canvas.GetWidth() - 2 * padding,
+                                   std::max(labelWidth, retryWidth) + 4 * padding);
+        const int left = (canvas.GetWidth() - width) / 2;
+        const int labelHeight = labelWidth > width - 2 * padding ? 2 * lineHeight : lineHeight;
+        const int buttonHeight = lineHeight + 2 * padding;
+        const int bottom = canvas.GetHeight() - padding;
+        const int top = bottom - labelHeight - 2 * padding - (_historySaveFailed ? buttonHeight + padding : 0);
+        const lvRect box(left, top, left + width, bottom);
+        const lUInt32 background = _docview->getBackgroundColor();
+        const lUInt32 foreground = _docview->getTextColor();
+        canvas.FillRect(box, background);
+        canvas.Rect(box, foreground);
+
+        const lvRect text(left + padding, top + padding, left + width - padding, top + padding + labelHeight);
+        const int alignment = SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER;
+        skin->drawText(canvas, text, label, font, foreground, background, alignment | SKIN_WORD_WRAP);
+        if (_historySaveFailed) {
+            const int buttonWidth = std::min(width - 2 * padding, retryWidth + 4 * padding);
+            const int buttonLeft = (canvas.GetWidth() - buttonWidth) / 2;
+            _retrySaveButton = lvRect(buttonLeft, text.bottom + padding,
+                                      buttonLeft + buttonWidth, bottom - padding);
+            canvas.FillRect(_retrySaveButton, foreground);
+            skin->drawText(canvas, _retrySaveButton, retry, font, background, foreground, alignment);
+        }
+    }
+
+    bool handleRetrySaveTouch(const lvPoint &point, CRGUITouchEventType event)
+    {
+        if (event == CRTOUCH_DOWN) {
+            _retrySavePressed = _readingTouchEnabled && _historySaveFailed && _retrySaveButton.isPointInside(point);
+            if (_retrySavePressed)
+                touchPointing = 0;
+            return _retrySavePressed;
+        }
+        if (!_retrySavePressed)
+            return false;
+        if (event == CRTOUCH_UP) {
+            _retrySavePressed = false;
+            if (_readingTouchEnabled && _historySaveFailed && _retrySaveButton.isPointInside(point))
+                _wm->postCommand(PB_CMD_RETRY_HISTORY_SAVE, 0);
+        }
+        return true;
+    }
+#endif
+
     void draw()
     {
         if (m_goToPage != -1) {
@@ -3289,6 +3380,9 @@ private:
             V3DocViewWin::draw();
             if (_touchFeedbackVisible)
                 drawTouchFeedback();
+#ifdef POCKETBOOK_FW6
+            drawHistorySaveStatus();
+#endif
         }
     }
 
@@ -3323,6 +3417,10 @@ private:
 
     virtual bool onClientTouch(lvPoint &pt, CRGUITouchEventType evType)
     {
+#ifdef POCKETBOOK_FW6
+        if (handleRetrySaveTouch(pt, evType))
+            return true;
+#endif
         const bool longTap = evType == CRTOUCH_DOWN_LONG;
         const bool finishingTap = evType == CRTOUCH_UP || longTap;
         if (evType == CRTOUCH_DOWN) {
@@ -3830,6 +3928,13 @@ public:
                 _docview->saveCurrentPageShortcutBookmark(0);
             return true;
 
+#ifdef POCKETBOOK_FW6
+        case PB_CMD_RETRY_HISTORY_SAVE:
+            if (_historySaveFailed)
+                saveHistory(lString32(), false);
+            return true;
+#endif
+
         case PB_CMD_TOGGLE_TOUCH_INPUT:
             _readingTouchEnabled = !_readingTouchEnabled;
             _docview->setTouchInputDisabled(!_readingTouchEnabled);
@@ -4175,6 +4280,9 @@ public:
     virtual ~CRPocketBookDocView()
     {
         ClearTimer(touch_feedback_timer);
+#ifdef POCKETBOOK_FW6
+        ClearTimer(save_confirmation_timer);
+#endif
         instance = NULL;
         if (main_win==this) main_win=NULL;
         if (_dictDlg != NULL)
@@ -4262,6 +4370,14 @@ public:
         _pausedRotation = -1;
         ClearTimer(paused_rotate_timer);
     }
+
+#ifdef POCKETBOOK_FW6
+    void dismissSaveConfirmation()
+    {
+        _showSaveConfirmation = false;
+        setDirty();
+    }
+#endif
 
     void dismissTouchFeedback()
     {
@@ -4448,6 +4564,20 @@ static void touch_feedback_timer()
     )
         wm->update(false);
 }
+
+#ifdef POCKETBOOK_FW6
+static void save_confirmation_timer()
+{
+    auto *reader = CRPocketBookDocView::instance;
+    if (!reader)
+        return;
+    reader->dismissSaveConfirmation();
+    auto *wm = CRPocketBookWindowManager::instance;
+    if (!exiting && !isStandByMode && IsTaskActive() && GetEventHandler() == main_handler &&
+            wm->getTopVisibleWindow() == reader)
+        wm->update(false);
+}
+#endif
 
 CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDialog *parent)
     : CRViewDialog(wm, lString32::empty_str, lString8::empty_str, lvRect(), false, true), _parent(parent),
@@ -7108,6 +7238,7 @@ static void readerCheckpointTimer() {
     // Failed writes are retried without waiting for the next input.
     if (main_win && main_win->needsStateRetry())
         SetWeakTimer("ReaderCheckpoint", readerCheckpointTimer, 5000);
+    CRPocketBookWindowManager::instance->processPostedEvents();
 }
 #endif
 

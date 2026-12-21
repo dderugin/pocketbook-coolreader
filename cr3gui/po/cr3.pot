@@ -2565,3 +2565,12 @@ msgstr ""
 
 msgid "More than one printed page has this label."
 msgstr ""
+
+msgid "Reading progress not saved"
+msgstr ""
+
+msgid "Retry save"
+msgstr ""
+
+msgid "Reading progress saved."
+msgstr ""

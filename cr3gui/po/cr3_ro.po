@@ -3270,3 +3270,12 @@ msgstr "Pagina tipărită nu a fost găsită."
 
 msgid "More than one printed page has this label."
 msgstr "Mai multe pagini tipărite au această etichetă."
+
+msgid "Reading progress not saved"
+msgstr "Progresul lecturii nu a fost salvat"
+
+msgid "Retry save"
+msgstr "Reîncearcă salvarea"
+
+msgid "Reading progress saved."
+msgstr "Progresul lecturii a fost salvat."

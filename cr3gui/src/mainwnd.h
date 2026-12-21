@@ -124,6 +124,7 @@ protected:
     bool _historySaveFailed;
     CRReadingStateWriter _stateWriter;
     void reportSaveResult(bool saved, bool history);
+    virtual bool onHistorySaveStateChanged(bool) { return false; }
     time_t _loadFileStart;
     lString32 _fileName;
     bool _switchingBook = false;

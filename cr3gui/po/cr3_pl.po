@@ -3260,3 +3260,12 @@ msgstr "Nie znaleziono strony drukowanej."
 
 msgid "More than one printed page has this label."
 msgstr "Kilka stron drukowanych ma to oznaczenie."
+
+msgid "Reading progress not saved"
+msgstr "Nie zapisano postępu czytania"
+
+msgid "Retry save"
+msgstr "Ponów zapis"
+
+msgid "Reading progress saved."
+msgstr "Zapisano postęp czytania."

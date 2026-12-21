@@ -3210,3 +3210,12 @@ msgstr "找不到该印刷页码。"
 
 msgid "More than one printed page has this label."
 msgstr "多个印刷页使用同一个页码。"
+
+msgid "Reading progress not saved"
+msgstr "阅读进度未保存"
+
+msgid "Retry save"
+msgstr "重试保存"
+
+msgid "Reading progress saved."
+msgstr "阅读进度已保存。"

@@ -3275,3 +3275,12 @@ msgstr "Spausdintas puslapis nerastas."
 
 msgid "More than one printed page has this label."
 msgstr "Šią žymą turi keli spausdinti puslapiai."
+
+msgid "Reading progress not saved"
+msgstr "Skaitymo eiga neišsaugota"
+
+msgid "Retry save"
+msgstr "Bandyti išsaugoti dar kartą"
+
+msgid "Reading progress saved."
+msgstr "Skaitymo eiga išsaugota."

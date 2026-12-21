@@ -3277,3 +3277,12 @@ msgstr "Tištěná stránka nebyla nalezena."
 
 msgid "More than one printed page has this label."
 msgstr "Toto označení má více tištěných stránek."
+
+msgid "Reading progress not saved"
+msgstr "Průběh čtení nebyl uložen"
+
+msgid "Retry save"
+msgstr "Zkusit uložit znovu"
+
+msgid "Reading progress saved."
+msgstr "Průběh čtení byl uložen."

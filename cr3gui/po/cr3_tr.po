@@ -3245,3 +3245,12 @@ msgstr "Basılı sayfa bulunamadı."
 
 msgid "More than one printed page has this label."
 msgstr "Birden fazla basılı sayfada bu etiket var."
+
+msgid "Reading progress not saved"
+msgstr "Okuma ilerlemesi kaydedilmedi"
+
+msgid "Retry save"
+msgstr "Yeniden kaydet"
+
+msgid "Reading progress saved."
+msgstr "Okuma ilerlemesi kaydedildi."

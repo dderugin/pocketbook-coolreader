@@ -3285,3 +3285,12 @@ msgstr "Gedruckte Seite nicht gefunden."
 
 msgid "More than one printed page has this label."
 msgstr "Diese Seitenbezeichnung kommt mehrfach vor."
+
+msgid "Reading progress not saved"
+msgstr "Lesefortschritt nicht gespeichert"
+
+msgid "Retry save"
+msgstr "Erneut speichern"
+
+msgid "Reading progress saved."
+msgstr "Lesefortschritt gespeichert."

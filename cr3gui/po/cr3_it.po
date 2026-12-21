@@ -3266,3 +3266,12 @@ msgstr "Pagina stampata non trovata."
 
 msgid "More than one printed page has this label."
 msgstr "Più pagine stampate hanno questa etichetta."
+
+msgid "Reading progress not saved"
+msgstr "Posizione di lettura non salvata"
+
+msgid "Retry save"
+msgstr "Riprova a salvare"
+
+msgid "Reading progress saved."
+msgstr "Posizione di lettura salvata."

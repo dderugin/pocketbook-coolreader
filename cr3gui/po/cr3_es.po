@@ -3273,3 +3273,12 @@ msgstr "No se encontró la página impresa."
 
 msgid "More than one printed page has this label."
 msgstr "Varias páginas impresas tienen esta etiqueta."
+
+msgid "Reading progress not saved"
+msgstr "Progreso de lectura sin guardar"
+
+msgid "Retry save"
+msgstr "Reintentar guardado"
+
+msgid "Reading progress saved."
+msgstr "Progreso de lectura guardado."

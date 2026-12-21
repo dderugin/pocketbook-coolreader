@@ -3249,3 +3249,12 @@ msgstr "Trükitud lehekülge ei leitud."
 
 msgid "More than one printed page has this label."
 msgstr "Selle tähisega on mitu trükitud lehekülge."
+
+msgid "Reading progress not saved"
+msgstr "Lugemisjärg on salvestamata"
+
+msgid "Retry save"
+msgstr "Proovi uuesti salvestada"
+
+msgid "Reading progress saved."
+msgstr "Lugemisjärg on salvestatud."

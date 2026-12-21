@@ -3259,3 +3259,12 @@ msgstr "Печатната страница не е намерена."
 
 msgid "More than one printed page has this label."
 msgstr "Няколко печатни страници имат този номер."
+
+msgid "Reading progress not saved"
+msgstr "Напредъкът в четенето не е запазен"
+
+msgid "Retry save"
+msgstr "Запази отново"
+
+msgid "Reading progress saved."
+msgstr "Напредъкът в четенето е запазен."

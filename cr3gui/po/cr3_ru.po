@@ -3377,3 +3377,12 @@ msgstr "Печатная страница не найдена."
 
 msgid "More than one printed page has this label."
 msgstr "Несколько печатных страниц имеют это обозначение."
+
+msgid "Reading progress not saved"
+msgstr "Прогресс чтения не сохранён"
+
+msgid "Retry save"
+msgstr "Повторить сохранение"
+
+msgid "Reading progress saved."
+msgstr "Прогресс чтения сохранён."

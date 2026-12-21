@@ -493,6 +493,10 @@ for name, sources, engine, arguments in [
         with TemporaryDirectory(prefix='history-retention-', dir=out) as directory:
             for mode in ('save-history', 'reopen-history'):
                 subprocess.run(test_command[:-1] + [directory, mode], check=True, timeout=30)
+    if name == 'reader-input':
+        with TemporaryDirectory(prefix='retry-save-', dir=out) as directory:
+            for mode in ('retry-save', 'reopen-after-retry'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

@@ -1294,9 +1294,133 @@ static void checkPrintedPages(CRPocketBookWindowManager &wm, CRPocketBookDocView
     puts("PASS: screen page selector, printed Roman and numeric labels after font reflow, and unchanged location on unknown, ambiguous or canceled input");
 }
 
+static void checkUnsavedProgress(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                 const lString32 &directory, bool reopen)
+{
+    const auto storage = directory + U"/state";
+    const auto heldStorage = directory + U"/held-state";
+    const auto history = storage + U"/history.xml";
+    const auto book = directory + U"/retry.fb2";
+    const auto expectedFile = directory + U"/expected.txt";
+    const auto write = [](const lString32 &path, const lString8 &text) {
+        CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
+    };
+    if (!reopen) {
+        CHECK(LVCreateDirectory(storage));
+        lString8 xml("<FictionBook><body><section>");
+        for (int i = 0; i < 250; ++i) {
+            if (i == 100)
+                xml << "<p>This is the exact marker for the reading position after the retry.</p>";
+            xml << "<p>Paragraph " << fmt::decimal(i) << ". This book has several pages to test retries and bookmark recovery.</p>";
+        }
+        xml << "</section></body></FictionBook>";
+        write(book, xml);
+    }
+    reader.loadSettings(directory + U"/reader.ini");
+    reader.getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
+    auto &view = *reader.getDocView();
+    view.setCallback(nullptr);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    view.setFontSize(36);
+    view.propApply(lString8(PROP_STATUS_LINE), U"2");
+    CHECK(reader.loadHistory(history) == reopen);
+    CHECK(reader.loadDocument(book));
+    wm.activateWindow(&reader);
+    wm.update(true);
+    CHECK(view.getPageHeaderHeight() == 0);
+
+    const auto snapshot = [](CRFileHistRecord &record) {
+        const auto *first = record.getShortcutBookmark(1);
+        const auto *second = record.getShortcutBookmark(2);
+        CHECK(first && second && record.getBookmarks().length() == 2);
+        return UnicodeToUtf8(record.getLastPos()->getStartPos() + U"\n" +
+            record.getShortcutBookmark(1)->getStartPos() + U"\n" + record.getShortcutBookmark(2)->getStartPos());
+    };
+    if (reopen) {
+        auto expected = LVOpenFileStream(expectedFile.c_str(), LVOM_READ);
+        CHECK(!expected.isNull());
+        lString8 text;
+        text.append(expected->GetSize(), ' ');
+        lvsize_t read = 0;
+        CHECK(expected->Read(text.modify(), text.length(), &read) == LVERR_OK &&
+              read == static_cast<lvsize_t>(text.length()));
+        auto *record = view.getCurrentFileHistRecord();
+        CHECK(record && snapshot(*record) == text);
+        const auto place = view.getDocument()->createXPointer(record->getLastPos()->getStartPos());
+        CHECK(!place.isNull() && place.getOffset() == 17);
+        CHECK(place.getNode()->getText().startsWith(U"This is the exact marker"));
+        CHECK(view.getCurPage() == view.getBookmarkPage(place));
+        CHECK(!reader.needsStateRetry());
+        puts("PASS: a new process restored the exact retried text offset and both bookmarks");
+        return;
+    }
+
+    CHECK(reader.saveHistory(history, false));
+    CHECK(LVRenameFile(storage, heldStorage));
+    write(storage, lString8("A file is blocking the history directory"));
+    for (int i = 1; i <= 2; ++i) {
+        CHECK(view.goToPage(2 * i));
+        CHECK(view.saveCurrentPageShortcutBookmark(i));
+    }
+    ldomXPointer place;
+    ldomXPointerEx text(ldomXPointer(view.getDocument()->getRootNode(), 0));
+    while (text.nextVisibleText()) {
+        if (text.getNode()->getText().startsWith(U"This is the exact marker")) {
+            place = ldomXPointer(text.getNode(), 17);
+            break;
+        }
+    }
+    CHECK(!place.isNull());
+    view.goToBookmark(place);
+    reader.requestFullRedraw();
+    wm.update(true);
+
+    const auto pixels = [&] {
+        auto canvas = wm.getScreen()->getCanvas();
+        return std::string(reinterpret_cast<const char *>(canvas->GetScanLine(0)),
+                           canvas->GetRowSize() * canvas->GetHeight());
+    };
+    const auto withoutWarning = pixels();
+    auto *record = view.getCurrentFileHistRecord();
+    CHECK(record && record->getLastPos()->getStartPos() == place.toString());
+    const auto expected = snapshot(*record);
+    const int page = view.getCurPage();
+
+    CHECK(!reader.checkpointState());
+    wm.processPostedEvents();
+    CHECK(reader.needsStateRetry());
+    const auto warning = pixels();
+    CHECK(warning != withoutWarning && !timers.count(save_confirmation_timer));
+    const auto retry = [&] {
+        auto skin = wm.getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        const int lineHeight = readingSaveStatusFont(skin)->getHeight();
+        const int padding = std::max(8, lineHeight / 2);
+        const int x = wm.getScreen()->getWidth() / 2;
+        const int y = wm.getScreen()->getHeight() - 3 * padding - lineHeight / 2;
+        main_handler(EVT_POINTERDOWN, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+        CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == page);
+    };
+
+    nowMs += 6000;
+    retry();
+    CHECK(reader.needsStateRetry() && pixels() == warning && !timers.count(save_confirmation_timer));
+    CHECK(view.getCurrentFileHistRecord()->getLastPos()->getStartPos() == place.toString());
+    CHECK(LVDeleteFile(storage) && LVRenameFile(heldStorage, storage));
+    retry();
+    CHECK(!reader.needsStateRetry() && timers.count(save_confirmation_timer));
+    CHECK(pixels() != warning && pixels() != withoutWarning);
+    CHECK(snapshot(*view.getCurrentFileHistRecord()) == expected);
+    write(expectedFile, expected);
+    timers.erase(save_confirmation_timer);
+    save_confirmation_timer();
+    CHECK(pixels() == withoutWarning);
+    puts("PASS: persistent save warning with the status bar hidden, a blocked Retry save, and confirmation after restored write access");
+}
+
 int main(int argc, char **argv)
 {
-    CHECK(argc == 7);
+    CHECK(argc == 7 || argc == 9);
     InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));
     auto *wm = new CRPocketBookWindowManager(1072, 1448, 8);
@@ -1307,7 +1431,19 @@ int main(int argc, char **argv)
     auto *reader = new TestDictionaryReader(wm, lString32());
     main_win = reader;
     main_win->setRect(wm->getScreen()->getRect());
-    main_win->loadSettings(lString32());
+    if (argc == 9) {
+        const std::string mode(argv[8]);
+        CHECK(mode == "retry-save" || mode == "reopen-after-retry");
+        checkUnsavedProgress(*wm, *reader, Utf8ToUnicode(argv[7]), mode == "reopen-after-retry");
+        return 0;
+    }
+    std::string scratch = std::string(argv[6]) + "-reader-state-XXXXXX";
+    CHECK(mkdtemp(&scratch[0]));
+    const auto state = Utf8ToUnicode(scratch.c_str());
+    const auto settings = state + U"/reader.ini";
+    const auto history = state + U"/history.xml";
+    main_win->loadSettings(settings);
+    CHECK(!main_win->loadHistory(history));
     main_win->getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
     main_win->getDocView()->setCallback(nullptr);
     lString8 book("<FictionBook><body><section>");
@@ -1362,5 +1498,10 @@ int main(int argc, char **argv)
     CHECK(wm->getTopVisibleWindow() == reader);
     checkEpubLandmarks(*wm, *reader, argv[5], argv[6]);
     checkPrintedPages(*wm, *reader);
+    LVDeleteFile(settings);
+    LVDeleteFile(settings + U".bak");
+    LVDeleteFile(history);
+    LVDeleteFile(history + U".bak");
+    CHECK(rmdir(scratch.c_str()) == 0);
     return 0;
 }

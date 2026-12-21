@@ -30,7 +30,8 @@ public:
     virtual lString32 getSubmenuValue() { return _hint; }
 };
 inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef accelerators,
-                               CRGUIAcceleratorTableRef configured,bool hasHelp,bool hasPreviousEdition = false) {
+                               CRGUIAcceleratorTableRef configured,bool hasHelp,bool hasPreviousEdition = false,
+                               bool hasUnsavedProgress = false) {
     CRReaderMenu *root=new CRReaderMenu(wm,NULL,_("Reader menu"),"",accelerators);
     std::set<std::pair<int,int> > used;
     auto add=[&](CRMenu *menu,int command,int parameter,const char *label,const char *hint) {
@@ -42,6 +43,8 @@ inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef 
     add(root,MCMD_BOOKMARK_LIST_GO_MODE,0,_("Bookmarks"),_("Return to a saved place"));
     add(root,MCMD_DICT,0,_("Dictionary"),_("Look up a word"));
     add(root,MCMD_SEARCH,0,_("Search"),_("Find text in this book"));
+    if (hasUnsavedProgress)
+        add(root,PB_CMD_RETRY_HISTORY_SAVE,0,_("Retry save"),_("Reading progress not saved"));
     CRReaderMenu *more=new CRReaderMenu(wm,root,_("More tools"),_("Pages, notes, recent books and help"),accelerators);
     root->addItem(more);
     add(more,MCMD_GO_PAGE,0,_("Go to page"),_("Enter a page number"));
