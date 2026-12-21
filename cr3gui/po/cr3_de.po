@@ -3198,3 +3198,9 @@ msgstr "Seite $1"
 
 msgid "No matching passages."
 msgstr "Keine passenden Textstellen."
+
+msgid "Search Settings"
+msgstr "Einstellungen durchsuchen"
+
+msgid "No matching settings."
+msgstr "Keine passenden Einstellungen."

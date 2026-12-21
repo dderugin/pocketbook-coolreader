@@ -3162,3 +3162,9 @@ msgstr "Lehekülg $1"
 
 msgid "No matching passages."
 msgstr "Sobivaid tekstilõike ei leitud."
+
+msgid "Search Settings"
+msgstr "Otsi seadetest"
+
+msgid "No matching settings."
+msgstr "Sobivaid seadeid ei leitud."

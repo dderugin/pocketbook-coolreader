@@ -3188,3 +3188,9 @@ msgstr "$1 puslapis"
 
 msgid "No matching passages."
 msgstr "Atitinkančių ištraukų nėra."
+
+msgid "Search Settings"
+msgstr "Ieškoti nustatymuose"
+
+msgid "No matching settings."
+msgstr "Atitinkančių nustatymų nerasta."

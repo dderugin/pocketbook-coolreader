@@ -3186,3 +3186,9 @@ msgstr "Página $1"
 
 msgid "No matching passages."
 msgstr "No hay pasajes que coincidan."
+
+msgid "Search Settings"
+msgstr "Buscar en Ajustes"
+
+msgid "No matching settings."
+msgstr "No hay ajustes que coincidan."

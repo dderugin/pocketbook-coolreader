@@ -1063,7 +1063,7 @@ public:
 class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
 {
 public:
-    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch };
+    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch, SettingsSearch };
 private:
     Mode _mode;
     std::function<void(const lString32 &)> _submit;
@@ -1119,6 +1119,7 @@ private:
         const bool preset = _mode == Mode::PresetName;
         const char *title = preset ? _("Preset name") : pageNumber ? "@Page" :
             dictionary ? _("Edit word") :
+            _mode == Mode::SettingsSearch ? _("Search Settings") :
             _mode == Mode::ChapterSearch ? _("Find chapter") : _("Search");
         int flags = pageNumber ? KBD_NUMERIC : 0;
 #ifdef POCKETBOOK_FW6
@@ -1187,6 +1188,13 @@ void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
 }
 
 #ifdef POCKETBOOK_FW6
+void pbOpenSettingsSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                  std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::SettingsSearch,
+                                                      query, std::move(submit)));
+}
+
 void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit)
 {
     wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::PresetName,

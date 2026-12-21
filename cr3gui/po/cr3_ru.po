@@ -3290,3 +3290,9 @@ msgstr "Страница $1"
 
 msgid "No matching passages."
 msgstr "Подходящие отрывки не найдены."
+
+msgid "Search Settings"
+msgstr "Поиск в настройках"
+
+msgid "No matching settings."
+msgstr "Подходящие настройки не найдены."

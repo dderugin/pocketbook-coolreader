@@ -151,6 +151,9 @@ class CRSettingsMenu : public CRFullScreenMenu
                                  item_def_t values[] );
 
         lString32 getStatusText();
+#ifdef POCKETBOOK_FW6
+        void drawTitleBar() override;
+#endif
     public:
         static CRMenu * createFontSizeMenu( CRGUIWindowManager * wm, CRMenu * mainMenu, int *fontSizes,
                                            unsigned sizesCount, const char *imageId, CRPropRef props,
@@ -167,6 +170,9 @@ class CRSettingsMenu : public CRFullScreenMenu
 #endif
                        );
         virtual bool onCommand( int command, int params );
+#ifdef POCKETBOOK_FW6
+        void destroyMenu() override;
+#endif
         virtual ~CRSettingsMenu()
         {
             forcePartialBwUpdates = false;
@@ -183,6 +189,9 @@ class CRSettingsMenu : public CRFullScreenMenu
                                         const char * imageId, const char * propName);
         void createStyleMenuItems( CRMenu * menu, LVFontRef valueFont, const char * prefix );
         int _menuItemId;
+#ifdef POCKETBOOK_FW6
+        CRMenu *_searchMenu = nullptr;
+#endif
 };
 
 void initTapDefaultActions(CRPropRef props);

@@ -3182,3 +3182,9 @@ msgstr "Página $1"
 
 msgid "No matching passages."
 msgstr "Nenhuma passagem correspondente."
+
+msgid "Search Settings"
+msgstr "Pesquisar nas definições"
+
+msgid "No matching settings."
+msgstr "Nenhuma definição correspondente."

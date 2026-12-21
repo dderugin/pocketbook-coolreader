@@ -3200,3 +3200,9 @@ msgstr "Сторінка $1"
 
 msgid "No matching passages."
 msgstr "Відповідних уривків не знайдено."
+
+msgid "Search Settings"
+msgstr "Пошук у налаштуваннях"
+
+msgid "No matching settings."
+msgstr "Відповідних налаштувань не знайдено."

@@ -3179,3 +3179,9 @@ msgstr "Pagina $1"
 
 msgid "No matching passages."
 msgstr "Nessun passaggio corrispondente."
+
+msgid "Search Settings"
+msgstr "Cerca nelle impostazioni"
+
+msgid "No matching settings."
+msgstr "Nessuna impostazione corrispondente."

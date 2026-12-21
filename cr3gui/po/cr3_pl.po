@@ -3173,3 +3173,9 @@ msgstr "Strona $1"
 
 msgid "No matching passages."
 msgstr "Brak pasujących fragmentów."
+
+msgid "Search Settings"
+msgstr "Szukaj w ustawieniach"
+
+msgid "No matching settings."
+msgstr "Brak pasujących ustawień."

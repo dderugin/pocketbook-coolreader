@@ -2478,3 +2478,9 @@ msgstr ""
 
 msgid "No matching passages."
 msgstr ""
+
+msgid "Search Settings"
+msgstr ""
+
+msgid "No matching settings."
+msgstr ""

@@ -1036,6 +1036,34 @@ public:
     }
 };
 
+class CRSettingsSearchButtonSkin : public CRButtonSkin {
+    lUInt32 _ink, _paper;
+public:
+    CRSettingsSearchButtonSkin(lUInt32 ink, lUInt32 paper) : _ink(ink), _paper(paper) {}
+    void drawButton(LVDrawBuf &buf, const lvRect &rect, int flags = ENABLED) override {
+        const lUInt32 ink = flags & PRESSED ? _paper : _ink;
+        const lUInt32 paper = flags & PRESSED ? _ink : _paper;
+        lvRect frame(rect);
+        frame.shrinkBy(lvRect(3,3,3,3));
+        buf.FillRect(frame, paper);
+        buf.DrawFrame(frame, _ink, 1);
+        const int radius = std::max(3, std::min(frame.width(), frame.height()) / 5);
+        const int stroke = std::max(2, radius / 5);
+        const int innerRadius = radius - stroke;
+        const int cx = frame.left + frame.width() / 2 - radius / 3;
+        const int cy = frame.top + frame.height() / 2 - radius / 3;
+        for (int dy = -radius; dy <= radius; ++dy) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                const int distance = dx * dx + dy * dy;
+                if (distance <= radius * radius && distance >= innerRadius * innerRadius)
+                    buf.FillRect(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, ink);
+            }
+        }
+        for (int offset = radius * 2 / 3; offset <= radius * 4 / 3; ++offset)
+            buf.FillRect(cx + offset, cy + offset, cx + offset + stroke, cy + offset + stroke, ink);
+    }
+};
+
 CRMenu *CRMenu::settingsRoot() const {
     const CRMenu *menu = this;
     while (menu->_menu) menu = menu->_menu;
@@ -1101,7 +1129,8 @@ void CRMenu::drawTitleBar() {
 
 void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &context,
                                       LVFontRef titleFont, LVFontRef buttonFont,
-                                      const lString32 &left, const lString32 &right, int rightButton) {
+                                      const lString32 &left, const lString32 &right, int rightButton,
+                                      bool showSettingsSearch) {
     LVDrawBuf &buf = *_wm->getScreen()->getCanvas();
     CRRectSkinRef skin = getSkin()->getTitleSkin();
     lvRect header;
@@ -1126,6 +1155,16 @@ void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &
     if (!_controlsCreated) {
         addControl(new CRSettingsButtonControl(this,back,backSkin,DCMD_BUTTON_PRESSED,BTN_CLOSE));
         addControl(new CRSettingsButtonControl(this,apply,doneSkin,DCMD_BUTTON_PRESSED,rightButton));
+    }
+    if (showSettingsSearch) {
+        lvRect search(back);
+        search.left = back.right + 8;
+        search.right = search.left + search.height();
+        caption.left = search.right + 8;
+        CRButtonSkinRef searchSkin(new CRSettingsSearchButtonSkin(ink, paper));
+        searchSkin->drawButton(buf, search);
+        if (!_controlsCreated)
+            addControl(new CRSettingsButtonControl(this, search, searchSkin, DCMD_BUTTON_PRESSED, BTN_SETTINGS_SEARCH));
     }
     lvRect scope(caption);
     scope.bottom = scope.top + font->getHeight() + 8;

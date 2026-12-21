@@ -3172,3 +3172,9 @@ msgstr "Страница $1"
 
 msgid "No matching passages."
 msgstr "Няма съвпадащи пасажи."
+
+msgid "Search Settings"
+msgstr "Търсене в настройките"
+
+msgid "No matching settings."
+msgstr "Няма съвпадащи настройки."

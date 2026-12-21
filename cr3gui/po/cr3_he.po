@@ -3153,3 +3153,9 @@ msgstr "עמוד $1"
 
 msgid "No matching passages."
 msgstr "לא נמצאו קטעים תואמים."
+
+msgid "Search Settings"
+msgstr "חיפוש בהגדרות"
+
+msgid "No matching settings."
+msgstr "לא נמצאו הגדרות תואמות."

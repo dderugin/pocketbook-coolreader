@@ -3190,3 +3190,9 @@ msgstr "Strana $1"
 
 msgid "No matching passages."
 msgstr "Žádné odpovídající pasáže."
+
+msgid "Search Settings"
+msgstr "Hledat v nastavení"
+
+msgid "No matching settings."
+msgstr "Žádné odpovídající položky nastavení."

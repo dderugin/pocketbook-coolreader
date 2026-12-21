@@ -3123,3 +3123,9 @@ msgstr "第 $1 页"
 
 msgid "No matching passages."
 msgstr "没有匹配的段落。"
+
+msgid "Search Settings"
+msgstr "搜索设置"
+
+msgid "No matching settings."
+msgstr "没有匹配的设置。"

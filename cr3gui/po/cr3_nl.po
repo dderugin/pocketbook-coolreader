@@ -3182,3 +3182,9 @@ msgstr "Pagina $1"
 
 msgid "No matching passages."
 msgstr "Geen overeenkomende passages."
+
+msgid "Search Settings"
+msgstr "Zoeken in instellingen"
+
+msgid "No matching settings."
+msgstr "Geen overeenkomende instellingen."

@@ -19,6 +19,8 @@ bool pbCanRunBackgroundUpdate();
 bool pbCanShowUpdatePrompt();
 void pbRestoreUpdateScreen();
 void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit);
+void pbOpenSettingsSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                  std::function<void(const lString32 &)> submit);
 #endif
 
 #define PB_COMMANDS_START 6200

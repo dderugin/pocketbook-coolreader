@@ -3158,3 +3158,9 @@ msgstr "Sayfa $1"
 
 msgid "No matching passages."
 msgstr "Eşleşen metin bulunamadı."
+
+msgid "Search Settings"
+msgstr "Ayarlarda ara"
+
+msgid "No matching settings."
+msgstr "Eşleşen ayar bulunamadı."

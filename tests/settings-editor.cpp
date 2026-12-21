@@ -5,6 +5,7 @@
 #include "../cr3gui/src/readingpresets.h"
 #include "lvdocviewprops.h"
 #include "lvrend.h"
+#include "cri18n.h"
 #include "testutil.h"
 #include <inkview.h>
 #include <cstdio>
@@ -22,8 +23,13 @@ bool isTaskManagerSupported() { return true; }
 void OTA_scheduleUpdate(const char *) {}
 void OTA_showVersion() {}
 static std::function<void(const lString32 &)> presetKeyboard;
+static std::function<void(const lString32 &)> settingsKeyboard;
 void pbOpenPresetKeyboard(CRGUIWindowManager *, std::function<void(const lString32 &)> submit) {
     presetKeyboard = std::move(submit);
+}
+void pbOpenSettingsSearchKeyboard(CRGUIWindowManager *, const lString32 &,
+                                  std::function<void(const lString32 &)> submit) {
+    settingsKeyboard = std::move(submit);
 }
 CRMenu *pbCreateDictionaryDownloadsMenu(CRMenu *parent,int id) {
     return new CRMenu(parent->getWindowManager(),parent,id,"Dictionaries","",LVFontRef(),LVFontRef());
@@ -154,15 +160,15 @@ static int check(const char *skin,const char *out) {
     CHECK(root->getItems()[6]->getLabel()=="Default reader");
     CHECK(root->getItems()[7]->getLabel()=="Dictionaries");
     CHECK(root->getItems()[8]->getLabel()=="Back up and restore");
-    auto *backup = child(root,8);
+    auto *backup = child(root, 8);
     CHECK(backup->getItems().length()==2);
     CHECK(backup->getItems()[0]->getId()==PB_CMD_EXPORT_READER_BACKUP);
     CHECK(backup->getItems()[1]->getId()==PB_CMD_RESTORE_READER_BACKUP);
     CHECK(root->getItems()[9]->getLabel()=="About & updates");
-    CHECK(child(root,9)->getItems().length()==3);
+    CHECK(child(root, 9)->getItems().length()==3);
     CHECK(!root->settingsChanged());
     CHECK(!staged->getBoolDef(PROP_POCKETBOOK_DICT_TOOLBAR, true));
-    CRMenu *controls = child(root,3);
+    CRMenu *controls = child(root, 3);
     CRMenu *dictionaryToolbar = nullptr;
     for (int i=0;i<controls->getItems().length();++i) {
         if (controls->getItems()[i]->getLabel()=="Dictionary toolbar")
@@ -260,7 +266,7 @@ static int check(const char *skin,const char *out) {
         CHECK(defaults->onSelect() == 1 && checkState(1) == Check::Unchecked);
         CHECK(defaults->onCommand(DCMD_BUTTON_PRESSED, BTN_SETTINGS_DONE));
         CHECK(wm.getTopVisibleWindow() == root && wm.applied == 0);
-        CRMenu *fonts=child(root,0);
+        CRMenu *fonts=child(root, 0);
         CHECK(fonts->getItems().length()==6);
         wm.activateWindow(fonts); wm.update(true,true);
         CHECK(fonts->getPageCount()==1);
@@ -342,11 +348,11 @@ static int check(const char *skin,const char *out) {
     CHECK(wm.applied==0 && wm.getWindowCount()==0);
     staged=LVClonePropsContainer(original);
     root=makeMenu(wm,staged);
-    language=child(root,4);
+    language=child(root, 4);
     CHECK(language->getSubmenuValue() == "Device language");
     CHECK(root->onCommand(MCMD_SELECT_5, 0) && wm.getTopVisibleWindow() == language);
     CHECK(language->onCommand(MCMD_SELECT_5));
-    CRMenu *fonts=child(root,0);wm.activateWindow(fonts);
+    CRMenu *fonts=child(root, 0);wm.activateWindow(fonts);
     fonts->onCommand(DCMD_SETTINGS_STEP,3);
     wm.update(true,true); CHECK(fonts->getTitleRect(header));
     fonts->onTouchEvent(header.right-50,header.top+header.height()/2,CRTOUCH_DOWN);
@@ -404,12 +410,146 @@ static int check(const char *skin,const char *out) {
     puts("PASS: actual grouped settings, portrait/landscape, staged values, pickers, Back, Cancel and Done; long-press reader menu, Settings touch route, retained tools, custom parameters and Read");
     return 0;
 }
+static void checkSettingsSearch(const char *skin, const char *frenchCatalog)
+{
+    for (bool french : {false, true}) {
+        if (french) {
+            auto *translator = new CRMoFileTranslator();
+            CHECK(translator->openMoFile(Utf8ToUnicode(frenchCatalog)));
+            CRI18NTranslator::setTranslator(translator);
+            crCurrentLang = U"fr";
+            CHECK(lString32(_("Line spacing")) == U"Interligne");
+            CHECK(lString32(_("Standby")) == U"Veille");
+            CHECK(lString32(_("Long tap action")) == U"Effet de l'appui long");
+        }
+        for (bool done : {false, true}) {
+            TouchScreen screen;
+            Manager wm(&screen);
+            CHECK(wm.loadSkin(lString32(skin)));
+            auto original = LVCreatePropsContainer();
+            original->setInt(PROP_INTERLINE_SPACE, 100);
+            original->setInt(PROP_DISPLAY_STANDBY, 0);
+            initTapDefaultActions(original);
+            auto staged = LVClonePropsContainer(original);
+            auto *root = makeMenu(wm, staged);
+
+            const auto submitSearch = [](CRMenu *menu, const lString32 &query) {
+                CHECK(menu->onCommand(MCMD_SELECT_1) && bool(settingsKeyboard));
+                auto submit = std::move(settingsKeyboard);
+                submit(query);
+            };
+            wm.update(true, true);
+            lvRect header;
+            CHECK(root->getTitleRect(header));
+            const int searchX = header.left + header.height() * 2 - 12;
+            const int searchY = header.top + header.height() / 2;
+            root->onTouchEvent(searchX, searchY, CRTOUCH_DOWN);
+            root->onTouchEvent(searchX, searchY, CRTOUCH_UP);
+            wm.processPostedEvents();
+            CHECK(bool(settingsKeyboard) && wm.getTopVisibleWindow() == root);
+            auto firstSearch = std::move(settingsKeyboard);
+            firstSearch(U"zzzzno-matchzzzz");
+            auto *results = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+            CHECK(results && results != root && results->getItems().length() == 2);
+            CHECK(results->getItems()[1]->getLabel() == lString32(_("No matching settings.")));
+
+            const auto backTo = [&](CRMenu *destination) {
+                for (int i = 0; wm.getTopVisibleWindow() != destination; ++i) {
+                    CHECK(i < 6);
+                    auto *menu = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+                    CHECK(menu && menu->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+                }
+            };
+            const auto search = [&](const lString32 &query, const char *label, const char *group) {
+                CHECK(wm.getTopVisibleWindow() == results);
+                submitSearch(results, query);
+                CHECK(wm.getTopVisibleWindow() == results && results->settingsRoot() == root);
+                const auto &items = results->getItems();
+                int index = 1;
+                while (index < items.length() && items[index]->getLabel() != lString32(label))
+                    ++index;
+                if (index >= items.length() || items[index]->getSubmenuValue().pos(lString32(group)) < 0) {
+                    std::fprintf(stderr, "Search '%s' expected '%s' in '%s'\n", LCSTR(query), label, group);
+                    for (int i = 1; i < items.length(); ++i)
+                        std::fprintf(stderr, "  '%s' in '%s'\n", LCSTR(items[i]->getLabel()),
+                                     LCSTR(items[i]->getSubmenuValue()));
+                }
+                CHECK(index < items.length() && items[index]->getSubmenuValue().pos(lString32(group)) >= 0);
+                lvRect client;
+                CHECK(results->getClientRect(client));
+                const int x = client.left + client.width() / 2;
+                const int height = results->getItemHeight();
+                const int y = client.top + (height + 1) * index + height / 2;
+                results->onTouchEvent(x, y, CRTOUCH_DOWN);
+                results->onTouchEvent(x, y, CRTOUCH_UP);
+                wm.processPostedEvents();
+                auto *control = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+                CHECK(control && control != results && control->getLabel() == lString32(label) &&
+                      control->settingsRoot() == root);
+                return control;
+            };
+
+            CRMenu *line = search(french ? U"  TERLIG  " : U"  iNe sPa ",
+                                  _("Line spacing"), _("Font & text"));
+            CHECK(line->getPropName() == lString32(PROP_INTERLINE_SPACE));
+            CHECK(line->onCommand(MCMD_SELECT_8));
+            auto *fonts = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+            CHECK(fonts && fonts->getLabel() == lString32(_("Font & text")));
+            CHECK(line->getSubmenuValue() == U"105%" && staged->getIntDef(PROP_INTERLINE_SPACE) == 105);
+            CHECK(fonts->getItems()[fonts->getItems().length() - 1]->isSettingsPreview());
+            wm.update(true, true);
+            CHECK(original->getIntDef(PROP_INTERLINE_SPACE) == 100 && wm.applied == 0);
+            backTo(results);
+
+            CRMenu *standby = search(french ? U"EILL" : U"TANDB",
+                                     _("Standby"), _("Screen & sleep"));
+            CHECK(standby->getPropName() == lString32(PROP_DISPLAY_STANDBY));
+            CHECK(standby->onCommand(MCMD_SELECT_6));
+            CHECK(staged->getIntDef(PROP_DISPLAY_STANDBY) == 5 && original->getIntDef(PROP_DISPLAY_STANDBY) == 0);
+            backTo(results);
+
+            CRMenu *zones = search(french ? U"appui Lo" : U"NG TAP",
+                                   _("Long tap action"), _("Controls"));
+            lvRect zone;
+            CHECK(zones->getClientRect(zone));
+            lvPoint center(zone.left + zone.width() / 2, zone.top + zone.height() / 2);
+            CHECK(zones->onClientTouch(center, CRTOUCH_UP));
+            auto *actions = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+            CHECK(actions && actions != zones && actions->onCommand(MCMD_SELECT_5));
+            auto *tools = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+            CHECK(tools && tools != actions);
+            int toggle = 0;
+            while (toggle < tools->getItems().length() &&
+                   tools->getItems()[toggle]->getPropValue() != U"PB_TOGGLE_TOUCH_INPUT")
+                ++toggle;
+            CHECK(toggle < tools->getItems().length());
+            CHECK(tools->onCommand(MCMD_SELECT_1 + toggle));
+            CHECK(wm.getTopVisibleWindow() == zones && wm.applied == 0);
+            CHECK(staged->getStringDef(PROP_TAP_ZONE_ACTION_LONG "5") == U"PB_TOGGLE_TOUCH_INPUT");
+            CHECK(original->getStringDef(PROP_TAP_ZONE_ACTION_LONG "5") != U"PB_TOGGLE_TOUCH_INPUT");
+            if (done) {
+                CHECK(zones->onCommand(DCMD_BUTTON_PRESSED, BTN_SETTINGS_DONE));
+                CHECK(wm.applied == 1);
+            } else {
+                backTo(root);
+                CHECK(root->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+                CHECK(wm.applied == 0);
+            }
+            CHECK(wm.getWindowCount() == 0);
+        }
+    }
+    CRI18NTranslator::setTranslator(nullptr);
+    crCurrentLang = U"en";
+    puts("PASS: Settings title search in English and French, original controls, staged preview, Done and Cancel");
+}
+
 int main(int argc,char **argv) {
-    CHECK(argc==5);
+    CHECK(argc==6);
     InitFontManager(lString8()); crCurrentLang=lString32("en");
     CHECK(fontMan->RegisterFont(lString8(argv[1])));
     CHECK(fontMan->RegisterFont(lString8(argv[2])));
     int result=check(argv[3],argv[4]);
     if (!result) checkReadingPresetEditor(argv[3], argv[4]);
+    if (!result) checkSettingsSearch(argv[3], argv[5]);
     ShutdownFontManager(); return result;
 }

@@ -3180,3 +3180,9 @@ msgstr "$1. oldal"
 
 msgid "No matching passages."
 msgstr "Nincs egyező szövegrész."
+
+msgid "Search Settings"
+msgstr "Keresés a beállításokban"
+
+msgid "No matching settings."
+msgstr "Nincs egyező beállítás."

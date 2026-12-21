@@ -3183,3 +3183,9 @@ msgstr "Pagina $1"
 
 msgid "No matching passages."
 msgstr "Niciun fragment corespunzător."
+
+msgid "Search Settings"
+msgstr "Caută în setări"
+
+msgid "No matching settings."
+msgstr "Nu s-au găsit setări corespunzătoare."

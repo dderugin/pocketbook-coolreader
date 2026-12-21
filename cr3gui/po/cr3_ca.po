@@ -3212,3 +3212,9 @@ msgstr "Pàgina $1"
 
 msgid "No matching passages."
 msgstr "No hi ha cap passatge coincident."
+
+msgid "Search Settings"
+msgstr "Cerca a la configuració"
+
+msgid "No matching settings."
+msgstr "No hi ha cap ajust coincident."
