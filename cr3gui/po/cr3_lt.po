@@ -3239,3 +3239,24 @@ msgstr "Norėdami importuoti skaitymo eigą, nukopijuokite atsarginę kopiją į
 
 msgid "Reading history changed. Review the import again."
 msgstr "Skaitymo istorija pasikeitė. Dar kartą peržiūrėkite importavimą."
+
+msgid "Recover reading progress"
+msgstr "Atkurti skaitymo eigą"
+
+msgid "Recover progress"
+msgstr "Atkurti eigą"
+
+msgid "Recover"
+msgstr "Atkurti"
+
+msgid "Last reading position"
+msgstr "Paskutinė skaitymo vieta"
+
+msgid "Bookmark"
+msgstr "Žymė"
+
+msgid "Multiple matches"
+msgstr "Keli atitikmenys"
+
+msgid "No match"
+msgstr "Atitikmens nėra"

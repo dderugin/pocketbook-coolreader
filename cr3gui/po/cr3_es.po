@@ -3237,3 +3237,24 @@ msgstr "Copia una copia de seguridad en $1 para importar el progreso."
 
 msgid "Reading history changed. Review the import again."
 msgstr "El historial de lectura ha cambiado. Revisa la importación de nuevo."
+
+msgid "Recover reading progress"
+msgstr "Recuperar el progreso de lectura"
+
+msgid "Recover progress"
+msgstr "Recuperar progreso"
+
+msgid "Recover"
+msgstr "Recuperar"
+
+msgid "Last reading position"
+msgstr "Última posición de lectura"
+
+msgid "Bookmark"
+msgstr "Marcador"
+
+msgid "Multiple matches"
+msgstr "Varias coincidencias"
+
+msgid "No match"
+msgstr "Sin coincidencia"

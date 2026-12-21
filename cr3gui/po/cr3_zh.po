@@ -3174,3 +3174,24 @@ msgstr "请将备份复制到 $1 以导入阅读进度。"
 
 msgid "Reading history changed. Review the import again."
 msgstr "阅读历史已更改，请重新核对导入内容。"
+
+msgid "Recover reading progress"
+msgstr "恢复阅读进度"
+
+msgid "Recover progress"
+msgstr "恢复进度"
+
+msgid "Recover"
+msgstr "恢复"
+
+msgid "Last reading position"
+msgstr "上次阅读位置"
+
+msgid "Bookmark"
+msgstr "书签"
+
+msgid "Multiple matches"
+msgstr "多处匹配"
+
+msgid "No match"
+msgstr "未找到匹配"

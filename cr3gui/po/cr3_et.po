@@ -3213,3 +3213,24 @@ msgstr "Lugemisjärje importimiseks kopeeri varukoopia asukohta $1."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Lugemisajalugu muutus. Vaata import uuesti üle."
+
+msgid "Recover reading progress"
+msgstr "Taasta lugemisjärg"
+
+msgid "Recover progress"
+msgstr "Taasta järg"
+
+msgid "Recover"
+msgstr "Taasta"
+
+msgid "Last reading position"
+msgstr "Viimane lugemiskoht"
+
+msgid "Bookmark"
+msgstr "Järjehoidja"
+
+msgid "Multiple matches"
+msgstr "Mitu vastet"
+
+msgid "No match"
+msgstr "Vaste puudub"

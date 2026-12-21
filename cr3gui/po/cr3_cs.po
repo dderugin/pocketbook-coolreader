@@ -3241,3 +3241,24 @@ msgstr "Zkopírujte zálohu do $1 a importujte postup čtení."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Historie čtení se změnila. Znovu zkontrolujte import."
+
+msgid "Recover reading progress"
+msgstr "Obnovit průběh čtení"
+
+msgid "Recover progress"
+msgstr "Obnovit průběh"
+
+msgid "Recover"
+msgstr "Obnovit"
+
+msgid "Last reading position"
+msgstr "Poslední místo čtení"
+
+msgid "Bookmark"
+msgstr "Záložka"
+
+msgid "Multiple matches"
+msgstr "Více shod"
+
+msgid "No match"
+msgstr "Žádná shoda"

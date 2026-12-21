@@ -59,6 +59,8 @@ protected:
         in_bm,
         in_start_point,
         in_end_point,
+        in_start_context,
+        in_end_context,
         in_header_txt,
         in_selection_txt,
         in_comment_txt,
@@ -134,8 +136,12 @@ public:
             _curr_bookmark = new CRBookmark();
         } else if ( lStr_cmp(tagname, "start-point")==0 && state==in_bm ) {
             state = in_start_point;
+        } else if ( lStr_cmp(tagname, "start-context")==0 && state==in_bm ) {
+            state = in_start_context;
         } else if ( lStr_cmp(tagname, "end-point")==0 && state==in_bm ) {
             state = in_end_point;
+        } else if ( lStr_cmp(tagname, "end-context")==0 && state==in_bm ) {
+            state = in_end_context;
         } else if ( lStr_cmp(tagname, "header-text")==0 && state==in_bm ) {
             state = in_header_txt;
         } else if ( lStr_cmp(tagname, "selection-text")==0 && state==in_bm ) {
@@ -190,7 +196,11 @@ public:
             }
         } else if ( lStr_cmp(tagname, "start-point")==0 && state==in_start_point ) {
             state = in_bm;
+        } else if ( lStr_cmp(tagname, "start-context")==0 && state==in_start_context ) {
+            state = in_bm;
         } else if ( lStr_cmp(tagname, "end-point")==0 && state==in_end_point ) {
+            state = in_bm;
+        } else if ( lStr_cmp(tagname, "end-context")==0 && state==in_end_context ) {
             state = in_bm;
         } else if ( lStr_cmp(tagname, "header-text")==0 && state==in_header_txt ) {
             state = in_bm;
@@ -246,8 +256,14 @@ public:
         CR_UNUSED(flags);
         lString32 txt( text, len );
         switch (state) {
+        case in_start_context:
+            _curr_bookmark->setStartContext( txt );
+            break;
         case in_start_point:
             _curr_bookmark->setStartPos( txt );
+            break;
+        case in_end_context:
+            _curr_bookmark->setEndContext( txt );
             break;
         case in_end_point:
             _curr_bookmark->setEndPos( txt );
@@ -356,6 +372,10 @@ static void putBookmark( LVStream * stream, CRBookmark * bmk )
     putTagValue( stream, 4, "header-text", bmk->getTitleText() );
     putTagValue( stream, 4, "selection-text", bmk->getPosText() );
     putTagValue( stream, 4, "comment-text", bmk->getCommentText() );
+    if (!bmk->getStartContext().empty())
+        putTagValue(stream, 4, "start-context", bmk->getStartContext());
+    if (!bmk->getEndContext().empty())
+        putTagValue(stream, 4, "end-context", bmk->getEndContext());
     putTag(stream, 3, "/bookmark");
 }
 
@@ -420,6 +440,7 @@ CRBookmark * CRFileHistRecord::setShortcutBookmark( int shortcut, ldomXPointer p
         return NULL;
     CRBookmark bookmark(ptr);
     bookmark.setType(bmkt_pos);
+    bookmark.setStartContext(CRBookmark::captureContext(ptr));
     bookmark.setShortcut(shortcut);
     CRBookmark *existing = getShortcutBookmark(shortcut);
     if (existing) {
@@ -600,9 +621,12 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
 	lString32 path;
     splitFName( fpathname, path, name );
     CRBookmark bmk( ptr );
-    //CRLog::trace("Bookmark created");
     int index = findEntry(name, path, (lvsize_t)sz, fingerprint);
-    //CRLog::trace("findEntry exited");
+    auto *previous = index >= 0 ? _records[index]->getLastPos() : nullptr;
+    if (previous && previous->getStartPos() == bmk.getStartPos() && !previous->getStartContext().empty())
+        bmk.setStartContext(previous->getStartContext());
+    else
+        bmk.setStartContext(CRBookmark::captureContext(ptr));
     if ( index>=0 ) {
         makeTop( index );
         _records[0]->setFileName(name);

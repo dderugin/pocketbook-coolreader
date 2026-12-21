@@ -633,6 +633,7 @@ bool V3DocViewWin::loadDocument( lString32 filename )
         previousView->setCallback(nullptr);
         requestFullRedraw();
     }
+    onBookOpened();
     return true;
 }
 
@@ -994,7 +995,7 @@ void V3DocViewWin::showMainMenu()
 {
 #ifdef POCKETBOOK_FW6
     CRMenu *menu=createReaderMenu(_wm,getMenuAccelerators(),
-        _wm->getAccTables().get(lString32("mainMenuItems")),!_helpFile.empty());
+        _wm->getAccTables().get(lString32("mainMenuItems")),!_helpFile.empty(), _docview->previousEdition() != nullptr);
     _wm->activateWindow(menu);
 #else
     lvRect fullRc = _wm->getScreen()->getRect();

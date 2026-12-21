@@ -30,7 +30,7 @@ public:
     virtual lString32 getSubmenuValue() { return _hint; }
 };
 inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef accelerators,
-                               CRGUIAcceleratorTableRef configured,bool hasHelp) {
+                               CRGUIAcceleratorTableRef configured,bool hasHelp,bool hasPreviousEdition = false) {
     CRReaderMenu *root=new CRReaderMenu(wm,NULL,_("Reader menu"),"",accelerators);
     std::set<std::pair<int,int> > used;
     auto add=[&](CRMenu *menu,int command,int parameter,const char *label,const char *hint) {
@@ -46,6 +46,8 @@ inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef 
     root->addItem(more);
     add(more,MCMD_GO_PAGE,0,_("Go to page"),_("Enter a page number"));
     add(more,MCMD_RECENT_BOOK_LIST,0,_("Recent books"),_("Switch to a recently opened book"));
+    if (hasPreviousEdition)
+        add(more,PB_CMD_RECOVER_EDITION,0,_("Recover reading progress"),"");
     add(more,MCMD_CITES_LIST,0,_("Notes and highlights"),_("Review saved passages"));
     add(more,MCMD_CITE,0,_("Select text"),_("Save a passage from this page"));
     add(more,PB_CMD_MAIN_MENU,0,_("PocketBook home"),_("Return to the device library"));

@@ -281,6 +281,29 @@ for shelf, word in [('first', 'River'), ('second', 'Woods'), ('moved', None)]:
             if name.endswith('.xhtml') and b'</body>' in contents:
                 contents = contents.replace(b'</body>', paragraphs.encode() + b'</body>')
             archive.writestr(name, contents)
+edition_fixtures = history_fixtures / 'editions'
+edition_fixtures.mkdir()
+edition_lines = [
+    '<p>The lantern &amp; reading anchor marks an exact intra-paragraph offset.</p>',
+    '<p>The note spans this unique quote, and the rest of the paragraph stays the same.</p>',
+    '<p>This paragraph appears twice in the revised edition.</p>',
+    '<p>This paragraph was removed from the revised edition.</p>',
+]
+for label, lines in (
+        ('original', ['<p>Original opening paragraph.</p>'] + edition_lines),
+        ('revised', ['<p>Opening paragraphs were added in the revised edition.</p>'] * 75
+         + [edition_lines[0], edition_lines[1].replace('spans this', '<strong>spans this</strong>'),
+            edition_lines[2], edition_lines[2]])):
+    body = ''.join(lines)
+    (edition_fixtures / f'{label}.fb2').write_text(migration_xml.replace(
+        '<section><p>First paragraph.</p>', '<section><title><p>Testing recovery</p></title>' + body),
+        encoding='utf-8')
+    with zipfile.ZipFile(epub) as template, zipfile.ZipFile(edition_fixtures / f'{label}.epub', 'w') as archive:
+        for name in template.namelist():
+            contents = template.read(name)
+            if name == 'OPS/chapter.xhtml':
+                contents = contents.replace(b'</body>', body.encode() + b'</body>')
+            archive.writestr(name, contents)
 # A private local CA makes HTTPS checks independent of the public network.
 class TLSHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'

@@ -3249,3 +3249,24 @@ msgstr "Kopieren Sie eine Sicherung nach $1, um den Lesefortschritt zu importier
 
 msgid "Reading history changed. Review the import again."
 msgstr "Der Leseverlauf hat sich geändert. Prüfen Sie den Import erneut."
+
+msgid "Recover reading progress"
+msgstr "Lesefortschritt wiederherstellen"
+
+msgid "Recover progress"
+msgstr "Fortschritt retten"
+
+msgid "Recover"
+msgstr "Wiederherstellen"
+
+msgid "Last reading position"
+msgstr "Letzte Leseposition"
+
+msgid "Bookmark"
+msgstr "Lesezeichen"
+
+msgid "Multiple matches"
+msgstr "Mehrere Treffer"
+
+msgid "No match"
+msgstr "Kein Treffer"

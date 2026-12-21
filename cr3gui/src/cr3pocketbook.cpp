@@ -1385,6 +1385,94 @@ public:
     }
 };
 
+#ifdef POCKETBOOK_FW6
+class CREditionRecoveryItem : public CRMenuItem
+{
+    lString32 _detail;
+
+public:
+    CREditionRecoveryItem(CRMenu *menu, const lString32 &label, const lString32 &detail)
+        : CRMenuItem(menu, 0, label, LVImageSourceRef(), LVFontRef()), _detail(detail) {}
+    lString32 getSubmenuValue() override { return _detail; }
+};
+
+class CREditionRecoveryMenu : public CRFullScreenMenu
+{
+    LVDocView::EditionRecovery _preview;
+    std::function<void(const LVDocView::EditionRecovery &)> _recover;
+    bool _hasMatches = false;
+
+    void drawTitleBar() override
+    {
+        drawReaderHeader(_label, _preview.title, settingsFont(), settingsFont(true), lString32(_("Cancel")),
+                         _hasMatches ? lString32(_("Recover")) : lString32(), BTN_SETTINGS_DONE);
+    }
+
+    bool onItemSelect(int, int) override { return true; }
+
+public:
+    CREditionRecoveryMenu(CRGUIWindowManager *wm, LVDocView &view, LVDocView::EditionRecovery preview,
+                          lvRect rect, std::function<void(const LVDocView::EditionRecovery &)> recover)
+        : CRFullScreenMenu(wm, 0, lString32(_("Recover progress")), 8, rect),
+          _preview(std::move(preview)), _recover(std::move(recover))
+    {
+        setSkinName(lString32("#settings"));
+        enableActionMenu(lString32("CoolReader"), readerUiDpi());
+        setAccelerators(wm->getAccTables().get("menu"));
+        for (auto &entry : _preview.entries) {
+            lString32 label, detail;
+            if (entry.source.getType() == bmkt_lastpos) {
+                label = _("Last reading position");
+            } else {
+                lString32 description = entry.source.getCommentText();
+                if (description.empty())
+                    description = entry.source.getPosText();
+                if (description.empty())
+                    description = entry.source.getTitleText();
+                label = _("Bookmark");
+                if (!description.empty())
+                    label += U" · " + description;
+            }
+            switch (entry.status) {
+            case LVDocView::EditionMatch::Matched: {
+                _hasMatches = true;
+                detail = _("Page $1");
+                detail.replaceParam(1, lString32::itoa(view.getBookmarkPage(entry.start) + 1));
+                const auto chapter = CRBookmark::getChapterName(entry.start);
+                if (!chapter.empty())
+                    detail += U" · " + chapter;
+                break;
+            }
+            case LVDocView::EditionMatch::Ambiguous:
+                detail = _("Multiple matches");
+                break;
+            case LVDocView::EditionMatch::Missing:
+                detail = _("No match");
+                break;
+            }
+            addItem(new CREditionRecoveryItem(this, label, detail));
+        }
+        reconfigure(0);
+    }
+
+    bool onCommand(int command, int params) override
+    {
+        if ((command == DCMD_BUTTON_PRESSED || command == DCMD_BUTTON_PRESSED_LONG) && params == BTN_SETTINGS_DONE) {
+            if (_hasMatches) {
+                auto recover = std::move(_recover);
+                auto preview = std::move(_preview);
+                auto *wm = _wm;
+                closeMenu(0);
+                recover(preview);
+                wm->update(true);
+            }
+            return true;
+        }
+        return CRFullScreenMenu::onCommand(command, params);
+    }
+};
+#endif
+
 class CRPocketBookSearchWindow : public CRSelNavigationDialog
 {
     using Status = LVDocView::PageSearchStatus;
@@ -2930,6 +3018,36 @@ private:
         free(_toc);
         _toc = NULL;
     }
+#ifdef POCKETBOOK_FW6
+    ldomDocument *_editionRecoveryOffer = nullptr;
+
+    void onBookOpened() override
+    {
+        _editionRecoveryOffer = _docview->previousEdition(true) ? _docview->getDocument() : nullptr;
+        if (_editionRecoveryOffer)
+            _wm->postCommand(PB_CMD_RECOVER_EDITION, 1);
+    }
+
+    void showEditionRecovery(bool automatic)
+    {
+        if (automatic) {
+            if (_editionRecoveryOffer != _docview->getDocument())
+                return;
+            _editionRecoveryOffer = nullptr;
+        }
+        auto preview = _docview->previewEditionRecovery();
+        if (preview.entries.empty())
+            return;
+        auto *menu = new CREditionRecoveryMenu(_wm, *_docview, std::move(preview), _wm->getScreen()->getRect(),
+            [this](const LVDocView::EditionRecovery &plan) {
+                if (_docview->applyEditionRecovery(plan)) {
+                    saveHistory(lString32(), false);
+                    requestFullRedraw();
+                }
+            });
+        _wm->activateWindow(menu);
+    }
+#endif
     void onBookSwitched() override
     {
         delete _dictDlg;
@@ -3520,6 +3638,9 @@ public:
             return true;
         case PB_CMD_IMPORT_READER_PROGRESS:
             previewReaderProgressImport();
+            return true;
+        case PB_CMD_RECOVER_EDITION:
+            showEditionRecovery(params != 0);
             return true;
 #endif
         case PB_CMD_UPDATE_WINDOW:

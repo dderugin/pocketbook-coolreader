@@ -128,6 +128,7 @@ protected:
     lString32 _fileName;
     bool _switchingBook = false;
     virtual void onBookSwitched() {}
+    virtual void onBookOpened() {}
 #ifdef POCKETBOOK_FW6
     lString32 _readingPresetFile;
     CRPropRef _baseAppearance, _appliedAppearance;

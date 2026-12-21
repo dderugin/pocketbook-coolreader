@@ -3234,3 +3234,24 @@ msgstr "Copiază o copie de rezervă în $1 pentru a importa progresul."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Istoricul de lectură s-a schimbat. Verifică din nou importul."
+
+msgid "Recover reading progress"
+msgstr "Recuperează progresul de lectură"
+
+msgid "Recover progress"
+msgstr "Recuperează progresul"
+
+msgid "Recover"
+msgstr "Recuperează"
+
+msgid "Last reading position"
+msgstr "Ultima poziție de lectură"
+
+msgid "Bookmark"
+msgstr "Semn de carte"
+
+msgid "Multiple matches"
+msgstr "Mai multe potriviri"
+
+msgid "No match"
+msgstr "Nicio potrivire"

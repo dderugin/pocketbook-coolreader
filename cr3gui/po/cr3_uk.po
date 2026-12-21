@@ -3251,3 +3251,24 @@ msgstr "Скопіюйте резервну копію до $1, щоб імпо�
 
 msgid "Reading history changed. Review the import again."
 msgstr "Історія читання змінилася. Перевірте імпорт ще раз."
+
+msgid "Recover reading progress"
+msgstr "Відновити поступ читання"
+
+msgid "Recover progress"
+msgstr "Відновити поступ"
+
+msgid "Recover"
+msgstr "Відновити"
+
+msgid "Last reading position"
+msgstr "Останнє місце читання"
+
+msgid "Bookmark"
+msgstr "Закладка"
+
+msgid "Multiple matches"
+msgstr "Кілька збігів"
+
+msgid "No match"
+msgstr "Немає збігу"

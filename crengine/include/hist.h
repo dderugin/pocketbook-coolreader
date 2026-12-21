@@ -49,6 +49,8 @@ private:
     lString32 _postext;
     lString32 _titletext;
     lString32 _commenttext;
+    lString32 _startContext;
+    lString32 _endContext;
     time_t    _timestamp;
     int       _page;
 public:
@@ -77,6 +79,8 @@ public:
     , _postext(v._postext)
     , _titletext(v._titletext)
     , _commenttext(v._commenttext)
+    , _startContext(v._startContext)
+    , _endContext(v._endContext)
     , _timestamp(v._timestamp)
     , _page(v._page)
     {
@@ -91,6 +95,8 @@ public:
         _postext = v._postext;
         _titletext = v._titletext;
         _commenttext = v._commenttext;
+        _startContext = v._startContext;
+        _endContext = v._endContext;
         _timestamp = v._timestamp;
         _page = v._page;
         return *this;
@@ -102,6 +108,11 @@ public:
     lString32 getPosText() { return _postext; }
     lString32 getTitleText() { return _titletext; }
     lString32 getCommentText() { return _commenttext; }
+    const lString32 &getStartContext() const { return _startContext; }
+    const lString32 &getEndContext() const { return _endContext; }
+    void setStartContext(const lString32 &value) { _startContext = value; }
+    void setEndContext(const lString32 &value) { _endContext = value; }
+    static lString32 captureContext(ldomXPointer ptr);
     int getShortcut() { return _shortcut; }
     int getType() { return _type; }
     int getPercent() { return _percent; }

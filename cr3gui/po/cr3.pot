@@ -2529,3 +2529,24 @@ msgstr ""
 
 msgid "Reading history changed. Review the import again."
 msgstr ""
+
+msgid "Recover reading progress"
+msgstr ""
+
+msgid "Recover progress"
+msgstr ""
+
+msgid "Recover"
+msgstr ""
+
+msgid "Last reading position"
+msgstr ""
+
+msgid "Bookmark"
+msgstr ""
+
+msgid "Multiple matches"
+msgstr ""
+
+msgid "No match"
+msgstr ""

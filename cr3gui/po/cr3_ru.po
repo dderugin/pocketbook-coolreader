@@ -3341,3 +3341,24 @@ msgstr "Скопируйте резервную копию в $1, чтобы и�
 
 msgid "Reading history changed. Review the import again."
 msgstr "История чтения изменилась. Проверьте импорт ещё раз."
+
+msgid "Recover reading progress"
+msgstr "Восстановить прогресс чтения"
+
+msgid "Recover progress"
+msgstr "Восстановить прогресс"
+
+msgid "Recover"
+msgstr "Восстановить"
+
+msgid "Last reading position"
+msgstr "Последнее место чтения"
+
+msgid "Bookmark"
+msgstr "Закладка"
+
+msgid "Multiple matches"
+msgstr "Несколько совпадений"
+
+msgid "No match"
+msgstr "Нет совпадения"

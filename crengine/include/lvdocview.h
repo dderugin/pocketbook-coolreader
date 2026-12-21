@@ -1091,6 +1091,23 @@ public:
     /// restore last file position
     void restorePosition();
 
+    enum class EditionMatch { Missing, Ambiguous, Matched };
+    struct EditionRecoveryEntry {
+        CRBookmark source;
+        EditionMatch status = EditionMatch::Missing;
+        ldomXPointer start;
+        ldomXPointer end;
+    };
+    struct EditionRecovery {
+        ldomDocument *document = nullptr;
+        lString32 title;
+        std::vector<EditionRecoveryEntry> entries;
+    };
+
+    CRFileHistRecord *previousEdition(bool onlyForNewEdition = false);
+    EditionRecovery previewEditionRecovery();
+    bool applyEditionRecovery(const EditionRecovery &preview);
+
 #ifdef ORIGINAL_FILENAME_PATCH
     void setOriginalFilename( const lString32 & fn ) {
         m_originalFilename = fn;

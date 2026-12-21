@@ -4576,11 +4576,314 @@ void LVDocView::restorePosition() {
 		_posBookmark = pos; //getBookmark();
 		_posIsSet = false;
         updateBookMarksRanges();
+        // Upgrade bookmarks while their original document is still available.
+        if (m_doc_format == doc_format_epub || m_doc_format == doc_format_fb2) {
+            auto *record = m_hist.getRecord(fn, m_filesize, m_historyFingerprint);
+            auto &bookmarks = record->getBookmarks();
+            for (int i = 0; i < bookmarks.length(); ++i) {
+                auto *bookmark = bookmarks[i];
+                if (bookmark->getStartContext().empty())
+                    bookmark->setStartContext(CRBookmark::captureContext(m_doc->createXPointer(bookmark->getStartPos())));
+                if (bookmark->getEndContext().empty() && !bookmark->getEndPos().empty())
+                    bookmark->setEndContext(CRBookmark::captureContext(m_doc->createXPointer(bookmark->getEndPos())));
+            }
+        }
 	} else {
 		CRLog::info(
 				"LVDocView::restorePosition() - last position not found for file %s, size %d",
 				UnicodeToUtf8(m_filename).c_str(), (int) m_filesize);
 	}
+}
+
+namespace {
+
+struct EditionText {
+    lString32 text;
+    std::vector<int> offsets;
+
+    explicit EditionText(const lString32 &source)
+    {
+        for (int i = 0; i < source.length(); ++i) {
+            const lChar32 ch = source[i];
+            const bool space = ch <= U' ' || ch == U'\u00a0' || ch == U'\u202f' ||
+                               ch == U'\ufffe' || ch == U'\uffff';
+            if (space && (text.empty() || text.lastChar() == U' '))
+                continue;
+            text.append(1, space ? U' ' : ch);
+            offsets.push_back(i);
+        }
+        if (!text.empty() && text.lastChar() == U' ') {
+            text.erase(text.length() - 1, 1);
+            offsets.pop_back();
+        }
+        offsets.push_back(source.length());
+    }
+};
+
+// Text in one rendered block can span several nodes because of inline markup.
+struct EditionParagraph {
+    lString32 text;
+    std::vector<std::pair<ldomNode *, int>> nodes;
+
+    explicit EditionParagraph(ldomXPointerEx &ptr)
+    {
+        const auto *block = ptr.getThisBlockNode();
+        do {
+            nodes.emplace_back(ptr.getNode(), text.length());
+            text += ptr.getNode()->getText();
+            if (!ptr.nextVisibleText()) {
+                ptr = ldomXPointerEx();
+                break;
+            }
+        } while (block && ptr.getThisBlockNode() == block);
+    }
+
+    int offsetOf(const ldomXPointer &target) const
+    {
+        for (const auto &node : nodes)
+            if (node.first == target.getNode())
+                return node.second + std::max(0, target.getOffset());
+        return 0;
+    }
+
+    ldomXPointer pointerAt(int offset, bool end) const
+    {
+        auto node = nodes.begin();
+        for (auto next = node + 1; next != nodes.end(); ++next) {
+            if (next->second > offset || (end && next->second == offset))
+                break;
+            node = next;
+        }
+        return ldomXPointer(node->first, offset - node->second);
+    }
+};
+
+struct EditionAnchor {
+    lString32 quote;
+    lString32 chapter;
+    int offset = 0;
+    int count = 0;
+    int chapterCount = 0;
+    ldomXPointer first;
+    ldomXPointer chapterMatch;
+
+    EditionAnchor(const lString32 &context, const lString32 &heading) : chapter(heading)
+    {
+        const int separator = context.pos(U'|');
+        if (separator <= 0 || !context.substr(0, separator).atoi(offset))
+            return;
+        quote = context.substr(separator + 1);
+        if (quote.length() < 8 || offset < 0 || offset > quote.length())
+            quote.clear();
+    }
+
+    LVDocView::EditionMatch status() const
+    {
+        if (count == 1 || chapterCount == 1)
+            return LVDocView::EditionMatch::Matched;
+        return count ? LVDocView::EditionMatch::Ambiguous : LVDocView::EditionMatch::Missing;
+    }
+
+    ldomXPointer match() const { return count == 1 ? first : chapterMatch; }
+};
+
+} // namespace
+
+lString32 CRBookmark::captureContext(ldomXPointer ptr)
+{
+    if (ptr.isNull())
+        return lString32();
+    ldomXPointerEx text(ptr);
+    if (!text.isText() && !text.nextVisibleText())
+        return lString32();
+    const ldomXPointer target = text.getNode() == ptr.getNode() ? ptr : ldomXPointer(text.getNode(), 0);
+    if (text.getThisBlockNode()) {
+        while (text.prevVisibleText(true)) {}
+    }
+    EditionParagraph paragraph(text);
+    EditionText normalized(paragraph.text);
+    const int original = paragraph.offsetOf(target);
+    const auto offset = std::lower_bound(normalized.offsets.begin(), normalized.offsets.end(), original);
+    const int position = std::min(static_cast<int>(offset - normalized.offsets.begin()), normalized.text.length());
+    const int start = std::max(0, position - 32);
+    const int end = std::min(normalized.text.length(), position + 64);
+    // Keep leading/trailing whitespace out of serialized quotes.
+    int first = start;
+    int last = end;
+    while (first < last && normalized.text[first] == U' ')
+        ++first;
+    while (last > first && normalized.text[last - 1] == U' ')
+        --last;
+    if (last - first < 8)
+        return lString32();
+    return lString32::itoa(std::max(0, std::min(position, last) - first)) + U"|" + normalized.text.substr(first, last - first);
+}
+
+CRFileHistRecord *LVDocView::previousEdition(bool onlyForNewEdition)
+{
+    if ((m_doc_format != doc_format_epub && m_doc_format != doc_format_fb2) ||
+            m_filename.empty() || m_historyFingerprint.empty())
+        return nullptr;
+    lString32 path = m_filename;
+#ifdef ORIGINAL_FILENAME_PATCH
+    if (!m_originalFilename.empty())
+        path = m_originalFilename;
+#endif
+    if (onlyForNewEdition && m_hist.getRecord(path, m_filesize, m_historyFingerprint))
+        return nullptr;
+    const auto &records = m_hist.getRecords();
+    for (int i = 0; i < records.length(); ++i) {
+        auto *record = records[i];
+        if (record->getFilePathName() == path &&
+                !record->getFingerprint().empty() && record->getFingerprint() != m_historyFingerprint &&
+                (record->getLastPos()->isValid() || records[i]->getBookmarks().length()))
+            return record;
+    }
+    return nullptr;
+}
+
+LVDocView::EditionRecovery LVDocView::previewEditionRecovery()
+{
+    EditionRecovery preview;
+    auto *old = previousEdition();
+    if (!old)
+        return preview;
+    checkRender();
+    preview.document = m_doc;
+    preview.title = old->getTitle();
+    std::vector<EditionAnchor> anchors;
+    bool hasQuotes = false;
+    auto add = [&](CRBookmark &bookmark) {
+        if (!bookmark.isValid())
+            return;
+        preview.entries.push_back({bookmark, EditionMatch::Missing, {}, {}});
+        lString32 start = bookmark.getStartContext();
+        lString32 end = bookmark.getEndContext();
+        // Legacy annotations already have the exact selected text. Use it
+        // only if the entire selection can be located together.
+        if (start.empty() && end.empty() && !bookmark.getEndPos().empty()) {
+            EditionText selection(bookmark.getPosText());
+            if (selection.text.length() >= 12) {
+                start = U"0|" + selection.text;
+                end = lString32::itoa(selection.text.length()) + U"|" + selection.text;
+            }
+        } else if (start.empty() && bookmark.getType() == bmkt_pos && bookmark.getPosText().startsWith(U"...")) {
+            // Older page bookmarks prefix text taken from an interior offset with an ellipsis.
+            EditionText selection(bookmark.getPosText().substr(3));
+            if (selection.text.length() >= 12)
+                start = U"0|" + selection.text.substr(0, 64);
+        }
+        anchors.emplace_back(start, bookmark.getTitleText());
+        anchors.emplace_back(end, bookmark.getTitleText());
+        hasQuotes = hasQuotes || !anchors[anchors.size() - 2].quote.empty() || !anchors.back().quote.empty();
+    };
+    add(*old->getLastPos());
+    const auto &bookmarks = old->getBookmarks();
+    for (int i = 0; i < bookmarks.length(); ++i)
+        add(*bookmarks[i]);
+    if (!hasQuotes)
+        return preview;
+
+    ldomXPointerEx ptr(ldomXPointer(m_doc->getRootNode(), 0));
+    if (!ptr.nextVisibleText())
+        return preview;
+    while (ptr.isText()) {
+        EditionParagraph paragraph(ptr);
+        EditionText candidate(paragraph.text);
+        for (size_t i = 0; i < anchors.size(); ++i) {
+            auto &anchor = anchors[i];
+            if (anchor.quote.empty() || (anchor.count >= 2 &&
+                    (anchor.chapter.empty() || anchor.chapterCount >= 2)))
+                continue;
+            int at = candidate.text.pos(anchor.quote);
+            while (at >= 0) {
+                const int offset = candidate.offsets[at + anchor.offset];
+                const auto match = paragraph.pointerAt(offset, i % 2 != 0);
+                if (anchor.count++ == 0)
+                    anchor.first = match;
+                if (!anchor.chapter.empty()) {
+                    const auto heading = CRBookmark::getChapterName(match);
+                    if (anchor.chapter == heading && anchor.chapterCount++ == 0)
+                        anchor.chapterMatch = match;
+                }
+                if (anchor.count >= 2 && (anchor.chapter.empty() || anchor.chapterCount >= 2))
+                    break;
+                at = candidate.text.pos(anchor.quote, at + 1);
+            }
+        }
+    }
+
+    for (size_t i = 0; i < preview.entries.size(); ++i) {
+        auto &entry = preview.entries[i];
+        const auto &start = anchors[i * 2];
+        const auto &end = anchors[i * 2 + 1];
+        const bool range = !entry.source.getEndPos().empty();
+        if (start.status() == EditionMatch::Missing || (range && end.status() == EditionMatch::Missing))
+            continue;
+        if (start.status() == EditionMatch::Ambiguous || (range && end.status() == EditionMatch::Ambiguous)) {
+            entry.status = EditionMatch::Ambiguous;
+            continue;
+        }
+        if (range) {
+            ldomXRange selection(start.match(), end.match());
+            if (selection.getStart().compare(selection.getEnd()) >= 0 ||
+                    EditionText(selection.getRangeText()).text != EditionText(entry.source.getPosText()).text)
+                continue;
+            entry.end = end.match();
+        }
+        entry.start = start.match();
+        entry.status = EditionMatch::Matched;
+    }
+    return preview;
+}
+
+bool LVDocView::applyEditionRecovery(const EditionRecovery &preview)
+{
+    if (!preview.document || preview.document != m_doc)
+        return false;
+    CRFileHistRecord *record = nullptr;
+    for (const auto &entry : preview.entries) {
+        if (entry.status != EditionMatch::Matched)
+            continue;
+        if (!record)
+            record = getCurrentFileHistRecord();
+        if (!record)
+            return false;
+        CRBookmark recovered(entry.source);
+        if (recovered.getType() == bmkt_lastpos) {
+            goToBookmark(entry.start);
+            continue;
+        }
+        ldomXPointer start = entry.start, end = entry.end;
+        recovered.setStartPos(start.toString());
+        recovered.setEndPos(end.isNull() ? lString32() : end.toString());
+        recovered.setStartContext(CRBookmark::captureContext(entry.start));
+        recovered.setEndContext(CRBookmark::captureContext(entry.end));
+        recovered.setTitleText(CRBookmark::getChapterName(entry.start));
+        recovered.setPercent(CRBookmark(entry.start).getPercent());
+        recovered.setBookmarkPage(getBookmarkPage(entry.start));
+        auto &bookmarks = record->getBookmarks();
+        bool duplicate = false;
+        for (int i = 0; i < bookmarks.length(); ++i) {
+            auto *bookmark = bookmarks[i];
+            if (bookmark->getType() == recovered.getType() && bookmark->getStartPos() == recovered.getStartPos() &&
+                    bookmark->getEndPos() == recovered.getEndPos() && bookmark->getCommentText() == recovered.getCommentText()) {
+                duplicate = true;
+                break;
+            }
+        }
+        if (duplicate)
+            continue;
+        if (recovered.getShortcut() > 0 && record->getShortcutBookmark(recovered.getShortcut()))
+            recovered.setShortcut(std::max(0, record->getFirstFreeShortcutBookmark()));
+        bookmarks.add(new CRBookmark(recovered));
+    }
+    if (!record)
+        return false;
+    savePosition();
+    updateBookMarksRanges();
+    clearImageCache();
+    return true;
 }
 
 static void FileToArcProps(CRPropRef props) {
@@ -6390,8 +6693,11 @@ CRBookmark * LVDocView::saveRangeBookmark(ldomXRange & range, bmk_type type,
 	CRBookmark * bmk = new CRBookmark();
 	bmk->setType(type);
 	bmk->setStartPos(range.getStart().toString());
-	if (!range.getEnd().isNull())
-		bmk->setEndPos(range.getEnd().toString());
+    bmk->setStartContext(CRBookmark::captureContext(range.getStart()));
+    if (!range.getEnd().isNull()) {
+        bmk->setEndPos(range.getEnd().toString());
+        bmk->setEndContext(CRBookmark::captureContext(range.getEnd()));
+    }
 	int p = range.getStart().toPoint().y;
 	int fh = m_doc->getFullHeight();
 	int percent = fh > 0 ? (int) (p * (lInt64) 10000 / fh) : 0;
@@ -6715,6 +7021,7 @@ CRBookmark * LVDocView::saveCurrentPageBookmark(lString32 comment) {
 	lString32 titleText;
 	lString32 posText;
 	bm->setType(bmkt_pos);
+    bm->setStartContext(CRBookmark::captureContext(p));
 	if (getBookmarkPosText(p, titleText, posText)) {
 		bm->setTitleText(titleText);
 		bm->setPosText(posText);

@@ -3233,3 +3233,24 @@ msgstr "Kopieer een back-up naar $1 om de leesvoortgang te importeren."
 
 msgid "Reading history changed. Review the import again."
 msgstr "De leesgeschiedenis is gewijzigd. Controleer de import opnieuw."
+
+msgid "Recover reading progress"
+msgstr "Leesvoortgang herstellen"
+
+msgid "Recover progress"
+msgstr "Voortgang herstellen"
+
+msgid "Recover"
+msgstr "Herstellen"
+
+msgid "Last reading position"
+msgstr "Laatste leespositie"
+
+msgid "Bookmark"
+msgstr "Bladwijzer"
+
+msgid "Multiple matches"
+msgstr "Meerdere overeenkomsten"
+
+msgid "No match"
+msgstr "Geen overeenkomst"

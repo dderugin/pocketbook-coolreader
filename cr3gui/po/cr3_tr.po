@@ -3209,3 +3209,24 @@ msgstr "İlerlemeyi içe aktarmak için bir yedeği $1 konumuna kopyalayın."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Okuma geçmişi değişti. İçe aktarmayı yeniden gözden geçirin."
+
+msgid "Recover reading progress"
+msgstr "Okuma ilerlemesini kurtar"
+
+msgid "Recover progress"
+msgstr "İlerlemeyi kurtar"
+
+msgid "Recover"
+msgstr "Kurtar"
+
+msgid "Last reading position"
+msgstr "Son okuma konumu"
+
+msgid "Bookmark"
+msgstr "Yer imi"
+
+msgid "Multiple matches"
+msgstr "Birden çok eşleşme"
+
+msgid "No match"
+msgstr "Eşleşme yok"

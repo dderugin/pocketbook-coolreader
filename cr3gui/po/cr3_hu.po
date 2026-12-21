@@ -3231,3 +3231,24 @@ msgstr "Az importáláshoz másolja a biztonsági mentést ide: $1."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Az olvasási előzmények megváltoztak. Ellenőrizze újra az importálást."
+
+msgid "Recover reading progress"
+msgstr "Olvasási haladás visszaállítása"
+
+msgid "Recover progress"
+msgstr "Haladás visszaállítása"
+
+msgid "Recover"
+msgstr "Visszaállítás"
+
+msgid "Last reading position"
+msgstr "Utolsó olvasási hely"
+
+msgid "Bookmark"
+msgstr "Könyvjelző"
+
+msgid "Multiple matches"
+msgstr "Több találat"
+
+msgid "No match"
+msgstr "Nincs találat"

@@ -3223,3 +3223,24 @@ msgstr "Копирайте архив в $1, за да импортирате н
 
 msgid "Reading history changed. Review the import again."
 msgstr "Историята на четене се промени. Прегледайте импортирането отново."
+
+msgid "Recover reading progress"
+msgstr "Възстановяване на напредъка"
+
+msgid "Recover progress"
+msgstr "Възстановяване"
+
+msgid "Recover"
+msgstr "Възстанови"
+
+msgid "Last reading position"
+msgstr "Последно място на четене"
+
+msgid "Bookmark"
+msgstr "Отметка"
+
+msgid "Multiple matches"
+msgstr "Няколко съвпадения"
+
+msgid "No match"
+msgstr "Няма съвпадение"

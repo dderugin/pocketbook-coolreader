@@ -3224,3 +3224,24 @@ msgstr "Aby zaimportować postęp czytania, skopiuj kopię zapasową do $1."
 
 msgid "Reading history changed. Review the import again."
 msgstr "Historia czytania uległa zmianie. Sprawdź import ponownie."
+
+msgid "Recover reading progress"
+msgstr "Odzyskaj postęp czytania"
+
+msgid "Recover progress"
+msgstr "Odzyskaj postęp"
+
+msgid "Recover"
+msgstr "Odzyskaj"
+
+msgid "Last reading position"
+msgstr "Ostatnie miejsce czytania"
+
+msgid "Bookmark"
+msgstr "Zakładka"
+
+msgid "Multiple matches"
+msgstr "Wiele dopasowań"
+
+msgid "No match"
+msgstr "Brak dopasowania"

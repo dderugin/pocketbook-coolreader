@@ -3204,3 +3204,24 @@ msgstr "כדי לייבא התקדמות, יש להעתיק גיבוי אל $1."
 
 msgid "Reading history changed. Review the import again."
 msgstr "היסטוריית הקריאה השתנתה. יש לבדוק שוב את הייבוא."
+
+msgid "Recover reading progress"
+msgstr "שחזור התקדמות הקריאה"
+
+msgid "Recover progress"
+msgstr "שחזור התקדמות"
+
+msgid "Recover"
+msgstr "שחזור"
+
+msgid "Last reading position"
+msgstr "מיקום הקריאה האחרון"
+
+msgid "Bookmark"
+msgstr "סימנייה"
+
+msgid "Multiple matches"
+msgstr "כמה התאמות"
+
+msgid "No match"
+msgstr "אין התאמה"

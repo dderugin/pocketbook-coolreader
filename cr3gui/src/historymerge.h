@@ -70,12 +70,32 @@ inline bool sameSlot(CRBookmark &a, CRBookmark &b)
            a.getEndPos() == b.getEndPos() && a.getTimestamp() == b.getTimestamp();
 }
 
-inline bool sameBookmark(CRBookmark &a, CRBookmark &b)
+inline bool sameBookmarkData(CRBookmark &a, CRBookmark &b)
 {
     return sameSlot(a, b) && a.getStartPos() == b.getStartPos() &&
            a.getEndPos() == b.getEndPos() && a.getCommentText() == b.getCommentText() &&
            a.getTitleText() == b.getTitleText() && a.getPosText() == b.getPosText() &&
            a.getPercent() == b.getPercent() && a.getBookmarkPage() == b.getBookmarkPage();
+}
+
+inline bool sameBookmark(CRBookmark &a, CRBookmark &b)
+{
+    return sameBookmarkData(a, b) && a.getStartContext() == b.getStartContext() &&
+           a.getEndContext() == b.getEndContext();
+}
+
+inline bool fillBookmarkContext(CRBookmark &to, CRBookmark &from)
+{
+    bool changed = false;
+    if (to.getStartPos() == from.getStartPos() && to.getStartContext().empty() && !from.getStartContext().empty()) {
+        to.setStartContext(from.getStartContext());
+        changed = true;
+    }
+    if (to.getEndPos() == from.getEndPos() && to.getEndContext().empty() && !from.getEndContext().empty()) {
+        to.setEndContext(from.getEndContext());
+        changed = true;
+    }
+    return changed;
 }
 
 inline bool samePosition(CRFileHistRecord &a, CRFileHistRecord &b)
@@ -136,8 +156,15 @@ inline bool mergeBookmarks(const Bookmarks &base, const Bookmarks &local, Bookma
             remove[to] = true;
             changed = true;
         } else if (!sameBookmark(*base[i], *local[from]) && !sameBookmark(*latest[to], *local[from])) {
-            latest.set(to, new CRBookmark(*local[from]));
-            changed = true;
+            if (sameBookmarkData(*base[i], *local[from])) {
+                // Filling recovery text can race with a user edit to the note.
+                changed = fillBookmarkContext(*latest[to], *local[from]) || changed;
+            } else {
+                auto *updated = new CRBookmark(*local[from]);
+                fillBookmarkContext(*updated, *latest[to]);
+                latest.set(to, updated);
+                changed = true;
+            }
         }
     }
     for (int i = 0; i < local.length(); ++i) {
@@ -210,10 +237,12 @@ inline bool merge(CRFileHist &base, CRFileHist &local, CRFileHist &latest, bool 
         auto *before = baseline.find(book);
         const bool positionChanged = !before || !samePosition(*before, book);
         const bool bookmarksChanged = !before || !sameBookmarks(*before, book);
+        const bool contextAdded = !book.getLastPos()->getStartContext().empty() &&
+                                  (!before || before->getLastPos()->getStartContext().empty());
         const bool versionChanged = before && before->getDOMversion() != book.getDOMversion();
         const bool metadataChanged = !before || !sameMetadata(*before, book);
         const bool opened = i == 0 && before && before != beforeBooks[0];
-        if (!positionChanged && !bookmarksChanged && !versionChanged && !metadataChanged && !opened)
+        if (!positionChanged && !contextAdded && !bookmarksChanged && !versionChanged && !metadataChanged && !opened)
             continue;
         auto *disk = latest.getRecord(book.getFilePathName(), book.getFileSize(), book.getFingerprint());
         if (!disk) {
@@ -241,6 +270,10 @@ inline bool merge(CRFileHist &base, CRFileHist &local, CRFileHist &latest, bool 
         } else {
             if (positionChanged && !samePosition(*disk, book)) {
                 disk->setLastPos(book.getLastPos()); // Last committed move wins.
+                updated = true;
+            }
+            if (contextAdded && samePosition(*disk, book) && disk->getLastPos()->getStartContext().empty()) {
+                disk->getLastPos()->setStartContext(book.getLastPos()->getStartContext());
                 updated = true;
             }
             if (bookmarksChanged) {

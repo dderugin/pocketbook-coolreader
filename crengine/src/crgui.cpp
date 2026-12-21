@@ -1151,10 +1151,13 @@ void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &
     caption.left += width + 8; caption.right -= width + 8;
     CRButtonSkinRef backSkin(new CRSettingsTextButtonSkin(font,left,ink,paper));
     CRButtonSkinRef doneSkin(new CRSettingsTextButtonSkin(font,done,ink,paper,true));
-    backSkin->drawButton(buf,back); doneSkin->drawButton(buf,apply);
+    backSkin->drawButton(buf,back);
+    if (!done.empty())
+        doneSkin->drawButton(buf,apply);
     if (!_controlsCreated) {
         addControl(new CRSettingsButtonControl(this,back,backSkin,DCMD_BUTTON_PRESSED,BTN_CLOSE));
-        addControl(new CRSettingsButtonControl(this,apply,doneSkin,DCMD_BUTTON_PRESSED,rightButton));
+        if (!done.empty())
+            addControl(new CRSettingsButtonControl(this,apply,doneSkin,DCMD_BUTTON_PRESSED,rightButton));
     }
     if (showSettingsSearch) {
         lvRect search(back);

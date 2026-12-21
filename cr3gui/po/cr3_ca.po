@@ -3263,3 +3263,24 @@ msgstr "Copia una còpia de seguretat a $1 per importar el progrés."
 
 msgid "Reading history changed. Review the import again."
 msgstr "L’historial de lectura ha canviat. Torna a revisar la importació."
+
+msgid "Recover reading progress"
+msgstr "Recupera el progrés de lectura"
+
+msgid "Recover progress"
+msgstr "Recupera el progrés"
+
+msgid "Recover"
+msgstr "Recupera"
+
+msgid "Last reading position"
+msgstr "Última posició de lectura"
+
+msgid "Bookmark"
+msgstr "Marcador"
+
+msgid "Multiple matches"
+msgstr "Diverses coincidències"
+
+msgid "No match"
+msgstr "Cap coincidència"
