@@ -3251,3 +3251,6 @@ msgstr "Più corrispondenze"
 
 msgid "No match"
 msgstr "Nessuna corrispondenza"
+
+msgid "Landmarks"
+msgstr "Punti di riferimento"

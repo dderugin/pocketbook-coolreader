@@ -3362,3 +3362,6 @@ msgstr "Несколько совпадений"
 
 msgid "No match"
 msgstr "Нет совпадения"
+
+msgid "Landmarks"
+msgstr "Ориентиры"

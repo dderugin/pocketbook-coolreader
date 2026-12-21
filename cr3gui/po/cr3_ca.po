@@ -3284,3 +3284,6 @@ msgstr "Diverses coincidències"
 
 msgid "No match"
 msgstr "Cap coincidència"
+
+msgid "Landmarks"
+msgstr "Punts de referència"

@@ -232,6 +232,42 @@ with zipfile.ZipFile(epub) as original, zipfile.ZipFile(search_epub, 'w', zipfil
             body += '<p>Search beacon at the end.</p>'
         book.writestr(f'OPS/search{i}.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml">'
                       f'<head><title>Chapter {i + 1}</title></head><body>{body}</body></html>')
+landmarks_epub = out / 'landmarks.epub'
+landmarks_cache = out / 'landmarks-cache'
+shutil.rmtree(landmarks_cache, ignore_errors=True)
+with zipfile.ZipFile(epub) as original, zipfile.ZipFile(landmarks_epub, 'w') as book:
+    book.writestr('mimetype', original.read('mimetype'))
+    book.writestr('META-INF/container.xml', original.read('META-INF/container.xml'))
+    book.writestr('OPS/content.opf', '''<package version="3.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <dc:title>Landmark regression</dc:title><dc:language>en</dc:language>
+            <dc:identifier id="id">landmark-regression</dc:identifier>
+            <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+        </metadata>
+        <manifest><item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
+            <item id="text" href="text.xhtml" media-type="application/xhtml+xml"/>
+            <item id="reference" href="reference.xhtml" media-type="application/xhtml+xml"/></manifest>
+        <spine><itemref idref="text"/><itemref idref="reference"/></spine></package>''')
+    html = ('<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'
+            '<head><title>Landmark regression</title></head><body>{}</body></html>')
+    book.writestr('OPS/nav.xhtml', html.format('''
+        <nav epub:type="toc"><ol>
+            <li><a href="text.xhtml#one">Chapter One</a></li>
+            <li><a href="text.xhtml#two">Chapter Two</a></li>
+        </ol></nav>
+        <nav epub:type="landmarks" hidden="hidden"><ol>
+            <li><a epub:type="bodymatter" href="text.xhtml#start">Start reading</a></li>
+            <li><a epub:type="glossary" href="reference.xhtml#glossary">Glossary</a></li>
+            <li><a epub:type="index" href="reference.xhtml#index">Index</a></li>
+            <li><a epub:type="appendix" href="reference.xhtml#absent">Broken landmark</a></li>
+        </ol></nav>'''))
+    padding = '<p>Several sentences fill the page so pagination changes with the font size.</p>' * 155
+    book.writestr('OPS/text.xhtml', html.format(
+        '<h1 id="one">Chapter One heading</h1>' + padding + '<h2 id="start">Start of main text</h2>'
+        '<p>The first landmark appears inside Chapter One.</p><h1 id="two">Chapter Two heading</h1>' + padding))
+    book.writestr('OPS/reference.xhtml', html.format(
+        '<h1 id="glossary">Glossary target heading</h1>' + padding +
+        '<h1 id="index">Index target heading</h1><p>The index is at the end of the book.</p>'))
 # Content sniffing and archive member order must agree with the FB2 association.
 fb2_fixtures = out / 'fb2-regressions'
 fb2_fixtures.mkdir(exist_ok=True)
@@ -393,7 +429,7 @@ for name, sources, engine, arguments in [
     ('settings-editor', ['tests/settings-editor.cpp', 'cr3gui/src/settings.cpp', 'cr3gui/src/fsmenu.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/fr/LC_MESSAGES/cr3.mo']),
     ('file-associations', ['tests/file-associations.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [out]),
     ('reader-screens', ['tests/reader-screens.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', build / 'i18n/ru/LC_MESSAGES/cr3.mo', out]),
-    ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter]),
+    ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter, landmarks_epub, landmarks_cache]),
     ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin']),
     ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),

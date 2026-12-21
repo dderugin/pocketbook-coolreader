@@ -3254,3 +3254,6 @@ msgstr "Várias correspondências"
 
 msgid "No match"
 msgstr "Sem correspondência"
+
+msgid "Landmarks"
+msgstr "Pontos de referência"

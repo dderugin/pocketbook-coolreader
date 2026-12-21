@@ -1003,11 +1003,15 @@ static void settingsText(LVDrawBuf &buf, lvRect rc, lString32 text, LVFontRef fo
 }
 
 class CRSettingsTextButtonSkin : public CRButtonSkin {
+    static constexpr int frameInset = 3;
+    static constexpr int horizontalTextInset = 8;
     LVFontRef _font;
     lString32 _text;
     lUInt32 _ink, _paper;
     bool _chosen, _enabled;
 public:
+    static constexpr int horizontalPadding() { return 2 * (frameInset + horizontalTextInset); }
+
     CRSettingsTextButtonSkin(LVFontRef font, lString32 text, lUInt32 ink, lUInt32 paper,
                              bool chosen = false, bool enabled = true)
         : _font(font), _text(text), _ink(ink), _paper(paper), _chosen(chosen), _enabled(enabled) {}
@@ -1015,10 +1019,10 @@ public:
         bool filled = _chosen || (flags & PRESSED);
         lUInt32 ink = _enabled ? _ink : 0x888888;
         lvRect rc(rect);
-        rc.shrinkBy(lvRect(3,3,3,3));
+        rc.shrinkBy(lvRect(frameInset, frameInset, frameInset, frameInset));
         buf.FillRect(rc, filled ? ink : _paper);
         buf.DrawFrame(rc, ink, 1);
-        rc.shrinkBy(lvRect(8,2,8,2));
+        rc.shrinkBy(lvRect(horizontalTextInset, 2, horizontalTextInset, 2));
         settingsText(buf, rc, _text, _font, filled ? _paper : ink, true);
     }
 };
@@ -1141,14 +1145,19 @@ void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &
     LVFontRef font = buttonFont;
     const lString32 &done = right;
     int width = std::max(header.height()*3/2, (int)font->getTextWidth(left.c_str(),left.length())+32);
-    width = std::max(width, (int)font->getTextWidth(done.c_str(),done.length())+32);
+    const int rightLabelWidth = font->getTextWidth(done.c_str(), done.length());
+    width = std::max(width, rightLabelWidth + 32);
     width = std::min(width, header.width()/3);
+    constexpr int buttonInset = 8;
+    const int rightPadding = 2 * buttonInset + CRSettingsTextButtonSkin::horizontalPadding();
+    const int rightWidth = std::min(header.width()/3, std::max(width, rightLabelWidth + rightPadding));
     lvRect back(header), apply(header), caption(header);
     back.right = back.left + width;
-    apply.left = apply.right - width;
-    back.shrinkBy(lvRect(8,12,8,12));
-    apply.shrinkBy(lvRect(8,12,8,12));
-    caption.left += width + 8; caption.right -= width + 8;
+    apply.left = apply.right - rightWidth;
+    back.shrinkBy(lvRect(buttonInset, 12, buttonInset, 12));
+    apply.shrinkBy(lvRect(buttonInset, 12, buttonInset, 12));
+    caption.left += width + buttonInset;
+    caption.right -= rightWidth + buttonInset;
     CRButtonSkinRef backSkin(new CRSettingsTextButtonSkin(font,left,ink,paper));
     CRButtonSkinRef doneSkin(new CRSettingsTextButtonSkin(font,done,ink,paper,true));
     backSkin->drawButton(buf,back);

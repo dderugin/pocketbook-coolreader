@@ -3195,3 +3195,6 @@ msgstr "多处匹配"
 
 msgid "No match"
 msgstr "未找到匹配"
+
+msgid "Landmarks"
+msgstr "导航标志"

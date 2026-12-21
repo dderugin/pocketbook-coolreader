@@ -109,7 +109,7 @@
 extern const int gDOMVersionCurrent = DOM_VERSION_CURRENT;
 
 /// change in case of incompatible changes in swap/cache file format to avoid using incompatible swap file
-#define CACHE_FILE_FORMAT_VERSION "3.12.81"
+#define CACHE_FILE_FORMAT_VERSION "3.12.82"
 
 /// increment following value to force re-formatting of old book after load
 #define FORMATTING_VERSION_ID 0x0028
@@ -4200,6 +4200,7 @@ ldomNode * lxmlDocBase::getRootNode()
 ldomDocument::ldomDocument()
 : lxmlDocBase(DEF_DOC_DATA_BUFFER_SIZE),
   m_toc(this)
+, m_landmarks(this)
 , m_pagemap(this)
 #if BUILD_LITE!=1
 , _last_docflags(0)
@@ -4245,6 +4246,7 @@ lxmlDocBase::lxmlDocBase( lxmlDocBase & doc )
 ldomDocument::ldomDocument( ldomDocument & doc )
 : lxmlDocBase(doc)
 , m_toc(this)
+, m_landmarks(this)
 , m_pagemap(this)
 #if BUILD_LITE!=1
 , _def_font(doc._def_font) // default font
@@ -15962,7 +15964,7 @@ bool ldomDocument::loadCacheFileContent(CacheLoadingCallback * formatCallback, L
         if ( !_cacheFile->read( CBT_TOC_DATA, tocbuf ) ) {
             CRLog::error("Error while reading TOC data");
             return false;
-        } else if ( !m_toc.deserialize(this, tocbuf) ) {
+        } else if ( !m_toc.deserialize(this, tocbuf) || !m_landmarks.deserialize(this, tocbuf) ) {
             CRLog::error("TOC data deserialization is failed");
             return false;
         }
@@ -16190,7 +16192,7 @@ ContinuousOperationResult ldomDocument::saveChanges( CRTimerUtil & maxTime, LVDo
         CRLog::trace("ldomDocument::saveChanges() - TOC");
         {
             SerialBuf tocbuf(0,true);
-            if ( !m_toc.serialize(tocbuf) ) {
+            if ( !m_toc.serialize(tocbuf) || !m_landmarks.serialize(tocbuf) ) {
                 CRLog::error("TOC data serialization is failed");
                 return CR_ERROR;
             } else if ( !_cacheFile->write( CBT_TOC_DATA, tocbuf, COMPRESS_TOC_DATA ) ) {

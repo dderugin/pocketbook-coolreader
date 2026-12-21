@@ -3254,3 +3254,6 @@ msgstr "Meerdere overeenkomsten"
 
 msgid "No match"
 msgstr "Geen overeenkomst"
+
+msgid "Landmarks"
+msgstr "Oriëntatiepunten"

@@ -3230,3 +3230,6 @@ msgstr "Birden çok eşleşme"
 
 msgid "No match"
 msgstr "Eşleşme yok"
+
+msgid "Landmarks"
+msgstr "Başvuru noktaları"

@@ -3245,3 +3245,6 @@ msgstr "Wiele dopasowań"
 
 msgid "No match"
 msgstr "Brak dopasowania"
+
+msgid "Landmarks"
+msgstr "Punkty orientacyjne"

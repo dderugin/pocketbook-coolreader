@@ -4011,7 +4011,8 @@ public:
             }
         }
 
-        if ( _tocLength == 0 ) {
+        const bool hasLandmarks = _docview->getDocument()->getLandmarks()->getChildCount() > 0;
+        if ( _tocLength == 0 && !hasLandmarks ) {
             Message(ICON_INFORMATION, const_cast<char*>("CoolReader"),
                     const_cast<char*>("@No_contents"), 2000);
             return;
@@ -4025,7 +4026,7 @@ public:
         #ifdef POCKETBOOK_PRO
 
         // If device supports touch, resolution is greater than 800x600 and a FW5 skin is used
-        if( canUseNewTouchToc() && main_win->getProps()->getIntDef(PROP_USE_NEW_TOUCH_TOC, 1) == 1 ) {
+        if( hasLandmarks || (canUseNewTouchToc() && main_win->getProps()->getIntDef(PROP_USE_NEW_TOUCH_TOC, 1) == 1) ) {
             showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1, chapterParents);
             return;
         }

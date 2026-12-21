@@ -3262,3 +3262,6 @@ msgstr "Více shod"
 
 msgid "No match"
 msgstr "Žádná shoda"
+
+msgid "Landmarks"
+msgstr "Orientační body"

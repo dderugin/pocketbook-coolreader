@@ -1522,6 +1522,11 @@ bool ImportEpubDocument( LVStreamRef stream, ldomDocument * m_doc, LVDocViewCall
                     if ( ol_root )
                         ReadEpubNavToc( m_doc, ol_root, m_doc->getToc(), appender );
                 }
+                if ( n_landmarks ) {
+                    ldomNode * ol_root = n_landmarks->findChildElement( LXML_NS_ANY, navDoc->getElementNameIndex(U"ol"), -1 );
+                    if ( ol_root )
+                        ReadEpubNavToc( m_doc, ol_root, m_doc->getLandmarks(), appender );
+                }
                 if ( n_page_list ) {
                     ldomNode * ol_root = n_page_list->findChildElement( LXML_NS_ANY, navDoc->getElementNameIndex(U"ol"), -1 );
                     if ( ol_root )

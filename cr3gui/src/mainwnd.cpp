@@ -883,7 +883,7 @@ void V3DocViewWin::showTocTouchMenu(tocentry *tocItems, int length, int currentP
     lvRect rc = _wm->getScreen()->getRect();
     CRMenu * mainMenu = new CRTocMenu( _wm, _newProps, MCMD_TOC_TOUCH,
                                       getMenuAccelerators(), rc, tocItems,
-                                      length, currentPage, parents );
+                                      length, currentPage, parents, *this );
     // CRTOCDialog * mainMenu = new CRTOCDialog( _wm,
             // lString32( _("Table of contents") ),
             // MCMD_GO_PAGE_APPLY,  _docview->getPageCount(), _docview );

@@ -3258,3 +3258,6 @@ msgstr "Varias coincidencias"
 
 msgid "No match"
 msgstr "Sin coincidencia"
+
+msgid "Landmarks"
+msgstr "Puntos de referencia"

@@ -3255,3 +3255,6 @@ msgstr "Mai multe potriviri"
 
 msgid "No match"
 msgstr "Nicio potrivire"
+
+msgid "Landmarks"
+msgstr "Repere"

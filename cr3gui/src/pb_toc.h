@@ -26,7 +26,8 @@ class CRTocMenu : public CRFullScreenMenu
     public:
         CRTocMenu( CRGUIWindowManager * wm, CRPropRef props, int id,
             CRGUIAcceleratorTableRef menuAccelerators, lvRect & rc,
-            tocentry *tocItems, int length, int currentPage, const std::vector<lString32> &parents );
+            tocentry *tocItems, int length, int currentPage, const std::vector<lString32> &parents,
+            V3DocViewWin &reader );
 
         virtual bool onCommand( int command, int params );
 
@@ -48,11 +49,23 @@ class CRTocMenu : public CRFullScreenMenu
             int level, page;
             bool duplicate = false;
         };
+        struct Landmark {
+            lString32 title;
+            ldomXPointer target;
+        };
+        V3DocViewWin &_reader;
+        ldomDocument *_document;
         std::vector<Chapter> _chapters;
+        std::vector<Landmark> _landmarks;
+        bool _showingLandmarks = false;
+        int _chapterTop = 0;
         lString32 _query;
         int _currentChapter = -1;
         int _browseTop = 0;
         void buildItems();
+        void collectLandmarks(const LVTocItem &root);
+        void showLandmarks(bool show);
+        void rebuildItems(int top);
         void findChapter();
         void setQuery(const lString32 &query);
 

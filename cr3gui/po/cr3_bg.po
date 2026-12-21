@@ -3244,3 +3244,6 @@ msgstr "Няколко съвпадения"
 
 msgid "No match"
 msgstr "Няма съвпадение"
+
+msgid "Landmarks"
+msgstr "Ориентири"

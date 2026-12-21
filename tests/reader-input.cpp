@@ -1110,9 +1110,109 @@ static void checkChapterSearch(CRPocketBookWindowManager &wm, CRPocketBookDocVie
     puts("PASS: Contents title search, duplicate parent headings, book order, cancel, clear and touch jump");
 }
 
+static void checkEpubLandmarks(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                               const char *path, const char *cache)
+{
+    CHECK(ldomDocCache::init(Utf8ToUnicode(cache), 16 * 1024 * 1024));
+    auto &view = *reader.getDocView();
+    const auto tap = [&](int x, int y) {
+        CHECK(wm.onTouch(x, y, CRTOUCH_DOWN));
+        wm.processPostedEvents();
+        CHECK(wm.onTouch(x, y, CRTOUCH_UP));
+        wm.processPostedEvents();
+    };
+    const auto openContents = [&] {
+        CHECK(reader.onCommand(PB_CMD_CONTENTS, 0));
+        auto *menu = dynamic_cast<CRTocMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu);
+        wm.update(true);
+        return menu;
+    };
+    const auto tapHeader = [&](CRTocMenu &menu, bool right) {
+        lvRect header;
+        CHECK(menu.getTitleRect(header));
+        tap(right ? header.right - 45 : header.left + 45, header.top + header.height() / 2);
+    };
+    const auto tapRow = [&](CRTocMenu &menu, int index) {
+        lvRect client;
+        CHECK(menu.getClientRect(client));
+        tap(client.left + client.width() / 2, client.top + menu.getMaxItemSize().y * (2 * index + 1) / 2);
+    };
+    const lChar32 *const headings[] = {U"Start of main text", U"Glossary target heading", U"Index target heading"};
+    const lChar32 *const labels[] = {U"Start reading", U"Glossary", U"Index"};
+    const auto target = [&](const lChar32 *heading) {
+        ldomXPointerEx text(ldomXPointer(view.getDocument()->getRootNode(), 0));
+        while (text.nextVisibleText()) {
+            if (text.getNode()->getText() == heading)
+                return ldomXPointer(text.getNode()->getParentNode(), 0);
+        }
+        CHECK(false);
+        return ldomXPointer();
+    };
+
+    view.setFontSize(28);
+    CHECK(view.LoadDocument(path));
+    CHECK(view.getDocFormat() == doc_format_epub && !view.getDocument()->isTocFromCacheValid());
+    CHECK(view.goToPage(0));
+    auto *menu = openContents();
+    CHECK(menu->getItems().length() == 2);
+    CHECK(menu->getItems()[1]->getLabel() == U"Chapter Two");
+    tapHeader(*menu, true);
+    CHECK(menu->getLabel() == U"Landmarks" && menu->getItems().length() == 3);
+    int smallFontPages[3];
+    for (int i = 0; i < 3; ++i) {
+        CHECK(menu->getItems()[i]->getLabel() == labels[i]);
+        smallFontPages[i] = view.getBookmarkPage(target(headings[i]));
+    }
+    tapHeader(*menu, false);
+    CHECK(menu->getLabel() == U"Contents" && menu->getItems().length() == 2);
+    tapHeader(*menu, false);
+    CHECK(wm.getTopVisibleWindow() == &reader);
+    CHECK(view.updateCache() == CR_DONE);
+
+    view.setFontSize(46);
+    CHECK(view.LoadDocument(path));
+    CHECK(view.getDocument()->isTocFromCacheValid());
+    CHECK(view.goToPage(0));
+    int previousPage = 0;
+    for (int i = 0; i < 3; ++i) {
+        auto expected = target(headings[i]);
+        const int page = view.getBookmarkPage(expected);
+        CHECK(page > previousPage && page != smallFontPages[i]);
+        menu = openContents();
+        tapHeader(*menu, true);
+        CHECK(menu->getItems().length() == 3 && menu->getItems()[i]->getLabel() == labels[i]);
+        tapRow(*menu, i);
+        CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == page);
+        auto *history = view.getCurrentFileHistRecord();
+        CHECK(history && history->getLastPos()->getStartPos() == expected.toString());
+        previousPage = page;
+    }
+
+    menu = openContents();
+    CHECK(menu->onCommand(DCMD_BUTTON_PRESSED, BTN_SETTINGS_SEARCH));
+    CHECK(keyboardCallback);
+    auto callback = keyboardCallback;
+    keyboardCallback = nullptr;
+    char input[] = "two";
+    callback(input);
+    CHECK(menu->getItems().length() == 2);
+    CHECK(menu->getItems()[0]->getLabel() == U"Clear chapter search");
+    CHECK(menu->getItems()[1]->getLabel() == U"Chapter Two");
+    tapHeader(*menu, true);
+    CHECK(menu->getLabel() == U"Landmarks" && menu->getItems().length() == 3);
+    tapHeader(*menu, false);
+    CHECK(menu->getLabel() == U"Contents" && menu->getItems().length() == 2);
+    CHECK(menu->getItems()[1]->getLabel() == U"Chapter Two");
+    tapRow(*menu, 1);
+    CHECK(wm.getTopVisibleWindow() == &reader);
+    CHECK(view.getCurPage() == view.getBookmarkPage(target(U"Chapter Two heading")));
+    puts("PASS: EPUB Contents and Landmarks coexist, cached landmarks jump to their exact targets after reflow, and chapter search still jumps");
+}
+
 int main(int argc, char **argv)
 {
-    CHECK(argc == 5);
+    CHECK(argc == 7);
     InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));
     auto *wm = new CRPocketBookWindowManager(1072, 1448, 8);
@@ -1166,7 +1266,10 @@ int main(int argc, char **argv)
     auto *beforeContents = wm->getTopVisibleWindow();
     CHECK(beforeContents == reader);
     CHECK(reader->onCommand(PB_CMD_CONTENTS, 0));
-    CHECK(dynamic_cast<CRTocMenu *>(wm->getTopVisibleWindow()));
+    auto *contents = dynamic_cast<CRTocMenu *>(wm->getTopVisibleWindow());
+    CHECK(contents);
     puts("A single named FB2 chapter opens PocketBook Contents");
+    CHECK(contents->onCommand(MCMD_CANCEL, 0));
+    checkEpubLandmarks(*wm, *reader, argv[5], argv[6]);
     return 0;
 }

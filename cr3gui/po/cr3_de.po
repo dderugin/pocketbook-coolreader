@@ -3270,3 +3270,6 @@ msgstr "Mehrere Treffer"
 
 msgid "No match"
 msgstr "Kein Treffer"
+
+msgid "Landmarks"
+msgstr "Sprungmarken"

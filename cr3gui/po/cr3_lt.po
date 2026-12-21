@@ -3260,3 +3260,6 @@ msgstr "Keli atitikmenys"
 
 msgid "No match"
 msgstr "Atitikmens nėra"
+
+msgid "Landmarks"
+msgstr "Orientyrai"

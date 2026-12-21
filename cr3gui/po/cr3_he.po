@@ -3225,3 +3225,6 @@ msgstr "כמה התאמות"
 
 msgid "No match"
 msgstr "אין התאמה"
+
+msgid "Landmarks"
+msgstr "נקודות ציון"

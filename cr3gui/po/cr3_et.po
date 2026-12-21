@@ -3234,3 +3234,6 @@ msgstr "Mitu vastet"
 
 msgid "No match"
 msgstr "Vaste puudub"
+
+msgid "Landmarks"
+msgstr "Tähised"

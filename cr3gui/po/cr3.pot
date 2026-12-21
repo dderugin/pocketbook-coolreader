@@ -2550,3 +2550,6 @@ msgstr ""
 
 msgid "No match"
 msgstr ""
+
+msgid "Landmarks"
+msgstr ""

@@ -2437,6 +2437,7 @@ public:
 #endif
 private:
     LVTocItem m_toc;
+    LVTocItem m_landmarks;
     LVPageMap m_pagemap;
 #if BUILD_LITE!=1
     FragmentStylesheetCache *_fragmentStylesheetCache = nullptr;
@@ -2564,6 +2565,7 @@ public:
 
     /// returns pointer to TOC root node
     LVTocItem * getToc() { return &m_toc; }
+    LVTocItem * getLandmarks() { return &m_landmarks; }
     /// build alternative TOC from document heading elements (H1 to H6) and cr-hints, or docFragments
     void buildAlternativeToc();
     bool isTocAlternativeToc() { return m_toc.hasAlternativeTocFlag(); }

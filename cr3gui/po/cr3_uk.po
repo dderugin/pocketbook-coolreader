@@ -3272,3 +3272,6 @@ msgstr "Кілька збігів"
 
 msgid "No match"
 msgstr "Немає збігу"
+
+msgid "Landmarks"
+msgstr "Орієнтири"
