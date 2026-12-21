@@ -254,6 +254,7 @@ bool LVXMLParser::Parse()
     lString32 attrns;
     lString32 attrvalue;
     bool errorFlag = false;
+    bool fictionBookEnded = false;
     int flags = m_callback->getFlags();
     for (;!m_eof && !errorFlag;)
     {
@@ -339,6 +340,9 @@ bool LVXMLParser::Parse()
                 }
                 if (closeFlag)
                 {
+                    if (m_requireFictionBookEnd && tagname == U"FictionBook" &&
+                            SkipSpaces() && PeekCharFromBuffer() == '>')
+                        fictionBookEnded = true;
 //                    if ( tagname==U"body" ) {
 //                        dumpActive = true;
 //                    } else if ( tagname==U"section" ) {
@@ -513,7 +517,7 @@ bool LVXMLParser::Parse()
     }
     //CRLog::trace("LVXMLParser::Parse() is finished, m_stopped=%s", m_stopped?"true":"false");
     m_callback->OnStop();
-    return !errorFlag;
+    return !errorFlag && (!m_requireFictionBookEnd || fictionBookEnded);
 }
 
 bool LVXMLParser::ReadText()

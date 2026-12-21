@@ -2484,3 +2484,6 @@ msgstr ""
 
 msgid "No matching settings."
 msgstr ""
+
+msgid "Could not open this book."
+msgstr ""

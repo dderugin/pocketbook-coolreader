@@ -3168,3 +3168,6 @@ msgstr "Otsi seadetest"
 
 msgid "No matching settings."
 msgstr "Sobivaid seadeid ei leitud."
+
+msgid "Could not open this book."
+msgstr "Seda raamatut ei õnnestunud avada."

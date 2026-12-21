@@ -3129,3 +3129,6 @@ msgstr "搜索设置"
 
 msgid "No matching settings."
 msgstr "没有匹配的设置。"
+
+msgid "Could not open this book."
+msgstr "无法打开这本书。"

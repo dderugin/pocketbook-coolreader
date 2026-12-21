@@ -3218,3 +3218,6 @@ msgstr "Cerca a la configuració"
 
 msgid "No matching settings."
 msgstr "No hi ha cap ajust coincident."
+
+msgid "Could not open this book."
+msgstr "No s'ha pogut obrir aquest llibre."

@@ -3194,3 +3194,6 @@ msgstr "Ieškoti nustatymuose"
 
 msgid "No matching settings."
 msgstr "Atitinkančių nustatymų nerasta."
+
+msgid "Could not open this book."
+msgstr "Nepavyko atidaryti šios knygos."

@@ -3188,3 +3188,6 @@ msgstr "Zoeken in instellingen"
 
 msgid "No matching settings."
 msgstr "Geen overeenkomende instellingen."
+
+msgid "Could not open this book."
+msgstr "Dit boek kon niet worden geopend."

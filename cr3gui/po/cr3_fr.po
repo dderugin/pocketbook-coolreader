@@ -3195,3 +3195,6 @@ msgstr "Rechercher dans les réglages"
 
 msgid "No matching settings."
 msgstr "Aucun réglage correspondant."
+
+msgid "Could not open this book."
+msgstr "Impossible d’ouvrir ce livre."

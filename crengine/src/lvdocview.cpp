@@ -365,6 +365,87 @@ LVDocView::~LVDocView() {
 	Clear();
 }
 
+std::unique_ptr<LVDocView> LVDocView::createBookSwitchView()
+{
+    auto next = std::make_unique<LVDocView>(m_bitsPerPixel, true);
+    next->m_props = LVClonePropsContainer(m_props);
+    next->m_stylesheet = m_stylesheet;
+    next->m_dx = m_dx;
+    next->m_dy = m_dy;
+    next->m_view_mode = m_view_mode;
+    next->m_requested_font_size = m_requested_font_size;
+    next->m_font_size = m_font_size;
+    next->m_status_font_size = m_status_font_size;
+    next->m_defaultFontFace = m_defaultFontFace;
+    next->m_statusFontFace = m_statusFontFace;
+    next->m_def_interline_space = m_def_interline_space;
+#if USE_LIMITED_FONT_SIZES_SET
+    next->m_font_sizes = m_font_sizes;
+    next->m_font_sizes_cyclic = m_font_sizes_cyclic;
+#else
+    next->m_min_font_size = m_min_font_size;
+    next->m_max_font_size = m_max_font_size;
+#endif
+    next->m_font = m_font;
+    next->m_infoFont = m_infoFont;
+    next->m_batteryFont = m_batteryFont;
+    next->m_backgroundColor = m_backgroundColor;
+    next->m_textColor = m_textColor;
+    next->m_statusColor = m_statusColor;
+    next->m_defaultCover = m_defaultCover;
+    next->m_backgroundImage = m_backgroundImage;
+    next->m_backgroundTiled = m_backgroundTiled;
+    next->m_highlightBookmarks = m_highlightBookmarks;
+    next->m_pageMargins = m_pageMargins;
+    next->m_pagesVisible = m_pagesVisible;
+    next->m_pagesVisibleOverride = m_pagesVisibleOverride;
+    next->m_showCover = m_showCover;
+    next->m_pageHeaderPos = m_pageHeaderPos;
+    next->m_pageHeaderInfo = m_pageHeaderInfo;
+    next->m_headerIcons = m_headerIcons;
+    next->m_batteryIcons = m_batteryIcons;
+    next->m_battery_state = m_battery_state;
+    next->m_battery_charging_conn = m_battery_charging_conn;
+    next->m_battery_charge_level = m_battery_charge_level;
+    next->m_last_clock = m_last_clock;
+    next->m_frontlightEnabled = m_frontlightEnabled;
+    next->m_frontlightBrightness = m_frontlightBrightness;
+    next->m_frontlightTemperature = m_frontlightTemperature;
+    next->m_touchInputDisabled = m_touchInputDisabled;
+    next->m_drawBufferBits = m_drawBufferBits;
+    next->_pageSkin = _pageSkin;
+#if CR_INTERNAL_PAGE_ORIENTATION==1
+    next->m_rotateAngle = m_rotateAngle;
+#endif
+#ifdef ANDROID
+    next->m_rotateAngleInfo = m_rotateAngleInfo;
+#endif
+    // Bookmark migration may update the candidate's history while it is loading.
+    LVPtrVector<CRFileHistRecord> history(m_hist.getRecords());
+    next->m_hist.getRecords().swap(history);
+    next->updateLayout();
+    return next;
+}
+
+bool LVDocView::loadBookForSwitch(const lChar32 *filename)
+{
+    if (LVDirectoryExists(lString32(filename)))
+        return false;
+    m_checkSwitchFormat = true;
+    const bool loaded = LoadDocument(filename);
+    m_checkSwitchFormat = false;
+    if (!loaded)
+        return false;
+    const auto name = lString32(filename).lowercase();
+    // Opening the contents of a generic ZIP can succeed even when a file
+    // named .epub is missing its EPUB package.
+    if (name.endsWith(U".epub"))
+        return m_doc_format == doc_format_epub;
+    if (name.endsWith(U".fb2") || name.endsWith(U".fb2.zip") || name.endsWith(U".fbz"))
+        return m_doc_format == doc_format_fb2;
+    return true;
+}
+
 CRPageSkinRef LVDocView::getPageSkin() {
 	return _pageSkin;
 }
@@ -4938,6 +5019,8 @@ void LVDocView::createDefaultDocument(lString32 title, lString32 message) {
 /// load document from stream
 bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 
+    if (m_checkSwitchFormat && stream->GetSize() == 0)
+        return false;
 
 	m_swapDone = false;
 
@@ -5567,7 +5650,10 @@ bool LVDocView::ParseDocument() {
 
             /// FB2 format
             setDocFormat( doc_format_fb2);
-            parser = new LVXMLParser(m_stream, &writer, false, true);
+            auto *fb2 = new LVXMLParser(m_stream, &writer, false, true);
+            if (m_checkSwitchFormat)
+                fb2->requireFictionBookEnd();
+            parser = fb2;
             if (!parser->CheckFormat()) {
                 delete parser;
                 parser = NULL;
@@ -5603,6 +5689,17 @@ bool LVDocView::ParseDocument() {
                     parser = NULL;
                 }
             }
+        }
+
+        // A broken structured book can reach the text fallback when its format
+        // signature is unreadable. Keep that fallback for actual text files.
+        if (!parser && m_checkSwitchFormat) {
+            const auto name = m_doc_props->getStringDef(DOC_PROP_FILE_NAME).lowercase();
+            for (const auto *extension : {U".epub", U".fb2", U".fb2.zip", U".fbz", U".fb3",
+                                          U".doc", U".docx", U".odt", U".rtf", U".chm",
+                                          U".mobi", U".pdb", U".prc", U".zip"})
+                if (name.endsWith(extension))
+                    return false;
         }
 
         /// plain text format

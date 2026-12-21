@@ -3189,3 +3189,6 @@ msgstr "Caută în setări"
 
 msgid "No matching settings."
 msgstr "Nu s-au găsit setări corespunzătoare."
+
+msgid "Could not open this book."
+msgstr "Această carte nu a putut fi deschisă."

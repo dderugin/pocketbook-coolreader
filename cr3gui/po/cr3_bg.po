@@ -3178,3 +3178,6 @@ msgstr "Търсене в настройките"
 
 msgid "No matching settings."
 msgstr "Няма съвпадащи настройки."
+
+msgid "Could not open this book."
+msgstr "Книгата не може да бъде отворена."

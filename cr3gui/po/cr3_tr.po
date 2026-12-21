@@ -3164,3 +3164,6 @@ msgstr "Ayarlarda ara"
 
 msgid "No matching settings."
 msgstr "Eşleşen ayar bulunamadı."
+
+msgid "Could not open this book."
+msgstr "Bu kitap açılamadı."

@@ -3204,3 +3204,6 @@ msgstr "Einstellungen durchsuchen"
 
 msgid "No matching settings."
 msgstr "Keine passenden Einstellungen."
+
+msgid "Could not open this book."
+msgstr "Dieses Buch konnte nicht geöffnet werden."

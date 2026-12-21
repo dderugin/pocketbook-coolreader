@@ -3192,3 +3192,6 @@ msgstr "Buscar en Ajustes"
 
 msgid "No matching settings."
 msgstr "No hay ajustes que coincidan."
+
+msgid "Could not open this book."
+msgstr "No se pudo abrir este libro."

@@ -3188,3 +3188,6 @@ msgstr "Pesquisar nas definições"
 
 msgid "No matching settings."
 msgstr "Nenhuma definição correspondente."
+
+msgid "Could not open this book."
+msgstr "Não foi possível abrir este livro."

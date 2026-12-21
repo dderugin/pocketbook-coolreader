@@ -3186,3 +3186,6 @@ msgstr "Keresés a beállításokban"
 
 msgid "No matching settings."
 msgstr "Nincs egyező beállítás."
+
+msgid "Could not open this book."
+msgstr "Nem sikerült megnyitni ezt a könyvet."

@@ -493,6 +493,7 @@ private:
     CRPropRef m_doc_props;
 
     bool m_swapDone;
+    bool m_checkSwitchFormat = false;
 
     /// edit cursor position
     ldomXPointer m_cursorPos;
@@ -1114,6 +1115,8 @@ public:
 
     /// Constructor
     LVDocView( int bitsPerPixel=-1, bool noDefaultDocument=false );
+    std::unique_ptr<LVDocView> createBookSwitchView();
+    bool loadBookForSwitch(const lChar32 *filename);
     /// Destructor
     virtual ~LVDocView();
 };

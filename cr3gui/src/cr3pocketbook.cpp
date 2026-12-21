@@ -2804,18 +2804,13 @@ private:
         free(_toc);
         _toc = NULL;
     }
-    void switchToRecentBook(int index)
+    void onBookSwitched() override
     {
-        LVPtrVector<CRFileHistRecord> & files = _docview->getHistory()->getRecords();
-        if ( index >= 1 && index < files.length() ) {
-            CRFileHistRecord * file = files.get( index );
-            lString32 fn = file->getFilePathName();
-            if ( LVFileExists(fn) ) {
-                // Actually book opened in openRecentBook() we are in truble if it will fail
-                pbGlobals->saveState(getDocView()->getCurPage(), getDocView()->getPageCount());
-                pbGlobals->setFileName(fn);
-            }
-        }
+        delete _dictDlg;
+        _dictDlg = nullptr;
+        if (_toc)
+            freeContents();
+        pbGlobals->setFileName(_fileName);
     }
 protected:
     LVImageSourceRef getQuickMenuImage()
@@ -3588,17 +3583,18 @@ public:
         case PB_CMD_VOLUME:
             SetVolume(GetVolume() + params);
             return true;
-        case MCMD_SWITCH_TO_RECENT_BOOK:
         case DCMD_SAVE_TO_CACHE:
 #ifdef BACKGROUND_CACHE_FILE_CREATION
             CRPocketBookWindowManager::instance->cancelCacheSwap();
 #endif
             break;
+        case MCMD_SWITCH_TO_RECENT_BOOK:
         case MCMD_OPEN_RECENT_BOOK:
 #ifdef BACKGROUND_CACHE_FILE_CREATION
             CRPocketBookWindowManager::instance->cancelCacheSwap();
 #endif
-            switchToRecentBook(params);
+            if (getDocView()->isDocumentOpened())
+                pbGlobals->saveState(getDocView()->getCurPage(), getDocView()->getPageCount());
             break;
         case PB_CMD_PAGEUP_REPEAT:
         case PB_CMD_PAGEDOWN_REPEAT:

@@ -3296,3 +3296,6 @@ msgstr "Поиск в настройках"
 
 msgid "No matching settings."
 msgstr "Подходящие настройки не найдены."
+
+msgid "Could not open this book."
+msgstr "Не удалось открыть эту книгу."

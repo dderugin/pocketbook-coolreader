@@ -3196,3 +3196,6 @@ msgstr "Hledat v nastavení"
 
 msgid "No matching settings."
 msgstr "Žádné odpovídající položky nastavení."
+
+msgid "Could not open this book."
+msgstr "Tuto knihu se nepodařilo otevřít."

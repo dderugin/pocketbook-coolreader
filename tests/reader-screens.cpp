@@ -13,12 +13,19 @@
 #include <string>
 #include <csignal>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #undef CHECK
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"%s:%d: %s\n",__FILE__,__LINE__,#x); exit(1); } } while (0)
 static const char *model = "PB629";
 static std::string citationExportMessage;
 static int citationExportIcon;
+static std::string bookSwitchMessage;
+static int bookSwitchIcon;
+extern "C" void Message(int icon, const char *, const char *text, int) {
+    bookSwitchIcon = icon;
+    bookSwitchMessage = text;
+}
 extern "C" void Dialog(int icon, const char *, const char *text, const char *, const char *, void (*)(int)) {
     citationExportIcon = icon;
     citationExportMessage = text;
@@ -344,6 +351,11 @@ static void checkReadingPresetScopes(const char *skin, const char *scratch) {
     puts("PASS: preset settings preview, scoped commits, reopen precedence and clean legacy settings");
 }
 
+static void writeText(const lString32 &path, const lString8 &text)
+{
+    CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
+}
+
 static void checkHistoryRetention(const char *skin, const char *scratch, bool reopen)
 {
     const lString32 directory = Utf8ToUnicode(scratch) + U"/";
@@ -351,9 +363,6 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
     const lString32 settings = directory + U"cr3.ini";
     const lString32 history = directory + U"history.xml";
     const auto otherBook = [&](int number) { return directory + U"other-" + lString32::itoa(number) + U".fb2"; };
-    const auto writeText = [](const lString32 &path, const lString8 &text) {
-        CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
-    };
 
     Screen screen(758, 1024);
     CRGUIWindowManager wm(&screen);
@@ -408,7 +417,7 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
         reader->showRecentBooksMenu();
         auto *recent = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
         CHECK(recent && recent->getItems().length() == 32);
-        auto &records = view.getHistory()->getRecords();
+        auto &records = reader->getDocView()->getHistory()->getRecords();
         for (int i = 0; i < recent->getItems().length(); ++i) {
             const int index = recent->getItems()[i]->getId();
             CHECK(index == i + 1 && records[index]->getFilePathName() == otherBook(49 - i));
@@ -416,20 +425,114 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
         recent->closeMenu(0);
 
         CHECK(reader->loadDocument(original));
+        auto &reopenedView = *reader->getDocView();
         reader->setDirty();
         wm.update(true);
-        CHECK(view.getCurPage() == 5);
-        auto *record = view.getCurrentFileHistRecord();
+        CHECK(reopenedView.getCurPage() == 5);
+        auto *record = reopenedView.getCurrentFileHistRecord();
         CHECK(record && record->getBookmarks().length() == 2);
         for (int i = 1; i <= 2; ++i) {
             auto *bookmark = record->getShortcutBookmark(i);
             CHECK(bookmark);
-            const auto anchor = view.getDocument()->createXPointer(bookmark->getStartPos());
-            CHECK(!anchor.isNull() && view.getBookmarkPage(anchor) == 2 * i - 1);
+            const auto anchor = reopenedView.getDocument()->createXPointer(bookmark->getStartPos());
+            CHECK(!anchor.isNull() && reopenedView.getBookmarkPage(anchor) == 2 * i - 1);
         }
         puts("PASS: 32 Recent Books rows, original position and bookmarks restored in a fresh process");
     }
     wm.closeWindow(reader);
+}
+
+static void checkBookSwitch(const char *skin, const char *scratch)
+{
+    std::string temp = std::string(scratch) + "/book-switch-XXXXXX";
+    CHECK(mkdtemp(&temp[0]));
+    const auto dir = Utf8ToUnicode(temp.c_str()) + U"/";
+    const auto first = dir + U"first.fb2";
+    const auto second = dir + U"second.fb2";
+    const auto missing = dir + U"missing.fb2";
+    const auto corrupt = dir + U"broken.epub";
+    const auto truncated = dir + U"truncated.fb2";
+    const auto unreadable = dir + U"unreadable.fb2";
+    const auto makeBook = [&](const lString32 &path, const char *title) {
+        lString8 xml("<FictionBook><description><title-info><book-title>");
+        xml << title << "</book-title></title-info></description><body><section>";
+        for (int i = 0; i < 180; ++i)
+            xml << "<p>Paragraph " << i << ". Reading position must survive a failed switch.</p>";
+        xml << "</section></body></FictionBook>";
+        writeText(path, xml);
+    };
+    makeBook(first, "First book");
+    makeBook(second, "Second book");
+    const lString8 unreadablePath = UnicodeToUtf8(unreadable);
+    if (geteuid() == 0) {
+        // A privileged runner can read a chmod-000 file. Give it an entry
+        // whose path exists but cannot be opened as an ebook.
+        CHECK(mkdir(unreadablePath.c_str(), 0700) == 0);
+    } else {
+        makeBook(unreadable, "Inaccessible book");
+        CHECK(chmod(unreadablePath.c_str(), 0) == 0);
+        CHECK(LVOpenFileStream(unreadable.c_str(), LVOM_READ).isNull());
+    }
+    writeText(corrupt, lString8("This is text placed in a broken EPUB file."));
+    writeText(truncated, lString8("<FictionBook><body><section><p>This FB2 ends unexpectedly."));
+
+    Screen screen(758, 1024);
+    CRGUIWindowManager wm(&screen);
+    CHECK(wm.loadSkin(lString32(skin)));
+    const int keys[] = {0, 0, 0, 0};
+    for (const char *name : {"menu", "bookmarks", "browse", "dialog"})
+        wm.getAccTables().add(name, keys);
+    auto *reader = new V3DocViewWin(&wm, lString32(), true);
+    reader->setRect(screen.getRect());
+    writeText(dir + U"reader.ini", lString8(PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=32\n"));
+    CHECK(reader->loadSettings(dir + U"reader.ini"));
+    reader->loadHistory(dir + U"history.xml");
+    wm.activateWindow(reader);
+
+    CHECK(reader->loadDocument(second));
+    auto *view = reader->getDocView();
+    CHECK(view->goToPage(5));
+    CHECK(view->saveCurrentPageShortcutBookmark(2));
+    const auto destinationAnchor = view->getBookmark().toString();
+    CHECK(reader->loadDocument(first));
+    view = reader->getDocView();
+    CHECK(view->goToPage(2));
+    CHECK(view->saveCurrentPageShortcutBookmark(1));
+    CHECK(view->goToPage(4));
+    const auto originalAnchor = view->getBookmark().toString();
+    auto *originalDocument = view->getDocument();
+    auto *originalRecord = view->getCurrentFileHistRecord();
+    CHECK(originalRecord && originalRecord->getShortcutBookmark(1));
+    const auto originalBookmark = originalRecord->getShortcutBookmark(1)->getStartPos();
+    auto &records = view->getHistory()->getRecords();
+
+    for (const auto &path : {missing, corrupt, truncated, unreadable}) {
+        auto *record = new CRFileHistRecord();
+        record->setFilePath(dir);
+        record->setFileName(LVExtractFilename(path));
+        records.add(record);
+        bookSwitchMessage.clear();
+        CHECK(reader->onCommand(MCMD_OPEN_RECENT_BOOK, records.length() - 1));
+        CHECK(bookSwitchIcon == ICON_WARNING && bookSwitchMessage == _("Could not open this book."));
+        CHECK(reader->getDocView() == view && view->getDocument() == originalDocument);
+        CHECK(view->getCurPage() == 4 && view->getBookmark().toString() == originalAnchor);
+        CHECK(originalRecord->getBookmarks().length() == 1);
+        CHECK(originalRecord->getShortcutBookmark(1)->getStartPos() == originalBookmark);
+    }
+
+    bookSwitchMessage.clear();
+    CHECK(reader->onCommand(MCMD_SWITCH_TO_RECENT_BOOK, 0));
+    view = reader->getDocView();
+    CHECK(bookSwitchMessage.empty() && view->getTitle() == U"Second book");
+    CHECK(view->getCurPage() == 5 && view->getBookmark().toString() == destinationAnchor);
+    CHECK(view->getCurrentFileHistRecord()->getShortcutBookmark(2));
+    CHECK(reader->onCommand(MCMD_OPEN_RECENT_BOOK, 1));
+    view = reader->getDocView();
+    CHECK(view->getTitle() == U"First book" && view->getCurPage() == 4);
+    CHECK(view->getBookmark().toString() == originalAnchor);
+    CHECK(view->getCurrentFileHistRecord()->getShortcutBookmark(1)->getStartPos() == originalBookmark);
+    wm.closeWindow(reader);
+    puts("PASS: missing, corrupt and unreadable book switches preserve the active anchor and bookmarks; successful switches resume the destination");
 }
 
 int main(int argc,char **argv) {
@@ -537,6 +640,7 @@ int main(int argc,char **argv) {
     }
     CRI18NTranslator::setTranslator(NULL);
     checkReadingPresetScopes(argv[3], argv[5]);
+    checkBookSwitch(argv[3], argv[5]);
     ShutdownFontManager();
     puts("PASS: actual Book info, escaped metadata, Russian text, portrait/landscape, paging, Back/Read, bookmarks and recent-book shared design");
 }

@@ -126,6 +126,8 @@ protected:
     void reportSaveResult(bool saved, bool history);
     time_t _loadFileStart;
     lString32 _fileName;
+    bool _switchingBook = false;
+    virtual void onBookSwitched() {}
 #ifdef POCKETBOOK_FW6
     lString32 _readingPresetFile;
     CRPropRef _baseAppearance, _appliedAppearance;
