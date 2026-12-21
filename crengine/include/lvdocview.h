@@ -540,7 +540,10 @@ public:
     /// set status bar and clock mode
     void setStatusMode( int pos, bool showClock, bool showTitle, bool showBattery, bool showChapterMarks, bool showPercent, bool showPageNumber, bool showPageCount, bool showChapterPagesRemain = false );
     /// draw to specified buffer by either Y pos or page number (unused param should be -1)
-    void Draw( LVDrawBuf & drawbuf, int pageTopPosition, int pageNumber, bool rotate, bool autoresize = true);
+    void Draw( LVDrawBuf & drawbuf, int pageTopPosition, int pageNumber, bool rotate,
+               bool autoresize = true, bool drawStatus = true);
+    /// Render a destination in the current layout without navigating or using the page image cache.
+    bool drawPagePreview(LVDrawBuf &drawbuf, int page);
     /// ensure current position is set to current bookmark value
     void checkPos();
     LVFontRef getBatteryFont() const { return m_batteryFont; }
@@ -957,7 +960,8 @@ public:
     LVStreamRef getDocumentFileStream( lString32 filePath );
 
     /// draws page to image buffer
-    void drawPageTo( LVDrawBuf * drawBuf, const LVRendPageInfo & page, lvRect * pageRect, int pageCount, int basePage);
+    void drawPageTo( LVDrawBuf * drawBuf, const LVRendPageInfo & page, lvRect * pageRect,
+                     int pageCount, int basePage, bool drawStatus = true);
     /// draws coverpage to image buffer
     void drawCoverTo( LVDrawBuf * drawBuf, lvRect & rc );
     /// returns cover page image source, if any

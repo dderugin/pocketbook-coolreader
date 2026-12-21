@@ -26,6 +26,11 @@ static iv_keyboardhandler keyboardCallback;
 static bool active = true;
 static std::map<iv_timerproc, int> timers;
 static iv_timerproc dictionaryLookupTimer;
+static int panelType = PANEL_DISABLED;
+static bool recordPagePreview;
+static std::vector<unsigned char> previewPixels;
+static int previewPaints;
+static lvPoint previewSize, previewCancelButton, previewJumpButton;
 
 static void recordRefresh(int &count)
 {
@@ -47,7 +52,10 @@ int GetFrontlightEnabled() { return 0; }
 int GetFrontlightState() { return 0; }
 int GetBatteryPower() { return 100; }
 int IsCharging() { return 0; }
-int GetPanelType() { return PANEL_DISABLED; }
+int GetPanelType() { return panelType; }
+void SetPanelType(int type) { panelType = type; }
+int PanelHeight() { return 56; }
+int DrawPanel(const ibitmap *, const char *, const char *, int) { return 0; }
 iv_handler GetEventHandler() { return main_handler; }
 void SetAutoPowerOff(bool) {}
 void SetWeakTimer(const char *name, iv_timerproc callback, int delay) {
@@ -62,7 +70,25 @@ void SendEvent(iv_handler callback, int type, int a, int b) {
         ++pageEvents;
     callback(type, a, b);
 }
-void Stretch(const unsigned char *, int, int, int, int, int, int, int, int, int) {}
+void Stretch(const unsigned char *pixels, int format, int width, int height, int stride,
+             int x, int y, int, int, int) {
+    if (recordPagePreview && format == IMAGE_GRAY8 && x > 0 && y > 0 &&
+            width < ScreenWidth() && height < ScreenHeight()) {
+        previewPixels.assign(pixels, pixels + stride * height);
+        previewSize = lvPoint(width, height);
+        ++previewPaints;
+    }
+}
+void SetFont(const ifont *, int) {}
+int StringWidth(const char *text) { return std::strlen(text) * 8; }
+void DrawString(int, int, const char *) {}
+char *DrawTextRect(int x, int y, int width, int height, const char *text, int) {
+    if (recordPagePreview && std::strcmp(text, "Cancel") == 0)
+        previewCancelButton = lvPoint(x + width / 2, y + height / 2);
+    if (recordPagePreview && std::strcmp(text, "Go to page") == 0)
+        previewJumpButton = lvPoint(x + width / 2, y + height / 2);
+    return nullptr;
+}
 void DimArea(int, int, int, int, int) {}
 void FullUpdate() { recordRefresh(fullUpdates); }
 void SoftUpdate() { recordRefresh(softUpdates); }
@@ -145,6 +171,128 @@ static void checkPageTurns(CRPocketBookWindowManager &wm, LVDocView &view)
     main_handler(EVT_POINTERDOWN, 150, y);
     main_handler(EVT_POINTERUP, 150, y);
     CHECK(view.getCurPage() == 0 && fullUpdates + softUpdates == firstPageUpdates);
+}
+
+static void checkQuickMenuPagePreview(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                     LVDocViewMode mode, int visiblePages)
+{
+    auto &view = *reader.getDocView();
+    const auto originalViewMode = view.getViewMode();
+    const int originalPages = view.getPagesVisibleSetting();
+    view.setViewMode(mode, visiblePages);
+    if (visiblePages == 2)
+        view.overrideVisiblePageCount(2);
+    CHECK(view.goToPage(2));
+    reader.setDirty();
+    wm.update(true);
+    CHECK(view.getVisiblePageCount() == visiblePages);
+
+    const int originalPage = view.getCurPage();
+    const int originalY = view.GetPos();
+    const auto anchor = view.getBookmark().toString();
+    auto &history = view.getNavigationHistory();
+    const int backCount = history.backCount();
+    const int forwardCount = history.forwardCount();
+    const auto checkOriginalPlace = [&] {
+        CHECK(view.getCurPage() == originalPage && view.GetPos() == originalY);
+        CHECK(view.getBookmark().toString() == anchor);
+        CHECK(history.backCount() == backCount && history.forwardCount() == forwardCount);
+    };
+
+    icanvas canvas{};
+    canvas.width = canvas.scanline = ScreenWidth();
+    canvas.height = ScreenHeight();
+    canvas.depth = 8;
+    std::vector<unsigned char> pixels(canvas.scanline * canvas.height, 255);
+    canvas.addr = pixels.data();
+    icanvas *oldCanvas = GetCanvas();
+    SetCanvas(&canvas);
+    SetClip(0, 0, canvas.width, canvas.height);
+    const auto oldSkin = pbSkinFileName;
+    const int oldFontSize = pbCrFontSize;
+    pbSkinFileName = U"pb631fw5.cr3skin";
+    pbCrFontSize = 18;
+    recordPagePreview = true;
+    previewPaints = 0;
+    previewPixels.clear();
+    previewCancelButton = previewJumpButton = lvPoint();
+
+    const int scrubY = canvas.height - PanelHeight() * 3 / 2;
+    const lvPoint first(canvas.width / 2, scrubY);
+    const lvPoint second(canvas.width * 4 / 5, scrubY);
+    const auto tap = [](const lvPoint &point) {
+        main_handler(EVT_POINTERDOWN, point.x, point.y);
+        main_handler(EVT_POINTERUP, point.x, point.y);
+    };
+    const auto openMenu = [&] {
+        wm.activateWindow(new CRPocketBookQuickMenuWindow(&wm, nullptr, nullptr));
+        CHECK(isTouchMenuVisible);
+    };
+
+    openMenu();
+    main_handler(EVT_POINTERDOWN, 0, scrubY);
+    main_handler(EVT_POINTERDRAG, first.x, first.y);
+    CHECK(previewPaints == 0);
+    checkOriginalPlace();
+    main_handler(EVT_POINTERUP, first.x, first.y);
+    CHECK(previewPaints == 1 && !previewPixels.empty());
+    CHECK(*std::min_element(previewPixels.begin(), previewPixels.end()) < 128);
+    CHECK(previewCancelButton.x > 0 && previewJumpButton.x > previewCancelButton.x);
+    checkOriginalPlace();
+    const auto firstImage = previewPixels;
+    tap(first);
+    CHECK(previewPaints == 1);
+    tap(second);
+    CHECK(previewPaints == 2 && previewPixels != firstImage);
+    checkOriginalPlace();
+    tap(previewCancelButton);
+    CHECK(wm.getTopVisibleWindow() == &reader && !isTouchMenuVisible);
+    checkOriginalPlace();
+
+    openMenu();
+    tap(first);
+    main_handler(EVT_KEYPRESS, IV_KEY_BACK, 0);
+    main_handler(EVT_KEYRELEASE, IV_KEY_BACK, 0);
+    CHECK(wm.getTopVisibleWindow() == &reader && !isTouchMenuVisible);
+    checkOriginalPlace();
+
+    openMenu();
+    const lvPoint jump = previewJumpButton;
+    // Releasing a scrub gesture over the confirmation button still only selects a preview.
+    main_handler(EVT_POINTERDOWN, first.x, first.y);
+    main_handler(EVT_POINTERUP, jump.x, jump.y);
+    CHECK(CRPocketBookQuickMenuWindow::instance && CRPocketBookQuickMenuWindow::instance->hasPagePreview());
+    checkOriginalPlace();
+    tap(second);
+    int target = pbQuickMenuPageAt(second.x, canvas.width * 0.05, canvas.width * 0.9, view.getPageCount()) - 1;
+    if (visiblePages == 2)
+        target &= ~1;
+    CHECK(target != originalPage);
+    const auto selectedPixels = previewPixels;
+    const auto selectedSize = previewSize;
+    tap(previewJumpButton);
+    CHECK(wm.getTopVisibleWindow() == &reader && !isTouchMenuVisible);
+    CHECK(view.getCurPage() == target && history.backCount() == backCount + 1);
+    LVGrayDrawBuf destination(0, 0, 8);
+    view.Draw(destination, view.GetPos(), view.getCurPage(), true, true, false);
+    LVGrayDrawBuf scaled(selectedSize.x, selectedSize.y, 8);
+    scaled.DrawRescaled(&destination, 0, 0, selectedSize.x, selectedSize.y, 0);
+    CHECK(selectedPixels.size() == size_t(scaled.GetRowSize() * scaled.GetHeight()));
+    CHECK(std::equal(selectedPixels.begin(), selectedPixels.end(), scaled.GetScanLine(0)));
+    CHECK(view.goBack() && view.getBookmark().toString() == anchor);
+
+    recordPagePreview = false;
+    SetCanvas(oldCanvas);
+    pbSkinFileName = oldSkin;
+    pbCrFontSize = oldFontSize;
+    history.clear();
+    if (visiblePages == 2)
+        view.overrideVisiblePageCount(0);
+    view.setViewMode(originalViewMode, originalPages);
+    reader.setDirty();
+    wm.update(true);
+    printf("PASS: quick-menu page previews, cancel and confirm (%s)\n",
+           mode == DVM_SCROLL ? "scroll" : visiblePages == 2 ? "two-page spread" : "single page");
 }
 
 static void checkTouchScreen(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
@@ -833,6 +981,16 @@ int main(int argc, char **argv)
     checkRotation(*wm, *reader);
     checkTouchScreen(*wm, *reader);
     checkTouchFeedback(*wm, *reader);
+    CHECK(panelOrientation == ROTATE0);
+    checkQuickMenuPagePreview(*wm, *reader, DVM_PAGES, 1);
+    main_handler(EVT_ORIENTATION, ROTATE270, 0);
+    advanceRotation(nowMs + 400);
+    CHECK(panelOrientation == ROTATE270);
+    checkQuickMenuPagePreview(*wm, *reader, DVM_PAGES, 2);
+    checkQuickMenuPagePreview(*wm, *reader, DVM_SCROLL, 1);
+    main_handler(EVT_ORIENTATION, ROTATE0, 0);
+    advanceRotation(nowMs + 400);
+    CHECK(panelOrientation == ROTATE0);
     checkSearch(*wm, *reader, argv[3]);
     checkDictionaryScrolling(*wm, *reader);
     checkProgressiveDictionaryLookup(*wm, *reader);

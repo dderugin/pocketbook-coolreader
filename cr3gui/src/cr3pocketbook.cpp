@@ -1349,7 +1349,83 @@ private:
     int textY;
 
     // Track events
-    bool draggingPage;
+    bool draggingPage = false;
+    int previewPage = 0;
+    lvRect previewCancel;
+    lvRect previewJump;
+
+    #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    int ScrubberPageAt(int x) const {
+        auto *doc = main_win->getDocView();
+        const int page = pbQuickMenuPageAt(x, barX1, barW, doc->getPageCount());
+        // Both pages of a spread lead to the same destination.
+        if (page > 0 && doc->getVisiblePageCount() == 2)
+            return ((page - 1) & ~1) + 1;
+        return page;
+    }
+
+    bool DrawPagePreview(int page) {
+        LVPerfScope timing("quick-menu.preview");
+        auto *doc = main_win->getDocView();
+        const int width = ScreenWidth();
+        const int gap = max(6, icon_height / 5);
+        const int previewBottom = bottomY - textH - round(textH / 2);
+        const int controlsHeight = max(icon_height, 2 * textH);
+        const int controlsTop = previewBottom - gap - controlsHeight;
+        const int maxImageWidth = width - 4 * gap;
+        const int maxImageHeight = controlsTop - 2 * gap;
+        if (maxImageWidth <= 0 || maxImageHeight <= 0)
+            return false;
+
+        LVGrayDrawBuf fullPage(0, 0, 8);
+        if (!doc->drawPagePreview(fullPage, page - 1))
+            return false;
+        const int pageWidth = fullPage.GetWidth();
+        const int pageHeight = fullPage.GetHeight();
+        const int imageWidth = max(1, min(maxImageWidth, maxImageHeight * pageWidth / pageHeight));
+        const int imageHeight = max(1, imageWidth * pageHeight / pageWidth);
+        const int imageX = (width - imageWidth) / 2;
+        const int imageY = (controlsTop - imageHeight) / 2;
+        LVGrayDrawBuf image(imageWidth, imageHeight, 8);
+        image.DrawRescaled(&fullPage, 0, 0, imageWidth, imageHeight, 0);
+
+        const bool firstPreview = !hasPagePreview();
+        if (firstPreview) {
+            const int buttonWidth = min(max(width / 4, icon_height * 3), (width - 3 * gap) / 2);
+            const int left = (width - 2 * buttonWidth - gap) / 2;
+            const int jumpLeft = left + buttonWidth + gap;
+            previewCancel = lvRect(left, controlsTop, left + buttonWidth, controlsTop + controlsHeight);
+            previewJump = lvRect(jumpLeft, controlsTop, jumpLeft + buttonWidth, controlsTop + controlsHeight);
+
+            FillArea(0, 0, width, previewBottom, 0xeeeeee);
+            DrawRect(imageX - 1, imageY - 1, imageWidth + 2, imageHeight + 2, BLACK);
+            DrawRect(left, controlsTop, buttonWidth, controlsHeight, BLACK);
+            FillArea(jumpLeft, controlsTop, buttonWidth, controlsHeight, BLACK);
+            const int align = ALIGN_CENTER | VALIGN_MIDDLE | DOTS;
+            SetFont(pbCrFont, BLACK);
+            DrawTextRect(left + gap, controlsTop, buttonWidth - 2 * gap, controlsHeight, _("Cancel"), align);
+            SetFont(pbCrFont, WHITE);
+            DrawTextRect(jumpLeft + gap, controlsTop, buttonWidth - 2 * gap, controlsHeight, _("Go to page"), align);
+        }
+        Stretch(image.GetScanLine(0), IMAGE_GRAY8, imageWidth, imageHeight, image.GetRowSize(),
+                imageX, imageY, imageWidth, imageHeight, 0);
+        if (firstPreview)
+            PartialUpdate(0, 0, width, previewBottom);
+        else
+            PartialUpdate(imageX, imageY, imageWidth, imageHeight);
+        return true;
+    }
+
+    void ConfirmPagePreview() {
+        const int page = previewPage;
+        if (page == main_win->getDocView()->getCurPage() + 1) {
+            SelfClose();
+        } else {
+            SelfCloseNoUpdate();
+            pageSelector(page);
+        }
+    }
+    #endif
 
 public:
     static CRPocketBookQuickMenuWindow* instance;
@@ -1358,6 +1434,13 @@ public:
         : CRPocketBookInkViewWindow( wm ), _menuBitmap(menu_bitmap), _strings(strings) {
             instance = this;
         }
+
+    ~CRPocketBookQuickMenuWindow() override {
+        if (instance == this) {
+            instance = nullptr;
+            isTouchMenuVisible = false;
+        }
+    }
 
     virtual void showWindow() {
         CRLog::trace("CRPocketBookQuickMenuWindow::showWindow()");
@@ -1374,6 +1457,23 @@ public:
     }
 
     #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+
+    static void DiscardPagePreview() {
+        if (instance && instance->previewPage > 0)
+            instance->CloseTouchMenu();
+    }
+
+    bool hasPagePreview() const { return previewPage > 0; }
+
+    bool onKeyPressed(int key, int flags) override {
+        if (!hasPagePreview())
+            return CRPocketBookInkViewWindow::onKeyPressed(key, flags);
+        if (key == IV_KEY_BACK)
+            SelfClose();
+        else if (key == IV_KEY_OK && flags == 0)
+            ConfirmPagePreview();
+        return true;
+    }
 
     virtual bool onTouch( int x, int y, CRGUITouchEventType evType ) {
         CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(%d, %d, ?)", x, y);
@@ -1410,6 +1510,12 @@ public:
         else if( evType == CRTOUCH_DOWN_LONG ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): CRTOUCH_DOWN_LONG");
 
+            if (hasPagePreview()) {
+                draggingPage = false;
+                DrawBottom(true, previewPage, -1);
+                return true;
+            }
+
             // TOP
             if( max(finger1.start.y, y) <= icon_height ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): TOP");
@@ -1440,6 +1546,24 @@ public:
         else if( evType == CRTOUCH_UP ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): CRTOUCH_UP");
 
+            if (draggingPage) {
+                draggingPage = false;
+                const int page = ScrubberPageAt(x);
+                if (page > 0 && page != previewPage && DrawPagePreview(page))
+                    previewPage = page;
+                DrawBottom(true, hasPagePreview() ? previewPage : -1, -1);
+                return true;
+            }
+
+            if (hasPagePreview()) {
+                const lvPoint end(x, y);
+                if (previewCancel.isPointInside(finger1.start) && previewCancel.isPointInside(end))
+                    SelfClose();
+                else if (previewJump.isPointInside(finger1.start) && previewJump.isPointInside(end))
+                    ConfirmPagePreview();
+                return true;
+            }
+
             // TOP
             if( max(finger1.start.y, y) <= icon_height ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): TOP");
@@ -1458,22 +1582,6 @@ public:
                     position += icon_width + icon_space;
                 }
 
-                return true;
-            }
-
-            // Dragged page bar
-            if( draggingPage ) {
-                CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): Dragged page bar");
-
-                auto *doc = main_win->getDocView();
-                const int page = pbQuickMenuPageAt(x, barX1, barW, doc->getPageCount());
-                draggingPage = false;
-                if (page > 0 && page != doc->getCurPage() + 1) {
-                    SelfCloseNoUpdate();
-                    pageSelector(page);
-                } else {
-                    DrawBottom(true, -1, -1);
-                }
                 return true;
             }
 
@@ -1585,7 +1693,7 @@ public:
         // Draw by X axis
         if( px > -1 ) {
             drawPosition = min(max(px-barX1,0), barW);
-            curPage = pbQuickMenuPageAt(px, barX1, barW, pageCount);
+            curPage = ScrubberPageAt(px);
             dragging = true;
         }
 
@@ -1696,11 +1804,11 @@ public:
 
         // Draw chapter name / authors - title
         int chapterH = 0;
-        if( chapterWidth > 0 ) {
+        if (chapterWidth > 0 || hasPagePreview()) {
             int plusH = round(textH/2);
             chapterH = textH + plusH;
             const int chapterX = (int)((ScreenWidth()-chapterWidth)/2);
-            if( dragging ) {
+            if (dragging || hasPagePreview()) {
                 FillArea(0, bottomY-chapterH, ScreenWidth(), chapterH, 0x00FFFFFF);
                 FillArea(0, bottomY-chapterH+1, ScreenWidth(), 1, 0x00000000);
             }
@@ -1718,7 +1826,7 @@ public:
             if( dragging ) {
                 int upY = bottomY;
                 int upH = bottomH;
-                if( chapterWidth > 0 ) {
+                if (chapterH > 0) {
                     upY -= chapterH;
                     upH += chapterH;
                 }
@@ -1728,9 +1836,10 @@ public:
 
             }
             else {
+                const int upY = hasPagePreview() ? bottomY - chapterH : bottomY;
                 CRLog::trace("CRPocketBookQuickMenuWindow::DrawBottom(): PartialUpdate(0, %d, %d, %d);",
-                    bottomY, ScreenWidth(), PanelHeight()+bottomH);
-                PartialUpdate(0, bottomY, ScreenWidth(), PanelHeight()+bottomH);
+                    upY, ScreenWidth(), ScreenHeight() - upY);
+                PartialUpdate(0, upY, ScreenWidth(), ScreenHeight() - upY);
             }
         }
 
@@ -1817,11 +1926,16 @@ public:
 
     virtual void SelfCloseNoUpdate() {
         CRLog::trace("CRPocketBookQuickMenuWindow::SelfClose()");
-        isTouchMenuVisible = false;
-        _wm->closeWindow( this );
-        hideSystemPanel(false);
+        CloseTouchMenu();
         ClearScreen();
         CRPocketBookScreen::instance->draw(0, 0, ScreenWidth(), ScreenHeight());
+    }
+
+private:
+    void CloseTouchMenu() {
+        isTouchMenuVisible = false;
+        _wm->closeWindow(this);
+        hideSystemPanel(false);
     }
 
     #endif
@@ -3511,6 +3625,9 @@ public:
 private:
     void refreshAfterRotation(cr_rotate_angle_t orientation)
     {
+#if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+        CRPocketBookQuickMenuWindow::DiscardPagePreview();
+#endif
         int width = _wm->getScreen()->getWidth();
         int height = _wm->getScreen()->getHeight();
         if ((_wm->getScreenOrientation() ^ orientation) & 1)
@@ -6943,6 +7060,9 @@ int main_handler(int type, int par1, int par2)
     case EVT_HIDE:
 #endif
     case EVT_BACKGROUND:
+#if !defined(POCKETBOOK_PRO_PRO2)
+        CRPocketBookQuickMenuWindow::DiscardPagePreview();
+#endif
         CRPocketBookSearchWindow::cancelActiveSearch();
         if (CRPocketBookDocView::instance) {
             CRPocketBookDocView::instance->cancelPausedRotation();

@@ -2222,7 +2222,7 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 }
 
 void LVDocView::drawPageTo(LVDrawBuf * drawbuf, const LVRendPageInfo & page,
-		lvRect * pageRect, int pageCount, int basePage) {
+		lvRect * pageRect, int pageCount, int basePage, bool drawStatus) {
 	int start = page.start;
 	int height = page.height;
 	//CRLog::trace("drawPageTo(%d,%d)", start, height);
@@ -2267,8 +2267,9 @@ void LVDocView::drawPageTo(LVDrawBuf * drawbuf, const LVRendPageInfo & page,
 		}
 		lvRect info;
 		getPageHeaderRectangle(page.index, info);
-		drawPageHeader(drawbuf, info, page.index - 1 + basePage, phi, pageCount
-				- 1 + basePage);
+		if (drawStatus)
+			drawPageHeader(drawbuf, info, page.index - 1 + basePage, phi, pageCount
+					- 1 + basePage);
 		if (PAGE_HEADER_POS_TOP == m_pageHeaderPos) {
 			// only when page header at page header (but not page footer)
 			clip.top += info.height();
@@ -2642,8 +2643,21 @@ void LVDocView::drawPageBackground( LVDrawBuf & drawbuf, int offsetX, int offset
     }
 }
 
+bool LVDocView::drawPagePreview(LVDrawBuf &drawbuf, int page)
+{
+    LVLock lock(getMutex());
+    if (!m_is_rendered || !m_doc || m_font.isNull() || m_dx <= 0 || m_dy <= 0 ||
+            page < 0 || page >= m_pages.length())
+        return false;
+    if (isPageMode() && getVisiblePageCount() == 2)
+        page &= ~1;
+    // Keep the header's layout space without drawing live reading status.
+    Draw(drawbuf, m_pages[page]->start, page, true, true, false);
+    return true;
+}
+
 /// draw to specified buffer
-void LVDocView::Draw(LVDrawBuf & drawbuf, int position, int page, bool rotate, bool autoresize) {
+void LVDocView::Draw(LVDrawBuf & drawbuf, int position, int page, bool rotate, bool autoresize, bool drawStatus) {
 	LVLock lock(getMutex());
 	//CRLog::trace("Draw() : calling checkPos()");
 	checkPos();
@@ -2684,7 +2698,8 @@ void LVDocView::Draw(LVDrawBuf & drawbuf, int position, int page, bool rotate, b
 
 		lvRect info;
 		getPageHeaderRectangle(curPage, info);
-		drawPageHeader(&drawbuf, info, curPage, m_pageHeaderInfo, totalPages);
+		if (drawStatus)
+			drawPageHeader(&drawbuf, info, curPage, m_pageHeaderInfo, totalPages);
 
 		int top = m_pageMargins.top
 		  + (PAGE_HEADER_POS_TOP == m_pageHeaderPos ? info.height() : 0);
@@ -2721,10 +2736,10 @@ void LVDocView::Draw(LVDrawBuf & drawbuf, int position, int page, bool rotate, b
 
         if (page >= 0 && page < m_pages.length())
 			drawPageTo(&drawbuf, *m_pages[page], &m_pageRects[0],
-					m_pages.length(), 1);
+					m_pages.length(), 1, drawStatus);
 		if (pc == 2 && page >= 0 && page + 1 < m_pages.length())
 			drawPageTo(&drawbuf, *m_pages[page + 1], &m_pageRects[1],
-					m_pages.length(), 1);
+					m_pages.length(), 1, drawStatus);
 	}
 #if CR_INTERNAL_PAGE_ORIENTATION==1
 	if ( rotate ) {
