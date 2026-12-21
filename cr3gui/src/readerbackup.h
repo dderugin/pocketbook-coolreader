@@ -97,6 +97,9 @@ class Bundle {
 
 public:
     const Summary &summary() const { return _summary; }
+    bool readHistory(CRFileHist &history) const {
+        return _summary.settings && history.loadFromStream(view(_sections[History]));
+    }
 
     bool capture(const Paths &paths) {
         Bundle candidate;

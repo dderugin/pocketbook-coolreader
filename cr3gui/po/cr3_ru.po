@@ -3299,3 +3299,45 @@ msgstr "Подходящие настройки не найдены."
 
 msgid "Could not open this book."
 msgstr "Не удалось открыть эту книгу."
+
+msgid "Import progress"
+msgstr "Импорт прогресса чтения"
+
+msgid "Use backup"
+msgstr "Из резервной копии"
+
+msgid "Keep local"
+msgstr "Оставить местную позицию"
+
+msgid "On this device"
+msgstr "На этом устройстве"
+
+msgid "In backup"
+msgstr "В резервной копии"
+
+msgid "Books in import"
+msgstr "Книги для импорта"
+
+msgid "New bookmarks"
+msgstr "Новые закладки"
+
+msgid "Books to match when opened"
+msgstr "Книги для привязки при открытии"
+
+msgid "Skipped books"
+msgstr "Пропущенные книги"
+
+msgid "Progress imported."
+msgstr "Прогресс чтения импортирован."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Нет новых позиций чтения или закладок."
+
+msgid "Could not import progress."
+msgstr "Не удалось импортировать прогресс чтения."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Скопируйте резервную копию в $1, чтобы импортировать прогресс."
+
+msgid "Reading history changed. Review the import again."
+msgstr "История чтения изменилась. Проверьте импорт ещё раз."

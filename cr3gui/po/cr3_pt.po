@@ -3191,3 +3191,45 @@ msgstr "Nenhuma definição correspondente."
 
 msgid "Could not open this book."
 msgstr "Não foi possível abrir este livro."
+
+msgid "Import progress"
+msgstr "Importar progresso"
+
+msgid "Use backup"
+msgstr "Usar a cópia"
+
+msgid "Keep local"
+msgstr "Manter a posição local"
+
+msgid "On this device"
+msgstr "Neste dispositivo"
+
+msgid "In backup"
+msgstr "Na cópia de segurança"
+
+msgid "Books in import"
+msgstr "Livros a importar"
+
+msgid "New bookmarks"
+msgstr "Novos marcadores"
+
+msgid "Books to match when opened"
+msgstr "Livros a associar quando forem abertos"
+
+msgid "Skipped books"
+msgstr "Livros ignorados"
+
+msgid "Progress imported."
+msgstr "Progresso importado."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Não há novo progresso de leitura nem marcadores novos."
+
+msgid "Could not import progress."
+msgstr "Não foi possível importar o progresso."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copie uma cópia de segurança para $1 para importar o progresso."
+
+msgid "Reading history changed. Review the import again."
+msgstr "O histórico de leitura mudou. Reveja a importação."

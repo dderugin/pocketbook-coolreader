@@ -25,12 +25,15 @@ public:
     explicit BookIndex(CRFileHist &history)
     {
         const auto &records = history.getRecords();
-        for (int i = 0; i < records.length(); ++i) {
-            auto *record = records[i];
-            _paths[{record->getFilePathName(), record->getFileSize()}].push_back(record);
-            if (!record->getFingerprint().empty())
-                _content.emplace(Key{record->getFingerprint(), record->getFileSize()}, record);
-        }
+        for (int i = 0; i < records.length(); ++i)
+            add(records[i]);
+    }
+
+    void add(CRFileHistRecord *record)
+    {
+        _paths[{record->getFilePathName(), record->getFileSize()}].push_back(record);
+        if (!record->getFingerprint().empty())
+            _content.emplace(Key{record->getFingerprint(), record->getFileSize()}, record);
     }
 
     CRFileHistRecord *find(CRFileHistRecord &book) const

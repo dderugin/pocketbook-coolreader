@@ -3132,3 +3132,45 @@ msgstr "没有匹配的设置。"
 
 msgid "Could not open this book."
 msgstr "无法打开这本书。"
+
+msgid "Import progress"
+msgstr "导入阅读进度"
+
+msgid "Use backup"
+msgstr "使用备份"
+
+msgid "Keep local"
+msgstr "保留本机位置"
+
+msgid "On this device"
+msgstr "此设备"
+
+msgid "In backup"
+msgstr "备份中"
+
+msgid "Books in import"
+msgstr "要导入的书籍"
+
+msgid "New bookmarks"
+msgstr "新书签"
+
+msgid "Books to match when opened"
+msgstr "打开时匹配的书籍"
+
+msgid "Skipped books"
+msgstr "已跳过的书籍"
+
+msgid "Progress imported."
+msgstr "已导入阅读进度。"
+
+msgid "No new reading progress or bookmarks."
+msgstr "没有新的阅读进度或书签。"
+
+msgid "Could not import progress."
+msgstr "无法导入阅读进度。"
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "请将备份复制到 $1 以导入阅读进度。"
+
+msgid "Reading history changed. Review the import again."
+msgstr "阅读历史已更改，请重新核对导入内容。"

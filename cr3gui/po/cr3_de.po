@@ -3207,3 +3207,45 @@ msgstr "Keine passenden Einstellungen."
 
 msgid "Could not open this book."
 msgstr "Dieses Buch konnte nicht geöffnet werden."
+
+msgid "Import progress"
+msgstr "Lesefortschritt importieren"
+
+msgid "Use backup"
+msgstr "Sicherung verwenden"
+
+msgid "Keep local"
+msgstr "Lokal behalten"
+
+msgid "On this device"
+msgstr "Auf diesem Gerät"
+
+msgid "In backup"
+msgstr "In der Sicherung"
+
+msgid "Books in import"
+msgstr "Bücher zum Importieren"
+
+msgid "New bookmarks"
+msgstr "Neue Lesezeichen"
+
+msgid "Books to match when opened"
+msgstr "Beim Öffnen zuzuordnende Bücher"
+
+msgid "Skipped books"
+msgstr "Übersprungene Bücher"
+
+msgid "Progress imported."
+msgstr "Lesefortschritt importiert."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Keine neuen Lesepositionen oder Lesezeichen."
+
+msgid "Could not import progress."
+msgstr "Der Lesefortschritt konnte nicht importiert werden."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Kopieren Sie eine Sicherung nach $1, um den Lesefortschritt zu importieren."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Der Leseverlauf hat sich geändert. Prüfen Sie den Import erneut."

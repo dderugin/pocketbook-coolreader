@@ -190,6 +190,123 @@ static int checkSharedHistory(const char *scratch)
     return 0;
 }
 
+#ifdef POCKETBOOK_FW6
+static int checkProgressImport(const lString32 &directory, const readerbackup::Paths &source,
+                               LVDocView &sourceView, CRReadingStateWriter &sourceWriter,
+                               const lString8 &text, const lString32 &backupPosition,
+                               const lString32 &backupBookmark)
+{
+    using progressimport::Result;
+    const auto second = [] { return historyTestBook("An unlinked book"); };
+    CHECK(sourceView.LoadDocument(second(), U"other-pocketbook.fb2") && sourceView.goToPage(3));
+    CHECK(sourceView.saveCurrentPageShortcutBookmark(1));
+    const auto secondAnchor = sourceView.getBookmark().toString();
+    auto *legacy = new CRFileHistRecord();
+    legacy->setFileName(U"legacy-no-fingerprint.fb2");
+    sourceView.getHistory()->getRecords().add(legacy);
+    CHECK(sourceWriter.saveHistory(sourceView, source[readerbackup::History]));
+
+    const auto file = directory + U"/progress-import.cr3backup";
+    readerbackup::Bundle backup, reopenedBackup;
+    CHECK(backup.capture(source) && backup.save(file) && reopenedBackup.load(file));
+    progressimport::Plan plan;
+    CHECK(plan.load(reopenedBackup));
+
+    const auto target = directory + U"/progress-target/";
+    const auto history = target + U"history.xml";
+    const lString32 otherFiles[] = {target + U"cr3.ini", target + U"presets.ini",
+                                   target + U"dictionary-sources.ini"};
+    const lString8 settings[] = {lString8(PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=40\nlocal.only=1\n"),
+                                lString8("preset.local.name=Local\n"), lString8("0=Local\n")};
+    for (int i = 0; i < 3; ++i)
+        CHECK(LVWriteFileAtomic(otherFiles[i], LVCreateStringStream(settings[i]), false));
+
+    LVDocView local(8);
+    local.Resize(600, 800);
+    local.setDefaultFontFace(lString8("DejaVu Sans"));
+    configureFontSizes(local);
+    CRReadingStateWriter writer;
+    auto prefs = LVCreatePropsContainer();
+    CHECK(writer.loadSettings(otherFiles[0], prefs));
+    local.propsUpdateDefaults(prefs);
+    local.propsApply(prefs);
+    CHECK(local.LoadDocument(LVCreateStringStream(text), U"renamed-on-this-device.fb2"));
+    CHECK(local.goToPage(1) && local.saveCurrentPageShortcutBookmark(1));
+    const auto localBookmark = local.getBookmark().toString();
+    CHECK(local.goToPage(2));
+    const auto localPosition = local.getBookmark().toString();
+    CHECK(writer.saveHistory(local, history));
+    const auto beforePreview = contents(history);
+
+    CHECK(writer.reviewProgressImport(history, plan));
+    const auto &preview = plan.preview();
+    CHECK(preview.books == 2 && preview.unlinked == 1 && preview.bookmarks == 2 && preview.skipped == 1);
+    CHECK(preview.conflicts.size() == 1);
+    CHECK(preview.conflicts[0].path == U"renamed-on-this-device.fb2");
+    auto conflict = preview.conflicts[0];
+    CHECK(conflict.local.getStartPos() == localPosition && conflict.backup.getStartPos() == backupPosition);
+    CHECK(contents(history) == beforePreview && local.getCurPage() == 2);
+
+    plan.choose(0, false);
+    CHECK(writer.importProgress(local, history, plan) == Result::Applied);
+    CHECK(local.getCurPage() == 2 && local.getBookmark().toString() == localPosition);
+    auto *current = local.getCurrentFileHistRecord();
+    CHECK(current && current->getFilePathName() == U"renamed-on-this-device.fb2");
+    CHECK(current->getBookmarks().length() == 2);
+    CHECK(current->getShortcutBookmark(1)->getStartPos() == localBookmark);
+    CHECK(current->getShortcutBookmark(2)->getStartPos() == backupBookmark);
+    const auto &records = local.getHistory()->getRecords();
+    CHECK(records.length() == 2 && records[1]->getFileName().empty());
+
+    CHECK(writer.reviewProgressImport(history, plan));
+    CHECK(plan.preview().conflicts.size() == 1 && plan.preview().bookmarks == 0);
+    const auto afterFirstImport = contents(history);
+    CHECK(writer.importProgress(local, history, plan) == Result::NoChanges);
+    CHECK(contents(history) == afterFirstImport);
+
+    plan.choose(0, true);
+    CHECK(local.goToPage(3) && writer.saveHistory(local, history));
+    const auto changedDuringReview = contents(history);
+    CHECK(writer.importProgress(local, history, plan) == Result::ReviewAgain);
+    CHECK(contents(history) == changedDuringReview && local.getCurPage() == 3);
+
+    CHECK(writer.reviewProgressImport(history, plan) && plan.preview().conflicts.size() == 1);
+    plan.choose(0, true);
+    CHECK(writer.importProgress(local, history, plan) == Result::Applied);
+    auto imported = local.getDocument()->createXPointer(backupPosition);
+    CHECK(!imported.isNull() && local.getCurPage() == local.getBookmarkPage(imported));
+    const auto afterChoosingBackup = contents(history);
+    CHECK(writer.saveHistory(local, history) && contents(history) == afterChoosingBackup);
+    CRFileHist persisted;
+    CHECK(persisted.loadFromStream(LVOpenFileStream(history.c_str(), LVOM_READ)));
+    auto *persistedBook = persisted.getRecord(U"renamed-on-this-device.fb2", LVCreateStringStream(text)->GetSize());
+    CHECK(persistedBook && persistedBook->getLastPos()->getStartPos() == backupPosition);
+    CHECK(writer.reviewProgressImport(history, plan));
+    CHECK(plan.preview().books == 0 && plan.preview().bookmarks == 0 && plan.preview().conflicts.empty());
+    CHECK(writer.importProgress(local, history, plan) == Result::NoChanges);
+    for (int i = 0; i < 3; ++i)
+        CHECK(contents(otherFiles[i]) == settings[i]);
+
+    LVDocView reopened(8);
+    reopened.Resize(600, 800);
+    configureFontSizes(reopened);
+    reopened.propsApply(prefs);
+    CRReadingStateWriter next;
+    CHECK(next.loadHistory(reopened, history));
+    CHECK(reopened.LoadDocument(second(), U"new-local-name.fb2"));
+    reopened.restorePosition();
+    const auto unlinkedAnchor = reopened.getDocument()->createXPointer(secondAnchor);
+    CHECK(!unlinkedAnchor.isNull() && reopened.getCurPage() == reopened.getBookmarkPage(unlinkedAnchor));
+    auto *linked = reopened.getCurrentFileHistRecord();
+    CHECK(linked && linked->getFilePathName() == U"new-local-name.fb2" && linked->getBookmarks().length() == 1);
+    CHECK(next.saveHistory(reopened, history) && next.reviewProgressImport(history, plan));
+    CHECK(plan.preview().books == 0 && plan.preview().bookmarks == 0);
+
+    puts("PASS: progress import matches renamed and unlinked books, previews and applies either position, rejects stale choices, preserves local data and deduplicates repeat imports");
+    return 0;
+}
+#endif
+
 static int checkPortableBackup(const lString32 &directory)
 {
     const auto paths = [&](const char *name) -> readerbackup::Paths {
@@ -305,7 +422,11 @@ static int checkPortableBackup(const lString32 &directory)
     CHECK(readerbackup::restorePending(journal, fresh) == readerbackup::RestoreResult::Restored);
     CHECK(!LVFileExists(journal) && LVDeleteFile(blocked));
     puts("PASS: portable backup preview, fresh-install restore, all four sections, corrupt backup rejection and resumable writes");
+#ifdef POCKETBOOK_FW6
+    return checkProgressImport(directory, source, view, writer, text, position, bookmark);
+#else
     return 0;
+#endif
 }
 
 static int run(const char *directory) {

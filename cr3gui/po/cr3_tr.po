@@ -3167,3 +3167,45 @@ msgstr "Eşleşen ayar bulunamadı."
 
 msgid "Could not open this book."
 msgstr "Bu kitap açılamadı."
+
+msgid "Import progress"
+msgstr "Okuma ilerlemesini içe aktar"
+
+msgid "Use backup"
+msgstr "Yedeği kullan"
+
+msgid "Keep local"
+msgstr "Yerel konumu koru"
+
+msgid "On this device"
+msgstr "Bu cihazda"
+
+msgid "In backup"
+msgstr "Yedekte"
+
+msgid "Books in import"
+msgstr "İçe aktarılacak kitaplar"
+
+msgid "New bookmarks"
+msgstr "Yeni yer imleri"
+
+msgid "Books to match when opened"
+msgstr "Açıldığında eşleştirilecek kitaplar"
+
+msgid "Skipped books"
+msgstr "Atlanan kitaplar"
+
+msgid "Progress imported."
+msgstr "Okuma ilerlemesi içe aktarıldı."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Yeni okuma ilerlemesi veya yer imi yok."
+
+msgid "Could not import progress."
+msgstr "Okuma ilerlemesi içe aktarılamadı."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "İlerlemeyi içe aktarmak için bir yedeği $1 konumuna kopyalayın."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Okuma geçmişi değişti. İçe aktarmayı yeniden gözden geçirin."

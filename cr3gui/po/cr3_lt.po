@@ -3197,3 +3197,45 @@ msgstr "Atitinkančių nustatymų nerasta."
 
 msgid "Could not open this book."
 msgstr "Nepavyko atidaryti šios knygos."
+
+msgid "Import progress"
+msgstr "Importuoti skaitymo eigą"
+
+msgid "Use backup"
+msgstr "Naudoti kopiją"
+
+msgid "Keep local"
+msgstr "Palikti vietinę"
+
+msgid "On this device"
+msgstr "Šiame įrenginyje"
+
+msgid "In backup"
+msgstr "Atsarginėje kopijoje"
+
+msgid "Books in import"
+msgstr "Importuojamos knygos"
+
+msgid "New bookmarks"
+msgstr "Naujos žymelės"
+
+msgid "Books to match when opened"
+msgstr "Knygos, susiejamos jas atidarius"
+
+msgid "Skipped books"
+msgstr "Praleistos knygos"
+
+msgid "Progress imported."
+msgstr "Skaitymo eiga importuota."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nėra naujos skaitymo eigos ar žymelių."
+
+msgid "Could not import progress."
+msgstr "Nepavyko importuoti skaitymo eigos."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Norėdami importuoti skaitymo eigą, nukopijuokite atsarginę kopiją į $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Skaitymo istorija pasikeitė. Dar kartą peržiūrėkite importavimą."

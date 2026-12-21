@@ -4527,6 +4527,17 @@ CRFileHistRecord * LVDocView::getCurrentFileHistRecord() {
 	lString32 series = getSeries();
 	//CRLog::trace("get bookmark");
 	ldomXPointer bmk = getBookmark();
+    // Restoring into a different layout may put the saved text anchor inside
+    // the visible page. A checkpoint should keep that anchor until the reader
+    // moves, even though getBookmark() reports the start of the visible page.
+    if (!_posBookmark.isNull() && _posBookmark != bmk) {
+        const int y = _posBookmark.toPoint().y;
+        if (y >= 0) {
+            const int page = m_pages.FindNearestPage(y, 0);
+            if (isPageMode() ? page >= _page && page < _page + getVisiblePageCount() : y == _pos)
+                bmk = _posBookmark;
+        }
+    }
     lString32 fn = m_filename;
 #ifdef ORIGINAL_FILENAME_PATCH
     if ( !m_originalFilename.empty() )

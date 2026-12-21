@@ -3192,3 +3192,45 @@ msgstr "Nu s-au găsit setări corespunzătoare."
 
 msgid "Could not open this book."
 msgstr "Această carte nu a putut fi deschisă."
+
+msgid "Import progress"
+msgstr "Importă progresul"
+
+msgid "Use backup"
+msgstr "Folosește copia"
+
+msgid "Keep local"
+msgstr "Păstrează poziția locală"
+
+msgid "On this device"
+msgstr "Pe acest dispozitiv"
+
+msgid "In backup"
+msgstr "În copia de rezervă"
+
+msgid "Books in import"
+msgstr "Cărți de importat"
+
+msgid "New bookmarks"
+msgstr "Marcaje noi"
+
+msgid "Books to match when opened"
+msgstr "Cărți de asociat la deschidere"
+
+msgid "Skipped books"
+msgstr "Cărți omise"
+
+msgid "Progress imported."
+msgstr "Progresul a fost importat."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nu există progres de lectură sau marcaje noi."
+
+msgid "Could not import progress."
+msgstr "Progresul nu a putut fi importat."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copiază o copie de rezervă în $1 pentru a importa progresul."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Istoricul de lectură s-a schimbat. Verifică din nou importul."

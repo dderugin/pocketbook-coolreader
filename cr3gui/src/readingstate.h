@@ -9,6 +9,9 @@
 #include <fcntl.h>
 #include <sys/file.h>
 #include <unistd.h>
+#ifdef POCKETBOOK_FW6
+#include "progressimport.h"
+#endif
 #endif
 
 // Durable reader state is independent of the disposable document/image caches.
@@ -163,6 +166,64 @@ public:
         return saved;
 #endif
     }
+
+#if defined(POCKETBOOK_FW6) && !defined(_WIN32)
+    bool reviewProgressImport(const lString32 &path, progressimport::Plan &plan) {
+        HistoryLock lock(path);
+        CRFileHist latest;
+        if (!lock.acquired() || (!readHistory(path, latest) && !readHistory(path + U".bak", latest)))
+            return false;
+        plan.review(latest);
+        return true;
+    }
+
+    progressimport::Result importProgress(LVDocView &view, const lString32 &path,
+                                          progressimport::Plan &plan) {
+        using progressimport::Result;
+        auto *active = view.getCurrentFileHistRecord();
+        CRFileHist latest;
+        bool move = false;
+        {
+            HistoryLock lock(path);
+            if (!lock.acquired())
+                return Result::Failed;
+            const bool primary = readHistory(path, latest);
+            if (!primary && !readHistory(path + U".bak", latest))
+                return Result::Failed;
+
+            const auto findActive = [&]() {
+                return active ? latest.getRecord(active->getFilePathName(), active->getFileSize(),
+                                                 active->getFingerprint()) : nullptr;
+            };
+            auto *before = findActive();
+            const auto beforePosition = before ? before->getLastPos()->getStartPos() : lString32();
+            const auto result = plan.apply(latest);
+            if (result != Result::Applied)
+                return result;
+
+            auto *after = findActive();
+            move = after && beforePosition != after->getLastPos()->getStartPos();
+            if (move && view.getDocument()->createXPointer(after->getLastPos()->getStartPos()).isNull())
+                return Result::Failed;
+            LVStreamRef data = LVCreateMemoryStream();
+            if (!latest.saveToStream(data.get()) || !LVWriteFileAtomic(path, data, primary))
+                return Result::Failed;
+
+            // Keep a live position that the import did not explicitly change.
+            if (after && !move)
+                after->setLastPos(active->getLastPos());
+        }
+        // The confirmation runs with the reader open and its menus dismissed.
+        view.getHistory()->getRecords().swap(latest.getRecords());
+        if (move)
+            view.restorePosition();
+        else
+            view.updateBookMarksRanges();
+        view.clearImageCache();
+        rememberHistory(path, *view.getHistory());
+        return Result::Applied;
+    }
+#endif
 };
 
 #endif

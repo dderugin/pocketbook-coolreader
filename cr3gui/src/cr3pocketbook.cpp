@@ -2673,6 +2673,132 @@ static imenu link_contextMenu[] = {
 class CRPocketBookDocView : public V3DocViewWin {
 #ifdef POCKETBOOK_FW6
     std::unique_ptr<readerbackup::Bundle> _backupPreview;
+    std::unique_ptr<progressimport::Plan> _progressImport;
+    size_t _progressConflict = 0;
+
+    static lString32 importPositionLabel(CRBookmark position)
+    {
+        const int percent = position.getPercent();
+        lString32 label = lString32::itoa(percent / 100);
+        const int fraction = percent % 100;
+        if (fraction) {
+            label << U".";
+            if (fraction < 10) label << U"0";
+            label << lString32::itoa(fraction);
+        }
+        label << U"%";
+        auto chapter = position.getTitleText();
+        chapter.limit(90);
+        if (!chapter.empty())
+            label << U" · " << chapter;
+        return label;
+    }
+
+    static void confirmProgressImport(int button)
+    {
+        auto *reader = instance;
+        if (!reader)
+            return;
+        auto plan = std::move(reader->_progressImport);
+        if (button != 1 || !plan)
+            return;
+        using progressimport::Result;
+        const auto result = reader->_stateWriter.saveHistory(*reader->_docview, reader->_historyFileName)
+            ? reader->_stateWriter.importProgress(*reader->_docview, reader->_historyFileName, *plan)
+            : Result::Failed;
+        if (result == Result::ReviewAgain &&
+                reader->_stateWriter.reviewProgressImport(reader->_historyFileName, *plan)) {
+            reader->_progressImport = std::move(plan);
+            reader->_progressConflict = 0;
+            reader->showProgressImportStep(true);
+            return;
+        }
+        if (result == Result::Applied) {
+            reader->requestFullRedraw();
+            reader->_wm->update(true);
+            Message(ICON_INFORMATION, _("Import progress"), _("Progress imported."), 4500);
+        } else if (result == Result::NoChanges) {
+            Message(ICON_INFORMATION, _("Import progress"), _("No new reading progress or bookmarks."), 4500);
+        } else {
+            Message(ICON_ERROR, _("Import progress"), _("Could not import progress."), 4500);
+        }
+    }
+
+    static void chooseProgressPosition(int button)
+    {
+        auto *reader = instance;
+        if (!reader || !reader->_progressImport)
+            return;
+        if (button != 1 && button != 2) {
+            reader->_progressImport.reset();
+            return;
+        }
+        reader->_progressImport->choose(reader->_progressConflict++, button == 1);
+        reader->showProgressImportStep();
+    }
+
+    void showProgressImportStep(bool reviewAgain = false)
+    {
+        const auto &preview = _progressImport->preview();
+        lString32 message;
+        if (reviewAgain)
+            message << lString32(_("Reading history changed. Review the import again.")) << U"\n\n";
+        if (_progressConflict < preview.conflicts.size()) {
+            const auto &conflict = preview.conflicts[_progressConflict];
+            auto title = conflict.title;
+            title.limit(90);
+            message << lString32::itoa(static_cast<unsigned>(_progressConflict + 1)) << U" / "
+                    << lString32::itoa(static_cast<unsigned>(preview.conflicts.size())) << U"\n"
+                    << title << U"\n\n"
+                    << lString32(_("On this device")) << U": " << importPositionLabel(conflict.local) << U"\n"
+                    << lString32(_("In backup")) << U": " << importPositionLabel(conflict.backup);
+            Dialog(ICON_QUESTION, _("Import progress"), UnicodeToUtf8(message).c_str(),
+                   _("Use backup"), _("Keep local"), chooseProgressPosition);
+            return;
+        }
+        const auto appendCount = [&](const char *label, int count) {
+            message << lString32(label) << U": " << lString32::itoa(count) << U"\n";
+        };
+        if (!preview.books) {
+            message << lString32(_("No new reading progress or bookmarks.")) << U"\n";
+            if (preview.skipped) appendCount(_("Skipped books"), preview.skipped);
+            _progressImport.reset();
+            Message(ICON_INFORMATION, _("Import progress"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        appendCount(_("Books in import"), preview.books);
+        appendCount(_("New bookmarks"), preview.bookmarks);
+        if (preview.unlinked) appendCount(_("Books to match when opened"), preview.unlinked);
+        if (preview.skipped) appendCount(_("Skipped books"), preview.skipped);
+        Dialog(ICON_QUESTION, _("Import progress"), UnicodeToUtf8(message).c_str(),
+               _("Import progress"), _("Cancel"), confirmProgressImport);
+    }
+
+    void previewReaderProgressImport()
+    {
+        _progressImport.reset();
+        const auto file = readerBackupFile();
+        if (!LVFileExists(file)) {
+            lString32 message(_("Copy a backup to $1 to import progress."));
+            message.replaceParam(1, file);
+            Message(ICON_INFORMATION, _("Import progress"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        readerbackup::Bundle backup;
+        auto plan = std::make_unique<progressimport::Plan>();
+        if (!backup.load(file) || !plan->load(backup)) {
+            Message(ICON_ERROR, _("Import progress"), _("The backup is invalid."), 4500);
+            return;
+        }
+        if (!_stateWriter.saveHistory(*_docview, _historyFileName) ||
+                !_stateWriter.reviewProgressImport(_historyFileName, *plan)) {
+            Message(ICON_ERROR, _("Import progress"), _("Could not import progress."), 4500);
+            return;
+        }
+        _progressConflict = 0;
+        _progressImport = std::move(plan);
+        showProgressImportStep();
+    }
 
     static void exportReaderBackup(int button)
     {
@@ -3391,6 +3517,9 @@ public:
             return true;
         case PB_CMD_RESTORE_READER_BACKUP:
             previewReaderRestore();
+            return true;
+        case PB_CMD_IMPORT_READER_PROGRESS:
+            previewReaderProgressImport();
             return true;
 #endif
         case PB_CMD_UPDATE_WINDOW:

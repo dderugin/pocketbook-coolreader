@@ -3181,3 +3181,45 @@ msgstr "Няма съвпадащи настройки."
 
 msgid "Could not open this book."
 msgstr "Книгата не може да бъде отворена."
+
+msgid "Import progress"
+msgstr "Импортиране на напредъка"
+
+msgid "Use backup"
+msgstr "От архива"
+
+msgid "Keep local"
+msgstr "Запази местното"
+
+msgid "On this device"
+msgstr "На това устройство"
+
+msgid "In backup"
+msgstr "В архива"
+
+msgid "Books in import"
+msgstr "Книги за импортиране"
+
+msgid "New bookmarks"
+msgstr "Нови отметки"
+
+msgid "Books to match when opened"
+msgstr "Книги за свързване при отваряне"
+
+msgid "Skipped books"
+msgstr "Пропуснати книги"
+
+msgid "Progress imported."
+msgstr "Напредъкът е импортиран."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Няма нов напредък или отметки."
+
+msgid "Could not import progress."
+msgstr "Напредъкът не можа да бъде импортиран."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Копирайте архив в $1, за да импортирате напредъка."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Историята на четене се промени. Прегледайте импортирането отново."

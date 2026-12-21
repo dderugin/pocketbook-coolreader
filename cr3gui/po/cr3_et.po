@@ -3171,3 +3171,45 @@ msgstr "Sobivaid seadeid ei leitud."
 
 msgid "Could not open this book."
 msgstr "Seda raamatut ei õnnestunud avada."
+
+msgid "Import progress"
+msgstr "Impordi lugemisjärg"
+
+msgid "Use backup"
+msgstr "Kasuta varukoopiat"
+
+msgid "Keep local"
+msgstr "Säilita kohalik"
+
+msgid "On this device"
+msgstr "Selles seadmes"
+
+msgid "In backup"
+msgstr "Varukoopias"
+
+msgid "Books in import"
+msgstr "Imporditavad raamatud"
+
+msgid "New bookmarks"
+msgstr "Uued järjehoidjad"
+
+msgid "Books to match when opened"
+msgstr "Avamisel seostatavad raamatud"
+
+msgid "Skipped books"
+msgstr "Vahele jäetud raamatud"
+
+msgid "Progress imported."
+msgstr "Lugemisjärg imporditud."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Uusi lugemisjärgi ega järjehoidjaid pole."
+
+msgid "Could not import progress."
+msgstr "Lugemisjärge ei saanud importida."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Lugemisjärje importimiseks kopeeri varukoopia asukohta $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Lugemisajalugu muutus. Vaata import uuesti üle."

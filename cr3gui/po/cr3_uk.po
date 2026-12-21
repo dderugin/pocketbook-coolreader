@@ -3209,3 +3209,45 @@ msgstr "Відповідних налаштувань не знайдено."
 
 msgid "Could not open this book."
 msgstr "Не вдалося відкрити цю книгу."
+
+msgid "Import progress"
+msgstr "Імпортувати поступ читання"
+
+msgid "Use backup"
+msgstr "З резервної копії"
+
+msgid "Keep local"
+msgstr "Зберегти місцеву позицію"
+
+msgid "On this device"
+msgstr "На цьому пристрої"
+
+msgid "In backup"
+msgstr "У резервній копії"
+
+msgid "Books in import"
+msgstr "Книги для імпорту"
+
+msgid "New bookmarks"
+msgstr "Нові закладки"
+
+msgid "Books to match when opened"
+msgstr "Книги для прив’язки під час відкриття"
+
+msgid "Skipped books"
+msgstr "Пропущені книги"
+
+msgid "Progress imported."
+msgstr "Поступ читання імпортовано."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Немає нових позицій читання чи закладок."
+
+msgid "Could not import progress."
+msgstr "Не вдалося імпортувати поступ читання."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Скопіюйте резервну копію до $1, щоб імпортувати поступ."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Історія читання змінилася. Перевірте імпорт ще раз."

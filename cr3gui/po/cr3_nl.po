@@ -3191,3 +3191,45 @@ msgstr "Geen overeenkomende instellingen."
 
 msgid "Could not open this book."
 msgstr "Dit boek kon niet worden geopend."
+
+msgid "Import progress"
+msgstr "Leesvoortgang importeren"
+
+msgid "Use backup"
+msgstr "Back-up gebruiken"
+
+msgid "Keep local"
+msgstr "Lokale positie behouden"
+
+msgid "On this device"
+msgstr "Op dit apparaat"
+
+msgid "In backup"
+msgstr "In de back-up"
+
+msgid "Books in import"
+msgstr "Te importeren boeken"
+
+msgid "New bookmarks"
+msgstr "Nieuwe bladwijzers"
+
+msgid "Books to match when opened"
+msgstr "Boeken die bij openen worden gekoppeld"
+
+msgid "Skipped books"
+msgstr "Overgeslagen boeken"
+
+msgid "Progress imported."
+msgstr "Leesvoortgang geïmporteerd."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Geen nieuwe leesvoortgang of bladwijzers."
+
+msgid "Could not import progress."
+msgstr "De leesvoortgang kon niet worden geïmporteerd."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Kopieer een back-up naar $1 om de leesvoortgang te importeren."
+
+msgid "Reading history changed. Review the import again."
+msgstr "De leesgeschiedenis is gewijzigd. Controleer de import opnieuw."

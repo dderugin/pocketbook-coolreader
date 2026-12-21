@@ -3221,3 +3221,45 @@ msgstr "No hi ha cap ajust coincident."
 
 msgid "Could not open this book."
 msgstr "No s'ha pogut obrir aquest llibre."
+
+msgid "Import progress"
+msgstr "Importa el progrés"
+
+msgid "Use backup"
+msgstr "Usa la còpia"
+
+msgid "Keep local"
+msgstr "Conserva el local"
+
+msgid "On this device"
+msgstr "En aquest dispositiu"
+
+msgid "In backup"
+msgstr "A la còpia"
+
+msgid "Books in import"
+msgstr "Llibres per importar"
+
+msgid "New bookmarks"
+msgstr "Marcadors nous"
+
+msgid "Books to match when opened"
+msgstr "Llibres per vincular en obrir-los"
+
+msgid "Skipped books"
+msgstr "Llibres omesos"
+
+msgid "Progress imported."
+msgstr "S’ha importat el progrés."
+
+msgid "No new reading progress or bookmarks."
+msgstr "No hi ha progrés ni marcadors nous."
+
+msgid "Could not import progress."
+msgstr "No s’ha pogut importar el progrés."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copia una còpia de seguretat a $1 per importar el progrés."
+
+msgid "Reading history changed. Review the import again."
+msgstr "L’historial de lectura ha canviat. Torna a revisar la importació."

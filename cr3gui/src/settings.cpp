@@ -2483,6 +2483,8 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
         _("Export backup"), LVImageSourceRef(), LVFontRef()));
     backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_RESTORE_READER_BACKUP,
         _("Restore backup"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_IMPORT_READER_PROGRESS,
+        _("Import progress"), LVImageSourceRef(), LVFontRef()));
     backupMenu->reconfigure(0);
     mainMenu->addItem(backupMenu);
 #endif

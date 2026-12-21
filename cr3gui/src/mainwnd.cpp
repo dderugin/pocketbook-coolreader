@@ -939,6 +939,8 @@ void V3DocViewWin::openRecentBook( int index )
     const auto &files = _docview->getHistory()->getRecords();
     if (index < 1 || index >= files.length())
         return;
+    if (files[index]->getFileName().empty())
+        return;
     const lString32 filename = files[index]->getFilePathName();
     if (loadDocument(filename))
         return;
@@ -1330,7 +1332,15 @@ bool V3DocViewWin::onCommand( int command, int params )
             _docview->updateCache();
             _docview->getDocument()->updateMap();
         }
-        openRecentBook(command == MCMD_OPEN_RECENT_BOOK ? params : 1);
+        if (command == MCMD_OPEN_RECENT_BOOK) {
+            openRecentBook(params);
+        } else {
+            const auto &files = _docview->getHistory()->getRecords();
+            int index = 1;
+            while (index < files.length() && files[index]->getFileName().empty())
+                ++index;
+            openRecentBook(index);
+        }
         return true;
     case MCMD_ABOUT:
         showAboutDialog();

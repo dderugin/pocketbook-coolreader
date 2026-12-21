@@ -3189,3 +3189,45 @@ msgstr "Nincs egyező beállítás."
 
 msgid "Could not open this book."
 msgstr "Nem sikerült megnyitni ezt a könyvet."
+
+msgid "Import progress"
+msgstr "Olvasási haladás importálása"
+
+msgid "Use backup"
+msgstr "Mentés használata"
+
+msgid "Keep local"
+msgstr "Helyi megtartása"
+
+msgid "On this device"
+msgstr "Ezen az eszközön"
+
+msgid "In backup"
+msgstr "A biztonsági mentésben"
+
+msgid "Books in import"
+msgstr "Importálandó könyvek"
+
+msgid "New bookmarks"
+msgstr "Új könyvjelzők"
+
+msgid "Books to match when opened"
+msgstr "Megnyitáskor párosítandó könyvek"
+
+msgid "Skipped books"
+msgstr "Kihagyott könyvek"
+
+msgid "Progress imported."
+msgstr "Az olvasási haladás importálva."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nincs új olvasási haladás vagy könyvjelző."
+
+msgid "Could not import progress."
+msgstr "Az olvasási haladás nem importálható."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Az importáláshoz másolja a biztonsági mentést ide: $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Az olvasási előzmények megváltoztak. Ellenőrizze újra az importálást."

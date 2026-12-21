@@ -2487,3 +2487,45 @@ msgstr ""
 
 msgid "Could not open this book."
 msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Use backup"
+msgstr ""
+
+msgid "Keep local"
+msgstr ""
+
+msgid "On this device"
+msgstr ""
+
+msgid "In backup"
+msgstr ""
+
+msgid "Books in import"
+msgstr ""
+
+msgid "New bookmarks"
+msgstr ""
+
+msgid "Books to match when opened"
+msgstr ""
+
+msgid "Skipped books"
+msgstr ""
+
+msgid "Progress imported."
+msgstr ""
+
+msgid "No new reading progress or bookmarks."
+msgstr ""
+
+msgid "Could not import progress."
+msgstr ""
+
+msgid "Copy a backup to $1 to import progress."
+msgstr ""
+
+msgid "Reading history changed. Review the import again."
+msgstr ""

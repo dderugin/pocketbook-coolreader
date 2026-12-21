@@ -414,15 +414,17 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
         CHECK(reader->loadDocument(otherBook(50)));
         wm.activateWindow(reader);
         wm.update(true);
+        auto &records = reader->getDocView()->getHistory()->getRecords();
+        records.insert(1, new CRFileHistRecord()); // Imported progress without a local copy.
         reader->showRecentBooksMenu();
         auto *recent = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
         CHECK(recent && recent->getItems().length() == 32);
-        auto &records = reader->getDocView()->getHistory()->getRecords();
         for (int i = 0; i < recent->getItems().length(); ++i) {
             const int index = recent->getItems()[i]->getId();
-            CHECK(index == i + 1 && records[index]->getFilePathName() == otherBook(49 - i));
+            CHECK(index == i + 2 && records[index]->getFilePathName() == otherBook(49 - i));
         }
         recent->closeMenu(0);
+        records.erase(1, 1);
 
         CHECK(reader->loadDocument(original));
         auto &reopenedView = *reader->getDocView();

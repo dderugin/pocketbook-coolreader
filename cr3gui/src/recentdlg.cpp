@@ -119,8 +119,10 @@ CRRecentBooksMenu::CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docvie
     _files = &files;
     // The first history record is the current book. Older records still keep their saved positions.
     const int maxRecentBooks = 32;
-    for ( int i = 1; i < files.length() && i <= maxRecentBooks; ++i ) {
+    for ( int i = 1; i < files.length() && getItems().length() < maxRecentBooks; ++i ) {
         CRFileHistRecord * file = files.get( i );
+        if (file->getFileName().empty())
+            continue; // Imported progress is linked when a local copy opens.
         CRRecentBookMenuItem * item = new CRRecentBookMenuItem( this, i, file );
         addItem( item );
     }
@@ -204,7 +206,8 @@ bool CRRecentBooksMenu::onCommand( int command, int params )
 	}
 #ifdef CR_POCKETBOOK
 	else if (command == MCMD_OPEN_RECENT_BOOK) {
-		closeMenu( command, _selectedItem + 1 );
+		if (_selectedItem >= 0 && _selectedItem < _items.length())
+			closeMenu(command, _items[_selectedItem]->getId());
 		return true;
 	} else if (command == PB_CMD_BOOKMARK_REMOVE && _selectedItem >= 0) {
 		removeItem( _selectedItem );

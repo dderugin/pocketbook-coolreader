@@ -161,9 +161,10 @@ static int check(const char *skin,const char *out) {
     CHECK(root->getItems()[7]->getLabel()=="Dictionaries");
     CHECK(root->getItems()[8]->getLabel()=="Back up and restore");
     auto *backup = child(root, 8);
-    CHECK(backup->getItems().length()==2);
+    CHECK(backup->getItems().length()==3);
     CHECK(backup->getItems()[0]->getId()==PB_CMD_EXPORT_READER_BACKUP);
     CHECK(backup->getItems()[1]->getId()==PB_CMD_RESTORE_READER_BACKUP);
+    CHECK(backup->getItems()[2]->getId()==PB_CMD_IMPORT_READER_PROGRESS);
     CHECK(root->getItems()[9]->getLabel()=="About & updates");
     CHECK(child(root, 9)->getItems().length()==3);
     CHECK(!root->settingsChanged());

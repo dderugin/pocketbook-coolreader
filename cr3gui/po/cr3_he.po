@@ -3162,3 +3162,45 @@ msgstr "לא נמצאו הגדרות תואמות."
 
 msgid "Could not open this book."
 msgstr "לא ניתן לפתוח את הספר הזה."
+
+msgid "Import progress"
+msgstr "ייבוא התקדמות הקריאה"
+
+msgid "Use backup"
+msgstr "שימוש בגיבוי"
+
+msgid "Keep local"
+msgstr "שמירת המיקום המקומי"
+
+msgid "On this device"
+msgstr "במכשיר זה"
+
+msgid "In backup"
+msgstr "בגיבוי"
+
+msgid "Books in import"
+msgstr "ספרים לייבוא"
+
+msgid "New bookmarks"
+msgstr "סימניות חדשות"
+
+msgid "Books to match when opened"
+msgstr "ספרים לשיוך בעת הפתיחה"
+
+msgid "Skipped books"
+msgstr "ספרים שדולגו"
+
+msgid "Progress imported."
+msgstr "התקדמות הקריאה יובאה."
+
+msgid "No new reading progress or bookmarks."
+msgstr "אין התקדמות או סימניות חדשות."
+
+msgid "Could not import progress."
+msgstr "לא ניתן לייבא את התקדמות הקריאה."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "כדי לייבא התקדמות, יש להעתיק גיבוי אל $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "היסטוריית הקריאה השתנתה. יש לבדוק שוב את הייבוא."

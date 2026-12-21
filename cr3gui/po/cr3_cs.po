@@ -3199,3 +3199,45 @@ msgstr "Žádné odpovídající položky nastavení."
 
 msgid "Could not open this book."
 msgstr "Tuto knihu se nepodařilo otevřít."
+
+msgid "Import progress"
+msgstr "Importovat postup čtení"
+
+msgid "Use backup"
+msgstr "Použít zálohu"
+
+msgid "Keep local"
+msgstr "Ponechat místní"
+
+msgid "On this device"
+msgstr "V tomto zařízení"
+
+msgid "In backup"
+msgstr "V záloze"
+
+msgid "Books in import"
+msgstr "Knihy k importu"
+
+msgid "New bookmarks"
+msgstr "Nové záložky"
+
+msgid "Books to match when opened"
+msgstr "Knihy ke spárování při otevření"
+
+msgid "Skipped books"
+msgstr "Přeskočené knihy"
+
+msgid "Progress imported."
+msgstr "Postup čtení byl importován."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Žádný nový postup čtení ani záložky."
+
+msgid "Could not import progress."
+msgstr "Postup čtení se nepodařilo importovat."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Zkopírujte zálohu do $1 a importujte postup čtení."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Historie čtení se změnila. Znovu zkontrolujte import."
