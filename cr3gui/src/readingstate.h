@@ -3,12 +3,68 @@
 
 #include "lvdocview.h"
 #include "lvstreamutils.h"
+#ifndef _WIN32
+#include "historymerge.h"
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
+#endif
 
 // Durable reader state is independent of the disposable document/image caches.
 // Failed writes retain the last successful snapshot and remain retryable.
 class CRReadingStateWriter {
     CRPropRef _savedSettings;
-    lString32 _savedSettingsFile, _recoveredSettingsFile, _recoveredHistoryFile;
+    lString32 _savedSettingsFile, _recoveredSettingsFile;
+#ifndef _WIN32
+    CRFileHist _historyBaseline;
+    lString32 _historyPath;
+
+    class HistoryLock {
+        int _fd = -1;
+    public:
+        explicit HistoryLock(const lString32 &path) {
+            lString32 directory = LVExtractPath(path);
+            if (directory.empty())
+                directory = U".";
+            if (!LVDirectoryExists(directory) && !LVCreateDirectory(directory) && !LVDirectoryExists(directory))
+                return;
+            // The directory stays the same inode when the history is replaced.
+            int fd = open(UnicodeToUtf8(directory).c_str(), O_RDONLY | O_DIRECTORY);
+            if (fd < 0)
+                return;
+            int status;
+            do {
+                status = flock(fd, LOCK_EX);
+            } while (status < 0 && errno == EINTR);
+            if (status == 0)
+                _fd = fd;
+            else
+                close(fd);
+        }
+        HistoryLock(const HistoryLock &) = delete;
+        HistoryLock &operator=(const HistoryLock &) = delete;
+        ~HistoryLock() { if (_fd >= 0) close(_fd); }
+        bool acquired() const { return _fd >= 0; }
+    };
+
+    void rememberHistory(const lString32 &path, CRFileHist &local) {
+        LVPtrVector<CRFileHistRecord> records(local.getRecords());
+        _historyBaseline.getRecords().swap(records);
+        _historyPath = path;
+    }
+#else
+    lString32 _recoveredHistoryFile;
+#endif
+
+    static bool readHistory(const lString32 &path, CRFileHist &history) {
+        LVStreamRef stream = LVOpenFileStream(path.c_str(), LVOM_READ);
+        CRFileHist parsed;
+        if (stream.isNull() || !parsed.loadFromStream(stream))
+            return false;
+        history.getRecords().swap(parsed.getRecords());
+        return true;
+    }
 public:
     static void syncFontSettings(LVDocView &view, CRPropRef props) {
         CRPropRef current = view.propsGetCurrent();
@@ -34,15 +90,19 @@ public:
     }
     bool loadHistory(LVDocView &view, lString32 path) {
         for (int backup = 0; backup <= 1; ++backup) {
-            lString32 file = backup ? path + ".bak" : path;
-            LVStreamRef stream = LVOpenFileStream(file.c_str(), LVOM_READ);
-            CRFileHist parsed;
-            if (!stream.isNull() && parsed.loadFromStream(stream)) {
-                view.getHistory()->getRecords().swap(parsed.getRecords());
+            if (readHistory(backup ? path + U".bak" : path, *view.getHistory())) {
+#ifndef _WIN32
+                rememberHistory(path, *view.getHistory());
+#else
                 _recoveredHistoryFile = backup ? path : lString32::empty_str;
+#endif
                 return true;
             }
         }
+#ifndef _WIN32
+        _historyBaseline.clear();
+        _historyPath = path;
+#endif
         return false;
     }
     bool saveSettings(LVDocView &view, CRPropRef props, lString32 path) {
@@ -68,11 +128,40 @@ public:
     bool saveHistory(LVDocView &view, lString32 path) {
         if (path.empty() || !view.isDocumentOpened()) return false;
         view.savePosition();
+#ifndef _WIN32
+        HistoryLock lock(path);
+        if (!lock.acquired())
+            return false;
+
+        CRFileHist noBaseline;
+        CRFileHist &before = path == _historyPath ? _historyBaseline : noBaseline;
+        CRFileHist &local = *view.getHistory();
+        CRFileHist latest;
+        const bool validPrimary = readHistory(path, latest);
+        if (!validPrimary && !readHistory(path + U".bak", latest)) {
+            LVPtrVector<CRFileHistRecord> recovered(before.getRecords());
+            latest.getRecords().swap(recovered);
+        }
+
+        bool changed = false;
+        if (!historymerge::merge(before, local, latest, changed))
+            return false;
+        if (changed || !validPrimary) {
+            LVStreamRef data = LVCreateMemoryStream();
+            if (!latest.saveToStream(data.get()) || !LVWriteFileAtomic(path, data, validPrimary))
+                return false;
+        }
+        // Keep the baseline as seen by this view. Remote edits may not be
+        // visible here, and replacing live records could invalidate open menus.
+        rememberHistory(path, local);
+        return true;
+#else
         LVStreamRef data = LVCreateMemoryStream();
         bool saved = view.getHistory()->saveToStream(data.get()) &&
             LVWriteFileAtomic(path, data, _recoveredHistoryFile != path);
         if (saved) _recoveredHistoryFile.clear();
         return saved;
+#endif
     }
 };
 

@@ -7,6 +7,8 @@
 #include "../cr3gui/src/settings.h"
 #include "testutil.h"
 #include <string>
+#include <sys/socket.h>
+#include <sys/wait.h>
 #include <unistd.h>
 lString32 pbSkinFileName, openedCacheFile, currentCacheDir;
 DECL_DEF_CR_FONT_SIZES;
@@ -23,6 +25,169 @@ static lString8 contents(lString32 path) {
         char ch; input->Read(&ch, 1, NULL); result.append(1, ch);
     }
     return result;
+}
+
+static LVStreamRef historyTestBook(const char *title)
+{
+    lString8 text("<FictionBook><description><title-info><book-title>");
+    text << title << "</book-title></title-info></description><body><section>";
+    for (int i = 0; i < 160; ++i)
+        text << "<p>Paragraph " << i << " in the shared history regression test.</p>";
+    text << "</section></body></FictionBook>";
+    return LVCreateStringStream(text);
+}
+
+static bool openHistoryTestBook(LVDocView &view, const char *book, int page)
+{
+    view.Resize(600, 800);
+    configureFontSizes(view);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    lString32 path(book);
+    path << U".fb2";
+    return view.LoadDocument(historyTestBook(book), path.c_str()) && view.goToPage(page);
+}
+
+static CRFileHistRecord *historyTestRecord(LVDocView &view, const char *book)
+{
+    lString32 path(book);
+    path << U".fb2";
+    return view.getHistory()->getRecord(path, historyTestBook(book)->GetSize());
+}
+
+class HistoryChild {
+    pid_t _pid = -1;
+    int _channel = -1;
+public:
+    bool start(const lString32 &path, const char *book, int page, int shortcut, bool edit)
+    {
+        int channels[2];
+        if (socketpair(AF_UNIX, SOCK_STREAM, 0, channels) != 0)
+            return false;
+        _pid = fork();
+        if (_pid == 0) {
+            close(channels[0]);
+            LVDocView view(8, true);
+            CRReadingStateWriter writer;
+            writer.loadHistory(view, path);
+            if (!openHistoryTestBook(view, book, page) || !view.saveCurrentPageShortcutBookmark(shortcut))
+                _exit(1);
+            if (edit && !view.saveCurrentPageShortcutBookmark(3))
+                _exit(1);
+            if (write(channels[1], "r", 1) != 1)
+                _exit(1);
+            char command;
+            while (read(channels[1], &command, 1) == 1 && command == 's') {
+                if (!writer.saveHistory(view, path) || write(channels[1], "r", 1) != 1)
+                    _exit(1);
+            }
+            _exit(0);
+        }
+        close(channels[1]);
+        _channel = channels[0];
+        char reply;
+        return _pid > 0 && read(_channel, &reply, 1) == 1 && reply == 'r';
+    }
+
+    bool requestSave()
+    {
+        return send(_channel, "s", 1, MSG_NOSIGNAL) == 1;
+    }
+
+    bool waitForSave()
+    {
+        char reply;
+        return read(_channel, &reply, 1) == 1 && reply == 'r';
+    }
+
+    bool save() { return requestSave() && waitForSave(); }
+
+    ~HistoryChild()
+    {
+        if (_channel >= 0)
+            close(_channel);
+        if (_pid > 0)
+            waitpid(_pid, nullptr, 0);
+    }
+};
+
+static int checkSharedHistory(const char *scratch)
+{
+    auto directory = std::string(scratch) + "/shared-history-XXXXXX";
+    CHECK(mkdtemp(&directory[0]));
+    const lString32 history = Utf8ToUnicode(directory.c_str()) + U"/history.xml";
+    {
+        HistoryChild other;
+        CHECK(other.start(history, "Beta", 4, 2, false));
+        LVDocView local(8, true);
+        CRReadingStateWriter writer;
+        CHECK(!writer.loadHistory(local, history));
+        CHECK(openHistoryTestBook(local, "Alpha", 2));
+        CHECK(local.saveCurrentPageShortcutBookmark(1));
+        const auto anchor = local.getBookmark().toString();
+        CHECK(writer.saveHistory(local, history));
+        CHECK(other.save());
+
+        LVDocView reopened(8, true);
+        CRReadingStateWriter reader;
+        CHECK(reader.loadHistory(reopened, history));
+        auto *alpha = historyTestRecord(reopened, "Alpha");
+        auto *beta = historyTestRecord(reopened, "Beta");
+        CHECK(alpha && beta);
+        CHECK(alpha->getLastPos()->getStartPos() == anchor && alpha->getShortcutBookmark(1));
+        CHECK(beta->getShortcutBookmark(2) &&
+              beta->getLastPos()->getStartPos() == beta->getShortcutBookmark(2)->getStartPos());
+    }
+
+    {
+        HistoryChild other;
+        CHECK(other.start(history, "Alpha", 6, 1, true));
+        LVDocView local(8, true);
+        CRReadingStateWriter writer;
+        CHECK(writer.loadHistory(local, history) && openHistoryTestBook(local, "Alpha", 5));
+        auto *alpha = local.getCurrentFileHistRecord();
+        CHECK(alpha && alpha->getShortcutBookmark(1));
+        CHECK(local.removeBookmark(alpha->getShortcutBookmark(1)));
+        CHECK(local.saveCurrentPageShortcutBookmark(4));
+        CHECK(writer.saveHistory(local, history));
+        CHECK(other.save());
+        CHECK(writer.saveHistory(local, history)); // An unchanged checkpoint is stale.
+
+        LVDocView reopened(8, true);
+        CRReadingStateWriter reader;
+        CHECK(reader.loadHistory(reopened, history));
+        alpha = historyTestRecord(reopened, "Alpha");
+        CHECK(alpha && !alpha->getShortcutBookmark(1));
+        CHECK(alpha->getShortcutBookmark(3) && alpha->getShortcutBookmark(4));
+        CHECK(alpha->getLastPos()->getStartPos() == alpha->getShortcutBookmark(3)->getStartPos());
+        CHECK(openHistoryTestBook(reopened, "Alpha", 0));
+        reopened.restorePosition();
+        CHECK(reopened.getCurPage() == 6);
+    }
+
+    {
+        HistoryChild other;
+        CHECK(other.start(history, "Beta", 7, 2, false));
+        LVDocView local(8, true);
+        CRReadingStateWriter writer;
+        CHECK(writer.loadHistory(local, history) && openHistoryTestBook(local, "Alpha", 3));
+        CHECK(local.saveCurrentPageShortcutBookmark(4));
+        CHECK(other.requestSave());
+        CHECK(writer.saveHistory(local, history));
+        CHECK(other.waitForSave());
+
+        LVDocView reopened(8, true);
+        CRReadingStateWriter reader;
+        CHECK(reader.loadHistory(reopened, history));
+        auto *alpha = historyTestRecord(reopened, "Alpha");
+        auto *beta = historyTestRecord(reopened, "Beta");
+        CHECK(alpha && beta && !alpha->getShortcutBookmark(1));
+        CHECK(alpha->getShortcutBookmark(3) && alpha->getShortcutBookmark(4));
+        CHECK(beta->getShortcutBookmark(2));
+        CHECK(alpha->getLastPos()->getStartPos() == alpha->getShortcutBookmark(4)->getStartPos());
+        CHECK(beta->getLastPos()->getStartPos() == beta->getShortcutBookmark(2)->getStartPos());
+    }
+    puts("PASS: independent reader processes merge different books and same-book changes; stale saves and edits leave bookmarks deleted");
+    return 0;
 }
 
 static int checkPortableBackup(const lString32 &directory)
@@ -227,7 +392,8 @@ static int run(const char *directory) {
     lString8 savedHistoryBackup = contents(history + ".bak");
     CHECK(!savedSettingsBackup.empty() && !savedHistoryBackup.empty());
     CHECK(LVWriteFileAtomic(settings, LVCreateStringStream(lString8("broken settings")), false));
-    CHECK(LVWriteFileAtomic(history, LVCreateStringStream(lString8("broken history")), false));
+    CHECK(LVWriteFileAtomic(history, LVCreateStringStream(
+        lString8("<?xml version=\"1.0\"?><FictionBookMarks><file>")), false));
     CRReadingStateWriter recovery;
     CRPropRef recovered = LVCreatePropsContainer();
     CHECK(recovery.loadSettings(settings, recovered));
@@ -261,6 +427,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i <= 3; ++i) CHECK(fontMan->RegisterFont(lString8(argv[i])));
     int result = run(argv[4]);
     if (!result) result = checkPortableBackup(Utf8ToUnicode(argv[4]));
+    if (!result) result = checkSharedHistory(argv[4]);
     ShutdownFontManager();
     return result;
 }

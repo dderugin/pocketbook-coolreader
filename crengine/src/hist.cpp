@@ -49,6 +49,7 @@ protected:
     CRFileHist *  _hist;
     CRBookmark * _curr_bookmark;
     CRFileHistRecord * _curr_file;
+    bool _finished = false;
     enum state_t {
         in_xml,
         in_fbm,
@@ -78,6 +79,7 @@ public:
     {
         state = in_xml;
     }
+    bool complete() const { return _finished; }
     virtual lUInt32 getFlags() { return TXTFLG_PRE; }
     /// called on parsing start
     virtual void OnStart(LVFileFormatParser * parser)
@@ -146,8 +148,10 @@ public:
     /// called on closing
     virtual void OnTagClose( const lChar32 * nsname, const lChar32 * tagname, bool self_closing_tag=false )
     {
-        if ( lStr_cmp(nsname, "FictionBookMarks")==0 && state==in_fbm ) {
+        CR_UNUSED(nsname);
+        if ( lStr_cmp(tagname, "FictionBookMarks")==0 && state==in_fbm ) {
             state = in_xml;
+            _finished = true;
         } else if ( lStr_cmp(tagname, "file")==0 && state==in_file ) {
             state = in_fbm;
             if ( _curr_file )
@@ -303,7 +307,7 @@ bool CRFileHist::loadFromStream( LVStreamRef stream )
     LVXMLParser parser( stream, &cb );
     if ( !parser.CheckFormat() )
         return false;
-    if ( !parser.Parse() )
+    if ( !parser.Parse() || !cb.complete() )
         return false;
     return true;
 }
