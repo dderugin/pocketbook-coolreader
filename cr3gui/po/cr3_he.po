@@ -3135,3 +3135,12 @@ msgstr "להחליף את הגיבוי הקיים של CoolReader?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "השחזור לא הושלם. יש לבדוק את האחסון ולפתוח מחדש את CoolReader."
+
+msgid "Find chapter"
+msgstr "חיפוש פרק"
+
+msgid "Clear chapter search"
+msgstr "ניקוי חיפוש הפרקים"
+
+msgid "No matching chapters."
+msgstr "לא נמצאו פרקים תואמים."

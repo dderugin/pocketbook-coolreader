@@ -1062,7 +1062,7 @@ public:
 class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
 {
 public:
-    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName };
+    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch };
 private:
     Mode _mode;
     std::function<void(const lString32 &)> _submit;
@@ -1117,7 +1117,8 @@ private:
         const bool dictionary = _mode == Mode::DictionarySearch;
         const bool preset = _mode == Mode::PresetName;
         const char *title = preset ? _("Preset name") : pageNumber ? "@Page" :
-            dictionary ? _("Edit word") : _("Search");
+            dictionary ? _("Edit word") :
+            _mode == Mode::ChapterSearch ? _("Find chapter") : _("Search");
         int flags = pageNumber ? KBD_NUMERIC : 0;
 #ifdef POCKETBOOK_FW6
         if (!pageNumber && !preset && QueryTouchpanel())
@@ -1176,6 +1177,13 @@ public:
         return true;
     }
 };
+
+void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                 std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::ChapterSearch,
+                                                      query, std::move(submit)));
+}
 
 #ifdef POCKETBOOK_FW6
 void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit)
@@ -3446,6 +3454,7 @@ public:
             freeContents();
         LVPtrVector<LVTocItem, false> tocItems;
         _docview->getFlatToc(tocItems);
+        std::vector<lString32> chapterParents;
         _tocLength = tocItems.length();
 
         int tocSize;
@@ -3461,6 +3470,13 @@ public:
                 _toc[j].level = item->getLevel();
                 _toc[j].position = item->getPage() + 1;
                 _toc[j].page = _toc[j].position;
+                lString32 parents;
+                for (auto *parent = item->getParent(); parent; parent = parent->getParent()) {
+                    if (!parent->getName().empty())
+                        parents = parents.empty() ? parent->getName() : parent->getName() + U" / " + parents;
+                }
+                parents.trimDoubleSpaces(false, false);
+                chapterParents.push_back(parents);
                 _toc[j].text = strdup(UnicodeToUtf8(item->getName()).c_str());
                 char *p = _toc[j++].text;
                 while (*p) {
@@ -3538,14 +3554,14 @@ public:
 
         #ifdef POCKETBOOK_FW6
         // OpenContents was removed; use CoolReader's own contents window.
-        showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1);
+        showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1, chapterParents);
         return;
         #else
         #ifdef POCKETBOOK_PRO
 
         // If device supports touch, resolution is greater than 800x600 and a FW5 skin is used
         if( canUseNewTouchToc() && main_win->getProps()->getIntDef(PROP_USE_NEW_TOUCH_TOC, 1) == 1 ) {
-            showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1);
+            showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1, chapterParents);
             return;
         }
 

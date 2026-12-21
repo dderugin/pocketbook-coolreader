@@ -3140,3 +3140,12 @@ msgstr "Mevcut CoolReader yedeği değiştirilsin mi?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Geri yükleme tamamlanamadı. Depolama alanını kontrol edip CoolReader’ı yeniden açın."
+
+msgid "Find chapter"
+msgstr "Bölüm bul"
+
+msgid "Clear chapter search"
+msgstr "Bölüm aramasını temizle"
+
+msgid "No matching chapters."
+msgstr "Eşleşen bölüm yok."

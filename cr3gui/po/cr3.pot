@@ -2460,3 +2460,12 @@ msgstr ""
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr ""
+
+msgid "Find chapter"
+msgstr ""
+
+msgid "Clear chapter search"
+msgstr ""
+
+msgid "No matching chapters."
+msgstr ""

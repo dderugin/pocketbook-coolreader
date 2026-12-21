@@ -3154,3 +3154,12 @@ msgstr "Да се замени ли съществуващият архив на
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Възстановяването не завърши. Проверете паметта и отворете CoolReader отново."
+
+msgid "Find chapter"
+msgstr "Намери глава"
+
+msgid "Clear chapter search"
+msgstr "Изчисти търсенето на глави"
+
+msgid "No matching chapters."
+msgstr "Няма съвпадащи глави."

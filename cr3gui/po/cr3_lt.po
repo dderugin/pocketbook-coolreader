@@ -3170,3 +3170,12 @@ msgstr "Pakeisti esamą „CoolReader“ kopiją?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Nepavyko baigti atkūrimo. Patikrinkite saugyklą ir atverkite „CoolReader“ iš naujo."
+
+msgid "Find chapter"
+msgstr "Rasti skyrių"
+
+msgid "Clear chapter search"
+msgstr "Išvalyti skyrių paiešką"
+
+msgid "No matching chapters."
+msgstr "Atitinkančių skyrių nėra."

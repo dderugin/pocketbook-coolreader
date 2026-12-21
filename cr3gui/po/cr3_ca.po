@@ -3194,3 +3194,12 @@ msgstr "Vols reemplaçar la còpia existent del CoolReader?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "La restauració no s’ha pogut completar. Comprova l’emmagatzematge i torna a obrir el CoolReader."
+
+msgid "Find chapter"
+msgstr "Cerca un capítol"
+
+msgid "Clear chapter search"
+msgstr "Neteja la cerca de capítols"
+
+msgid "No matching chapters."
+msgstr "No hi ha cap capítol coincident."

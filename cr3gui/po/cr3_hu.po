@@ -3162,3 +3162,12 @@ msgstr "Lecseréli a meglévő CoolReader-mentést?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "A visszaállítás nem fejeződött be. Ellenőrizze a tárhelyet, majd nyissa meg újra a CoolReadert."
+
+msgid "Find chapter"
+msgstr "Fejezet keresése"
+
+msgid "Clear chapter search"
+msgstr "Fejezetkeresés törlése"
+
+msgid "No matching chapters."
+msgstr "Nincs egyező fejezet."

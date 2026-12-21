@@ -3155,3 +3155,12 @@ msgstr "Zastąpić istniejącą kopię CoolReadera?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Nie udało się ukończyć przywracania. Sprawdź pamięć i otwórz ponownie CoolReader."
+
+msgid "Find chapter"
+msgstr "Znajdź rozdział"
+
+msgid "Clear chapter search"
+msgstr "Wyczyść wyszukiwanie rozdziałów"
+
+msgid "No matching chapters."
+msgstr "Brak pasujących rozdziałów."

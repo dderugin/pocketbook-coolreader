@@ -3144,3 +3144,12 @@ msgstr "Kas asendada olemasolev CoolReaderi varukoopia?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Taastamist ei saanud lõpetada. Kontrolli salvestusruumi ja ava CoolReader uuesti."
+
+msgid "Find chapter"
+msgstr "Otsi peatükki"
+
+msgid "Clear chapter search"
+msgstr "Tühjenda peatükiotsing"
+
+msgid "No matching chapters."
+msgstr "Sobivaid peatükke ei leitud."

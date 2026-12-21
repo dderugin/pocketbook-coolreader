@@ -838,14 +838,15 @@ void V3DocViewWin::showSettingsMenu()
 }
 
 #ifdef POCKETBOOK_PRO
-void V3DocViewWin::showTocTouchMenu(tocentry *tocItems, int length, int currentPage)
+void V3DocViewWin::showTocTouchMenu(tocentry *tocItems, int length, int currentPage,
+                                   const std::vector<lString32> &parents)
 {
     _props = _docview->propsGetCurrent() | _props;
     _newProps = LVClonePropsContainer( _props );
     lvRect rc = _wm->getScreen()->getRect();
     CRMenu * mainMenu = new CRTocMenu( _wm, _newProps, MCMD_TOC_TOUCH,
                                       getMenuAccelerators(), rc, tocItems,
-                                      length, currentPage );
+                                      length, currentPage, parents );
     // CRTOCDialog * mainMenu = new CRTOCDialog( _wm,
             // lString32( _("Table of contents") ),
             // MCMD_GO_PAGE_APPLY,  _docview->getPageCount(), _docview );

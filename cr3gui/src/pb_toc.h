@@ -6,6 +6,7 @@
 #define CR3_PB_TOC_H_INCLUDED
 
 #include <inkview.h>
+#include <vector>
 #include "mainwnd.h"
 #include "settings.h"
 
@@ -25,7 +26,7 @@ class CRTocMenu : public CRFullScreenMenu
     public:
         CRTocMenu( CRGUIWindowManager * wm, CRPropRef props, int id,
             CRGUIAcceleratorTableRef menuAccelerators, lvRect & rc,
-            tocentry *tocItems, int length, int currentPage );
+            tocentry *tocItems, int length, int currentPage, const std::vector<lString32> &parents );
 
         virtual bool onCommand( int command, int params );
 
@@ -37,8 +38,23 @@ class CRTocMenu : public CRFullScreenMenu
             CRLog::trace("Done fontMan->gc() on Toc menu destroy");
         }
 
+    protected:
+        void drawTitleBar() override;
+        bool onItemSelect(int index, int param = 0) override;
+
     private:
-        int _menuItemId;
+        struct Chapter {
+            lString32 title, matchTitle, parents;
+            int level, page;
+            bool duplicate = false;
+        };
+        std::vector<Chapter> _chapters;
+        lString32 _query;
+        int _currentChapter = -1;
+        int _browseTop = 0;
+        void buildItems();
+        void findChapter();
+        void setQuery(const lString32 &query);
 
 };
 

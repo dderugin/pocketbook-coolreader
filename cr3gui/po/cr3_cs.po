@@ -3172,3 +3172,12 @@ msgstr "Nahradit stávající zálohu CoolReaderu?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Obnovu se nepodařilo dokončit. Zkontrolujte úložiště a znovu spusťte CoolReader."
+
+msgid "Find chapter"
+msgstr "Najít kapitolu"
+
+msgid "Clear chapter search"
+msgstr "Vymazat hledání kapitol"
+
+msgid "No matching chapters."
+msgstr "Žádné odpovídající kapitoly."

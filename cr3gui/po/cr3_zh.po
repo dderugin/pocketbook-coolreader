@@ -3105,3 +3105,12 @@ msgstr "是否替换现有的 CoolReader 备份？"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "无法完成恢复。请检查存储空间并重新打开 CoolReader 重试。"
+
+msgid "Find chapter"
+msgstr "查找章节"
+
+msgid "Clear chapter search"
+msgstr "清除章节搜索"
+
+msgid "No matching chapters."
+msgstr "没有匹配的章节。"

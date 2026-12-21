@@ -195,7 +195,8 @@ public:
     void showSettingsMenu();
 
 #ifdef POCKETBOOK_PRO
-    void showTocTouchMenu(tocentry *toc, int length, int currentPage);
+    void showTocTouchMenu(tocentry *toc, int length, int currentPage,
+                          const std::vector<lString32> &parents);
 #endif
 
 #if CR_INTERNAL_PAGE_ORIENTATION==1 || defined(CR_POCKETBOOK)

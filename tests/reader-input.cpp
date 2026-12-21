@@ -948,6 +948,85 @@ static void checkCustomTapActions(CRPocketBookWindowManager &wm, CRPocketBookDoc
     CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == thirdChapter);
 }
 
+static void checkChapterSearch(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    lString8 book("<FictionBook><body>");
+    for (const char *parent : {"First Part", "Second Part"}) {
+        book << "<section><title><p>" << parent << "</p></title>"
+                "<section><title><p>Introduction</p></title>";
+        for (int i = 0; i < 80; ++i)
+            book << "<p>Chapter text " << i << " in " << parent << " fills the pages.</p>";
+        book << "</section><section><title><p>Conclusion</p></title>"
+                "<p>This heading should remain in the full list.</p></section></section>";
+    }
+    book << "</body></FictionBook>";
+    auto &view = *reader.getDocView();
+    CHECK(view.LoadDocument(LVCreateStringStream(book), U"chapter-search.fb2"));
+    CHECK(view.goToPage(0));
+    reader.setDirty();
+
+    const auto tap = [&](int x, int y) {
+        CHECK(wm.onTouch(x, y, CRTOUCH_DOWN));
+        wm.processPostedEvents();
+        CHECK(wm.onTouch(x, y, CRTOUCH_UP));
+        wm.processPostedEvents();
+    };
+    const auto openContents = [&] {
+        CHECK(reader.onCommand(PB_CMD_CONTENTS, 0));
+        auto *menu = dynamic_cast<CRTocMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu);
+        wm.update(true);
+        return menu;
+    };
+
+    auto *menu = openContents();
+    std::vector<lString32> fullList;
+    for (int i = 0; i < menu->getItems().length(); ++i)
+        fullList.push_back(menu->getItems()[i]->getLabel());
+    CHECK(fullList.size() == 6);
+
+    const auto search = [&](const char *query) {
+        lvRect header;
+        CHECK(menu->getTitleRect(header));
+        tap(header.right - 45, header.top + header.height() / 2);
+        CHECK(keyboardCallback);
+        auto callback = keyboardCallback;
+        keyboardCallback = nullptr;
+        std::string input = query ? query : "";
+        callback(query ? &input[0] : nullptr);
+        CHECK(wm.getTopVisibleWindow() == menu);
+        CHECK(view.getCurPage() == 0);
+    };
+    const auto tapRow = [&](int index) {
+        lvRect client;
+        CHECK(menu->getClientRect(client));
+        tap(client.left + client.width() / 2, client.top + menu->getMaxItemSize().y * (2 * index + 1) / 2);
+    };
+
+    search("  tRoDuC  ");
+    auto &matches = menu->getItems();
+    CHECK(matches.length() == 3 && matches[0]->getLabel() == U"Clear chapter search");
+    CHECK(matches[1]->getLabel() == U"Introduction" && matches[1]->getSubmenuValue() == U"First Part");
+    CHECK(matches[2]->getLabel() == U"Introduction" && matches[2]->getSubmenuValue() == U"Second Part");
+    CHECK(matches[1]->getId() < matches[2]->getId());
+    const int laterPage = matches[2]->getId() - PB_TOC_SAFE_CMD_RANGE - 1;
+    search(nullptr);
+    CHECK(matches.length() == 3);
+    tapRow(0);
+    CHECK(wm.getTopVisibleWindow() == menu && size_t(matches.length()) == fullList.size());
+    for (int i = 0; i < matches.length(); ++i)
+        CHECK(matches[i]->getLabel() == fullList[i]);
+
+    search("no such chapter");
+    CHECK(matches.length() == 2 && matches[1]->getLabel() == U"No matching chapters.");
+    tapRow(1);
+    CHECK(wm.getTopVisibleWindow() == menu && view.getCurPage() == 0);
+    search("intro");
+    tapRow(2);
+    CHECK(wm.getTopVisibleWindow() == &reader && view.getCurPage() == laterPage);
+    puts("PASS: Contents title search, duplicate parent headings, book order, cancel, clear and touch jump");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 5);
@@ -996,6 +1075,7 @@ int main(int argc, char **argv)
     checkProgressiveDictionaryLookup(*wm, *reader);
     checkMergedDictionaryLookup(*wm, *reader);
     checkCustomTapActions(*wm, *reader);
+    checkChapterSearch(*wm, *reader);
     CHECK(view.LoadDocument(argv[4]));
     reader->setDirty();
     wm->update(true);

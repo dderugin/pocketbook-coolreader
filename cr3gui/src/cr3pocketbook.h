@@ -9,10 +9,10 @@
 #define EnumFonts PB_EnumFonts
 #endif
 
-#ifdef POCKETBOOK_FW6
 #include <functional>
 class CRGUIWindowManager;
 class lString32;
+#ifdef POCKETBOOK_FW6
 #define PROP_OTA_AUTO_CHECK "cr3.ota.auto.check"
 bool pbAutoUpdateEnabled();
 bool pbCanRunBackgroundUpdate();
@@ -194,6 +194,8 @@ void toggleStatusLine();
 void launchBrowser(lString32 url);
 void drawTemporaryZoom();
 void exitApp();
+void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                 std::function<void(const lString32 &)> submit);
 bool showPagesTilChapterEnd();
 bool showChapterMarks();
 bool fontAntiAliasingActivated();

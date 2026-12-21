@@ -3165,3 +3165,12 @@ msgstr "Înlocuiești copia existentă a CoolReader?"
 
 msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
 msgstr "Restaurarea nu s-a putut finaliza. Verifică spațiul de stocare și redeschide CoolReader."
+
+msgid "Find chapter"
+msgstr "Găsește un capitol"
+
+msgid "Clear chapter search"
+msgstr "Șterge căutarea capitolelor"
+
+msgid "No matching chapters."
+msgstr "Niciun capitol corespunzător."
