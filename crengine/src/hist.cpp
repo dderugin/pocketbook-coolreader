@@ -67,6 +67,7 @@ protected:
         in_filename,
         in_filepath,
         in_filesize,
+        in_fingerprint,
         in_dom_version
     };
     state_t state;
@@ -122,6 +123,8 @@ public:
             state = in_filepath;
         } else if ( lStr_cmp(tagname, "doc-filesize")==0 && state==in_file_info ) {
             state = in_filesize;
+        } else if ( lStr_cmp(tagname, "doc-fingerprint")==0 && state==in_file_info ) {
+            state = in_fingerprint;
         } else if ( lStr_cmp(tagname, "doc-dom-version")==0 && state==in_file_info ) {
             state = in_dom_version;
         } else if ( lStr_cmp(tagname, "bookmark")==0 && state==in_bm_list ) {
@@ -165,6 +168,8 @@ public:
         } else if ( lStr_cmp(tagname, "doc-filepath")==0 && state==in_filepath ) {
             state = in_file_info;
         } else if ( lStr_cmp(tagname, "doc-filesize")==0 && state==in_filesize ) {
+            state = in_file_info;
+        } else if ( lStr_cmp(tagname, "doc-fingerprint")==0 && state==in_fingerprint ) {
             state = in_file_info;
         } else if ( lStr_cmp(tagname, "doc-dom-version")==0 && state==in_dom_version ) {
             state = in_file_info;
@@ -276,6 +281,9 @@ public:
         case in_dom_version:
             _curr_file->setDOMversion( txt.atoi() );
             break;
+        case in_fingerprint:
+            _curr_file->setFingerprint(txt);
+            break;
         default:
             break;
         }
@@ -366,6 +374,8 @@ bool CRFileHist::saveToStream( LVStream * targetStream )
         putTagValue( stream, 3, "doc-filename", rec->getFileName() );
         putTagValue( stream, 3, "doc-filepath", rec->getFilePath() );
         putTagValue( stream, 3, "doc-filesize", lString32::itoa(static_cast<lUInt64>(rec->getFileSize())) );
+        if (!rec->getFingerprint().empty())
+            putTagValue(stream, 3, "doc-fingerprint", rec->getFingerprint());
         putTagValue( stream, 3, "doc-dom-version", lString32::itoa( (unsigned int)rec->getDOMversion() ) );
         putTag( stream, 2, "/file-info" );
         putTag( stream, 2, "bookmark-list" );
@@ -456,20 +466,27 @@ int CRFileHistRecord::getFirstFreeShortcutBookmark()
     return -1;
 }
 
-int CRFileHist::findEntry( const lString32 & fname, const lString32 & fpath, lvsize_t sz ) const
+int CRFileHist::findEntry(const lString32 &fname, const lString32 &fpath, lvsize_t sz,
+                          const lString32 &fingerprint) const
 {
-    CR_UNUSED(fpath);
+    int contentMatch = -1;
+    int pathMatch = -1;
     for ( int i=0; i<_records.length(); i++ ) {
         CRFileHistRecord * rec = _records[i];
-        if ( rec->getFileName().compare(fname) )
+        if (rec->getFileSize() != sz)
             continue;
-        if ( rec->getFileSize()!=sz ) {
-            CRLog::warn("CRFileHist::findEntry() Filename matched %s but sizes are different %d!=%d", LCSTR(fname), sz, rec->getFileSize() );
-            continue;
+        const bool samePath = rec->getFileName() == fname && rec->getFilePath() == fpath;
+        if (!fingerprint.empty() && rec->getFingerprint() == fingerprint) {
+            if (samePath)
+                return i;
+            if (contentMatch < 0)
+                contentMatch = i;
+        } else if (samePath && pathMatch < 0 && (fingerprint.empty() || rec->getFingerprint().empty())) {
+            pathMatch = i;
         }
-        return i;
     }
-    return -1;
+    // Older histories can acquire a fingerprint when opened at their saved path.
+    return contentMatch >= 0 ? contentMatch : pathMatch;
 }
 
 void CRFileHist::makeTop( int index )
@@ -482,12 +499,12 @@ void CRFileHist::makeTop( int index )
     _records[0] = rec;
 }
 
-CRFileHistRecord* CRFileHist::getRecord(const lString32 &fileName, size_t fileSize)
+CRFileHistRecord* CRFileHist::getRecord(const lString32 &fileName, size_t fileSize, const lString32 &fingerprint)
 {
     lString32 name;
     lString32 path;
     splitFName( fileName, path, name );
-    int index = findEntry( name, path, (lvsize_t)fileSize );
+    int index = findEntry(name, path, (lvsize_t)fileSize, fingerprint);
     if ( index>=0 ) {
         return _records[index];
     }
@@ -572,7 +589,7 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
                             const lString32 & title,
                             const lString32 & author,
                             const lString32 & series,
-                            ldomXPointer ptr )
+                            ldomXPointer ptr, const lString32 &fingerprint )
 {
     //CRLog::trace("CRFileHist::savePosition");
     lString32 name;
@@ -580,10 +597,14 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
     splitFName( fpathname, path, name );
     CRBookmark bmk( ptr );
     //CRLog::trace("Bookmark created");
-    int index = findEntry( name, path, (lvsize_t)sz );
+    int index = findEntry(name, path, (lvsize_t)sz, fingerprint);
     //CRLog::trace("findEntry exited");
     if ( index>=0 ) {
         makeTop( index );
+        _records[0]->setFileName(name);
+        _records[0]->setFilePath(path);
+        if (!fingerprint.empty())
+            _records[0]->setFingerprint(fingerprint);
         _records[0]->setLastPos( &bmk );
         _records[0]->setLastTime( (time_t)time(0) );
         return _records[0];
@@ -595,6 +616,7 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
     rec->setFileName( name );
     rec->setFilePath( path );
     rec->setFileSize( (lvsize_t)sz );
+    rec->setFingerprint(fingerprint);
     rec->setLastPos( &bmk );
     rec->setLastTime( (time_t)time(0) );
     rec->setDOMversion( gDOMVersionCurrent );
@@ -604,14 +626,19 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
     return rec;
 }
 
-ldomXPointer CRFileHist::restorePosition( ldomDocument * doc, lString32 fpathname, size_t sz )
+ldomXPointer CRFileHist::restorePosition(ldomDocument *doc, lString32 fpathname, size_t sz,
+                                        const lString32 &fingerprint)
 {
     lString32 name;
     lString32 path;
     splitFName( fpathname, path, name );
-    int index = findEntry( name, path, (lvsize_t)sz );
+    int index = findEntry(name, path, (lvsize_t)sz, fingerprint);
     if ( index>=0 ) {
         makeTop( index );
+        _records[0]->setFileName(name);
+        _records[0]->setFilePath(path);
+        if (!fingerprint.empty())
+            _records[0]->setFingerprint(fingerprint);
         return doc->createXPointer( _records[0]->getLastPos()->getStartPos() );
     }
     return ldomXPointer();

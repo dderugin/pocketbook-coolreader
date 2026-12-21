@@ -174,6 +174,7 @@ private:
     lString32 _title;
     lString32 _author;
     lString32 _series;
+    lString32 _fingerprint;
     lvpos_t   _size;
     int       _domVersion;
     LVPtrVector<CRBookmark> _bookmarks;
@@ -197,6 +198,7 @@ public:
     lString32 getFileName() { return _fname; }
     lString32 getFilePath() { return _fpath; }
     lString32 getFilePathName() { return _fpath + _fname; }
+    const lString32 & getFingerprint() const { return _fingerprint; }
     lvpos_t   getFileSize() const { return _size; }
     int getDOMversion() const { return _domVersion; }
     void setTitle( const lString32 & s ) { _title = s; }
@@ -204,6 +206,7 @@ public:
     void setSeries( const lString32 & s ) { _series = s; }
     void setFileName( const lString32 & s ) { _fname = s; }
     void setFilePath( const lString32 & s ) { _fpath = s; }
+    void setFingerprint( const lString32 & s ) { _fingerprint = s; }
     void setFileSize( lvsize_t sz ) { _size = sz; }
     void setDOMversion( int v ) { _domVersion = v; }
     bool convertBookmarks(ldomDocument * doc, int newDOMversion);
@@ -217,10 +220,11 @@ public:
         , _title(v._title)
         , _author(v._author)
         , _series(v._series)
+        , _fingerprint(v._fingerprint)
         , _size(v._size)
+        , _domVersion(v._domVersion)
         , _bookmarks(v._bookmarks)
         , _lastpos(v._lastpos)
-        , _domVersion(v._domVersion)
     {
     }
     ~CRFileHistRecord()
@@ -232,7 +236,8 @@ public:
 class CRFileHist {
 private:
     LVPtrVector<CRFileHistRecord> _records;
-    int findEntry( const lString32 & fname, const lString32 & fpath, lvsize_t sz ) const;
+    int findEntry(const lString32 &fname, const lString32 &fpath, lvsize_t sz,
+                  const lString32 &fingerprint) const;
     void makeTop( int index );
 public:
     void limit( int maxItems )
@@ -242,15 +247,17 @@ public:
         }
     }
     LVPtrVector<CRFileHistRecord> & getRecords() { return _records; }
-    CRFileHistRecord* getRecord(const lString32 & fileName, size_t fileSize );
+    CRFileHistRecord* getRecord(const lString32 &fileName, size_t fileSize,
+                                const lString32 &fingerprint = lString32::empty_str);
     bool loadFromStream( LVStreamRef stream );
     bool saveToStream( LVStream * stream );
     CRFileHistRecord * savePosition( lString32 fpathname, size_t sz, 
         const lString32 & title,
         const lString32 & author,
         const lString32 & series,
-        ldomXPointer ptr );
-    ldomXPointer restorePosition(  ldomDocument * doc, lString32 fpathname, size_t sz );
+        ldomXPointer ptr, const lString32 &fingerprint = lString32::empty_str);
+    ldomXPointer restorePosition(ldomDocument *doc, lString32 fpathname, size_t sz,
+                                 const lString32 &fingerprint = lString32::empty_str);
     CRFileHist()
     {
     }

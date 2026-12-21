@@ -432,6 +432,7 @@ protected:
 
 private:
     lString32 m_filename;
+    lString32 m_historyFingerprint;
 #define ORIGINAL_FILENAME_PATCH
 #ifdef ORIGINAL_FILENAME_PATCH
     lString32 m_originalFilename;
@@ -529,7 +530,7 @@ protected:
     bool getCursorDocRect( ldomXPointer ptr, lvRect & rc );
     /// load document from stream (internal)
     bool loadDocumentInt( LVStreamRef stream, bool metadataOnly = false );
-    bool loadDocumentWithHistory(LVStreamRef stream, CRFileHistRecord *record, bool metadataOnly);
+    bool loadDocumentWithHistory(LVStreamRef stream, const lString32 &path, bool metadataOnly);
     /// get section bounds for specific root node and specific section depth level, in 1/100 of percent
     void getSectionBoundsInt( LVArray<int>& bounds, ldomNode* node , lUInt16 section_id, int target_level, int level );
 public:

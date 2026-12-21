@@ -263,6 +263,24 @@ migration_xml = '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0"
 (out / 'migration.fb2').write_text(migration_xml)
 with zipfile.ZipFile(out / 'migration.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.writestr('migration.fb2', migration_xml)
+# Identical basenames and byte lengths with different book content.
+history_fixtures = out / 'history-identity'
+shutil.rmtree(history_fixtures, ignore_errors=True)
+for shelf, word in [('first', 'River'), ('second', 'Woods'), ('moved', None)]:
+    directory = history_fixtures / shelf
+    directory.mkdir(parents=True, exist_ok=True)
+    if word is None:
+        continue
+    paragraphs = ''.join(f'<p>{word} trail {i}. Several sentences mark this reading position.</p>'
+                         for i in range(180))
+    (directory / 'Book.fb2').write_text(migration_xml.replace(
+        '<p>First paragraph.</p>', paragraphs), encoding='utf-8')
+    with zipfile.ZipFile(epub) as template, zipfile.ZipFile(directory / 'Book.epub', 'w') as archive:
+        for name in template.namelist():
+            contents = template.read(name)
+            if name.endswith('.xhtml') and b'</body>' in contents:
+                contents = contents.replace(b'</body>', paragraphs.encode() + b'</body>')
+            archive.writestr(name, contents)
 # A private local CA makes HTTPS checks independent of the public network.
 class TLSHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -357,7 +375,7 @@ for name, sources, engine, arguments in [
     ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
     ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', linked_styles_epub, root / 'cr3gui/data/epub.css', fb2_fixtures]),
-    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip']),
+    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip', history_fixtures]),
     ('dependency-compatibility', ['tests/dependency-compatibility.cpp'], True, [out]),
     ('web-tls', ['tests/web-tls.cpp', 'cr3gui/src/web.cpp', 'cr3gui/src/web_transfer.cpp'], True, [tls_url, out / 'trusted.crt', out / 'untrusted.crt', out]),
     ('dictionary-browser', ['tests/dictionary-browser.cpp'], True, []),

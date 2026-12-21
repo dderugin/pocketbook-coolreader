@@ -701,6 +701,7 @@ void LVDocView::Clear() {
 		_posIsSet = false;
 		m_cursorPos.clear();
 		m_filename.clear();
+		m_historyFingerprint.clear();
 		m_section_bounds_valid = false;
     m_section_bounds_page_valid = false;
 	}
@@ -3615,6 +3616,7 @@ bool LVDocView::goLink(lString32 link, bool savePos) {
 
 			// close old document
 			savePosition();
+			m_historyFingerprint.clear();
 			clearSelection();
 			_posBookmark = ldomXPointer();
 			m_is_rendered = false;
@@ -3803,7 +3805,7 @@ void LVDocView::updateBookMarksRanges()
     ldomXRangeList ranges;
     // Highlighting is a read operation. Saving here overwrites the last
     // reading position while restorePosition() is still preparing the view.
-    CRFileHistRecord * rec = m_highlightBookmarks ? m_hist.getRecord(m_filename, m_filesize) : NULL;
+    CRFileHistRecord * rec = m_highlightBookmarks ? m_hist.getRecord(m_filename, m_filesize, m_historyFingerprint) : NULL;
     if (rec) {
         LVPtrVector<CRBookmark> &bookmarks = rec->getBookmarks();
         for (int i = 0; i < bookmarks.length(); i++) {
@@ -4340,7 +4342,7 @@ CRFileHistRecord * LVDocView::getCurrentFileHistRecord() {
 #endif
     //CRLog::debug("m_hist.savePosition(%s, %d)", LCSTR(fn), m_filesize);
     CRFileHistRecord * res = m_hist.savePosition(fn, m_filesize, title,
-			authors, series, bmk);
+			authors, series, bmk, m_historyFingerprint);
 	//CRLog::trace("savePosition() returned");
 	return res;
 }
@@ -4364,7 +4366,7 @@ void LVDocView::restorePosition() {
 #endif
 //    CRLog::debug("m_hist.restorePosition(%s, %d)", LCSTR(fn),
 //			m_filesize);
-    ldomXPointer pos = m_hist.restorePosition(m_doc, fn, m_filesize);
+    ldomXPointer pos = m_hist.restorePosition(m_doc, fn, m_filesize, m_historyFingerprint);
 	if (!pos.isNull()) {
 		//goToBookmark( pos );
 		CRLog::info("LVDocView::restorePosition() - last position is found");
@@ -4500,8 +4502,7 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 			LVPerfScope checksumTiming("document.source.checksum");
 			m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
 		}
-		CRFileHistRecord* record = m_hist.getRecord( filename32, stream->GetSize() );
-        if (loadDocumentWithHistory(stream, record, metadataOnly)) {
+        if (loadDocumentWithHistory(stream, filename32, metadataOnly)) {
             m_filename = lString32(fname);
             m_stream.Clear();
             return true;
@@ -4560,8 +4561,7 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 		m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
 	}
 
-	CRFileHistRecord* record = m_hist.getRecord( filename32, stream->GetSize() );
-    if (loadDocumentWithHistory(stream, record, metadataOnly)) {
+    if (loadDocumentWithHistory(stream, filename32, metadataOnly)) {
 #if defined(POCKETBOOK_FW6) && defined(__linux__) && defined(_LINUX)
         // The EPUB container retains this stream for images and fonts. Keep
         // its descriptor open and stop retaining the imported file pages.
@@ -4642,8 +4642,7 @@ bool LVDocView::LoadDocument( LVStreamRef stream, const lChar32 * contentPath, b
 			(int) stream->GetSize()));
 	m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
 
-	CRFileHistRecord* record = m_hist.getRecord( contentPath16, stream->GetSize() );
-    if (loadDocumentWithHistory(stream, record, metadataOnly)) {
+    if (loadDocumentWithHistory(stream, contentPath16, metadataOnly)) {
         m_filename = lString32(contentPath);
         return true;
     }
@@ -4651,11 +4650,47 @@ bool LVDocView::LoadDocument( LVStreamRef stream, const lChar32 * contentPath, b
     return false;
 }
 
-bool LVDocView::loadDocumentWithHistory(LVStreamRef stream, CRFileHistRecord *record, bool metadataOnly)
+static lString32 bookHistoryFingerprint(LVStream &stream, const lString32 &path)
 {
+    const lString32 name = lString32(path).lowercase();
+    if (!name.endsWith(U".epub") && !name.endsWith(U".fb2") && !name.endsWith(U".fb2.zip"))
+        return lString32();
+
+    const lvpos_t savedPosition = stream.GetPos();
+    if (stream.SetPos(0) != LVERR_OK)
+        return lString32();
+    XXH3_state_t state;
+    XXH3_128bits_reset(&state);
+    lUInt8 buffer[32 * 1024];
+    lvsize_t remaining = stream.GetSize();
+    while (remaining > 0) {
+        const lvsize_t count = std::min<lvsize_t>(remaining, sizeof(buffer));
+        lvsize_t read = 0;
+        if (stream.Read(buffer, count, &read) != LVERR_OK || read != count)
+            break;
+        XXH3_128bits_update(&state, buffer, read);
+        remaining -= read;
+    }
+    if (stream.SetPos(savedPosition) != LVERR_OK || remaining)
+        return lString32();
+    const XXH128_hash_t hash = XXH3_128bits_digest(&state);
+    char hex[33];
+    snprintf(hex, sizeof(hex), "%016llx%016llx",
+             static_cast<unsigned long long>(hash.high64),
+             static_cast<unsigned long long>(hash.low64));
+    return lString32(hex);
+}
+
+bool LVDocView::loadDocumentWithHistory(LVStreamRef stream, const lString32 &path, bool metadataOnly)
+{
+    if (metadataOnly)
+        return loadDocumentInt(stream, true);
+
+    m_historyFingerprint = bookHistoryFingerprint(*stream.get(), path);
+    CRFileHistRecord *record = m_hist.getRecord(path, stream->GetSize(), m_historyFingerprint);
     int requested = m_props->getIntDef(PROP_REQUESTED_DOM_VERSION, gDOMVersionCurrent);
-    if (metadataOnly || !needToConvertBookmarks(record, requested))
-        return loadDocumentInt(stream, metadataOnly);
+    if (!needToConvertBookmarks(record, requested))
+        return loadDocumentInt(stream, false);
 
     // Save pointers independently: CRFileHistRecord's copy shares bookmark objects.
     LVArray<lString32> starts, ends;
@@ -6358,7 +6393,7 @@ LVDocView::CitationExportResult LVDocView::exportCitationsMarkdown(lString32 dir
 #ifdef ORIGINAL_FILENAME_PATCH
     if (!m_originalFilename.empty()) historyPath = m_originalFilename;
 #endif
-    CRFileHistRecord *record = historyPath.empty() ? nullptr : m_hist.getRecord(historyPath, m_filesize);
+    CRFileHistRecord *record = historyPath.empty() ? nullptr : m_hist.getRecord(historyPath, m_filesize, m_historyFingerprint);
     if (!record) return CitationExportResult::Empty;
 
     lString8 citations;

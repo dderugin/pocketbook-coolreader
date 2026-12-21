@@ -122,10 +122,90 @@ static int run(const char *font, const char *file, const char *zip) {
     puts("PASS: saved position and 0/1/2 bookmarks migrate across stream/file/ZIP loads and reopening; invalid pointers preserve history");
     return 0;
 }
+static int checkBookMoves(const lString32 &directory, const lString32 &extension)
+{
+    const lString32 first = directory + U"/first/Book" + extension;
+    const lString32 second = directory + U"/second/Book" + extension;
+    const lString32 renamed = directory + U"/first/Renamed" + extension;
+    const lString32 moved = directory + U"/moved/Renamed" + extension;
+    const auto firstFile = LVOpenFileStream(first.c_str(), LVOM_READ);
+    const auto secondFile = LVOpenFileStream(second.c_str(), LVOM_READ);
+    CHECK(!firstFile.isNull() && !secondFile.isNull() && firstFile->GetSize() == secondFile->GetSize());
+
+    LVStreamRef history = LVCreateMemoryStream(NULL, 0, false, LVOM_WRITE);
+    lString32 firstAnchor, secondAnchor, firstBookmark, secondBookmark;
+    const auto setup = [](LVDocView &view) {
+        view.setDefaultFontFace(lString8("DejaVu Sans"));
+        view.Resize(600, 800);
+    };
+    const auto recordPlace = [](LVDocView &view, int page, int shortcut,
+                                lString32 &anchor, lString32 &bookmark) {
+        if (!view.goToPage(page - 1))
+            return false;
+        auto *record = view.getCurrentFileHistRecord();
+        if (!record || record->getFingerprint().empty())
+            return false;
+        auto *mark = record->setShortcutBookmark(shortcut, view.getBookmark());
+        if (!mark || !view.goToPage(page))
+            return false;
+        bookmark = mark->getStartPos();
+        anchor = view.getBookmark().toString();
+        view.savePosition();
+        return !anchor.empty() && !bookmark.empty() && anchor != bookmark;
+    };
+
+    {
+        LVDocView view(8);
+        setup(view);
+        CHECK(view.LoadDocument(first.c_str()));
+        CHECK(recordPlace(view, 2, 1, firstAnchor, firstBookmark));
+        CHECK(view.LoadDocument(second.c_str()));
+        view.restorePosition();
+        CHECK(view.getCurPage() == 0);
+        CHECK(recordPlace(view, 4, 2, secondAnchor, secondBookmark));
+        CHECK(view.getHistory()->getRecords().length() == 2);
+        CHECK(view.getHistory()->saveToStream(history.get()));
+    }
+
+    const auto checkPlace = [&](const lString32 &path, int page, int shortcut,
+                                const lString32 &anchor, const lString32 &bookmark) {
+        LVDocView view(8);
+        setup(view);
+        CHECK(history->SetPos(0) == LVERR_OK);
+        CHECK(view.getHistory()->loadFromStream(history));
+        CHECK(view.LoadDocument(path.c_str()));
+        view.restorePosition();
+        CHECK(view.getCurPage() == page && view.getBookmark().toString() == anchor);
+        auto &records = view.getHistory()->getRecords();
+        CHECK(records.length() == 2 && records[0]->getFilePathName() == path);
+        auto *mark = records[0]->getShortcutBookmark(shortcut);
+        CHECK(mark && mark->getStartPos() == bookmark && records[0]->getBookmarks().length() == 1);
+        CHECK(!view.getDocument()->createXPointer(mark->getStartPos()).isNull());
+        LVStreamRef updated = LVCreateMemoryStream(NULL, 0, false, LVOM_WRITE);
+        CHECK(view.getHistory()->saveToStream(updated.get()));
+        history = updated;
+        return 0;
+    };
+
+    CHECK(LVRenameFile(first, renamed));
+    CHECK(checkPlace(renamed, 2, 1, firstAnchor, firstBookmark) == 0);
+    CHECK(LVRenameFile(renamed, moved));
+    CHECK(checkPlace(moved, 2, 1, firstAnchor, firstBookmark) == 0);
+    CHECK(checkPlace(second, 4, 2, secondAnchor, secondBookmark) == 0);
+    CHECK(checkPlace(moved, 2, 1, firstAnchor, firstBookmark) == 0);
+    printf("PASS: %s rename and move preserve the exact place, bookmark and Recent Books path; same-name/same-size books stay separate\n",
+           LCSTR(extension));
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    if (argc != 4) return 1;
+    if (argc != 5) return 1;
     InitFontManager(lString8::empty_str);
     int result = run(argv[1], argv[2], argv[3]);
+    if (!result)
+        result = checkBookMoves(Utf8ToUnicode(argv[4]), U".fb2");
+    if (!result)
+        result = checkBookMoves(Utf8ToUnicode(argv[4]), U".epub");
     ShutdownFontManager();
     return result;
 }
