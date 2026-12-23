@@ -3284,3 +3284,9 @@ msgstr "Bandyti išsaugoti dar kartą"
 
 msgid "Reading progress saved."
 msgstr "Skaitymo eiga išsaugota."
+
+msgid "Fit"
+msgstr "Talpinti"
+
+msgid "View illustration"
+msgstr "Rodyti iliustraciją"

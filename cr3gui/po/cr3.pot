@@ -2574,3 +2574,9 @@ msgstr ""
 
 msgid "Reading progress saved."
 msgstr ""
+
+msgid "Fit"
+msgstr ""
+
+msgid "View illustration"
+msgstr ""

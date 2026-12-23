@@ -3286,3 +3286,9 @@ msgstr "Zkusit uložit znovu"
 
 msgid "Reading progress saved."
 msgstr "Průběh čtení byl uložen."
+
+msgid "Fit"
+msgstr "Přizpůsobit"
+
+msgid "View illustration"
+msgstr "Zobrazit ilustraci"

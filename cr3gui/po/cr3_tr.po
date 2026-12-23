@@ -3254,3 +3254,9 @@ msgstr "Yeniden kaydet"
 
 msgid "Reading progress saved."
 msgstr "Okuma ilerlemesi kaydedildi."
+
+msgid "Fit"
+msgstr "Sığdır"
+
+msgid "View illustration"
+msgstr "Görseli aç"

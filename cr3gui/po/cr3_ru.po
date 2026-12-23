@@ -3386,3 +3386,9 @@ msgstr "Повторить сохранение"
 
 msgid "Reading progress saved."
 msgstr "Прогресс чтения сохранён."
+
+msgid "Fit"
+msgstr "Вписать"
+
+msgid "View illustration"
+msgstr "Посмотреть иллюстрацию"

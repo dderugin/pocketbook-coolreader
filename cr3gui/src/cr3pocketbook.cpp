@@ -1,6 +1,7 @@
 /*
  *  CR3 for PocketBook, port by pkb
  */
+#include <algorithm>
 #include <ctime>
 #include <cmath>
 #include <cstdlib>
@@ -41,6 +42,7 @@
 #include "pb_ui_language.h"
 #include "reader_ui.h"
 #include "reader_menu.h"
+#include "lvdrawstatesaver.h"
 #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
 #include "pbquickmenu.h"
 #endif
@@ -2763,6 +2765,197 @@ public:
     }
 };
 
+#ifdef POCKETBOOK_FW6
+class CRPocketBookIllustrationWindow : public CRGUIWindowBase
+{
+    enum class Action { None, Back, Smaller, Fit, Larger, Pan };
+    V3DocViewWin &_reader;
+    ldomDocument *_document;
+    LVImageSourceRef _image;
+    lvRect _viewport;
+    lvRect _imageRect;
+    lvRect _buttons[4];
+    lvPoint _press;
+    Action _pressed = Action::None;
+    double _zoom = 1.0;
+    double _centerX = 0.5;
+    double _centerY = 0.5;
+
+    double fitScale() const
+    {
+        return std::min({1.0, double(_viewport.width()) / _image->GetWidth(),
+                        double(_viewport.height()) / _image->GetHeight()});
+    }
+
+    double maximumZoom() const
+    {
+        // Bound the draw buffer's scale map even for unusually large scans.
+        constexpr int maxScaledSide = 32768;
+        const double maxScale = std::min(2.0, double(maxScaledSide) /
+                                              std::max(_image->GetWidth(), _image->GetHeight()));
+        return std::max(1.0, maxScale / fitScale());
+    }
+
+    static int imageOffset(int image, int viewport, double &center)
+    {
+        if (image <= viewport) {
+            center = 0.5;
+            return (viewport - image) / 2;
+        }
+        const int centered = int(std::lround(image * center - viewport / 2.0));
+        const int offset = std::max(0, std::min(centered, image - viewport));
+        center = (offset + viewport / 2.0) / image;
+        return -offset;
+    }
+
+    void positionImage()
+    {
+        if (_viewport.isEmpty())
+            return;
+        _zoom = std::min(_zoom, maximumZoom());
+        const double scale = _zoom * fitScale();
+        const int width = std::max(1, int(std::lround(_image->GetWidth() * scale)));
+        const int height = std::max(1, int(std::lround(_image->GetHeight() * scale)));
+        const int left = _viewport.left + imageOffset(width, _viewport.width(), _centerX);
+        const int top = _viewport.top + imageOffset(height, _viewport.height(), _centerY);
+        _imageRect = lvRect(left, top, left + width, top + height);
+    }
+
+    void refresh()
+    {
+        const lvRect previous = _imageRect;
+        positionImage();
+        if (previous == _imageRect)
+            return;
+        setDirty();
+        _wm->postEvent(new CRGUIUpdateEvent(false));
+    }
+
+    void pan(int dx, int dy)
+    {
+        _centerX -= double(dx) / _imageRect.width();
+        _centerY -= double(dy) / _imageRect.height();
+        refresh();
+    }
+
+    Action actionAt(const lvPoint &point) const
+    {
+        for (int i = 0; i < 4; ++i)
+            if (_buttons[i].isPointInside(point))
+                return static_cast<Action>(i + 1);
+        return _viewport.isPointInside(point) ? Action::Pan : Action::None;
+    }
+
+    void apply(Action action)
+    {
+        if (action == Action::Back) {
+            auto *wm = _wm;
+            _reader.requestFullRedraw();
+            wm->closeWindow(this);
+            wm->update(true);
+            return;
+        }
+        if (action == Action::Fit) {
+            _zoom = 1.0;
+            _centerX = _centerY = 0.5;
+        } else if (action == Action::Larger) {
+            _zoom = std::min(maximumZoom(), _zoom * 1.5);
+        } else if (action == Action::Smaller) {
+            _zoom = std::max(1.0, _zoom / 1.5);
+        }
+        refresh();
+    }
+
+    void draw() override
+    {
+        LVDrawBuf &canvas = *_wm->getScreen()->getCanvas();
+        const lUInt32 paper = canvas.GetWhiteColor(), ink = canvas.GetBlackColor();
+        canvas.FillRect(_rect, paper);
+        if (_reader.getDocView()->getDocument() == _document && !_imageRect.isEmpty()) {
+            LVDrawStateSaver state(canvas);
+            canvas.SetClipRect(&_viewport);
+            canvas.Draw(_image, _imageRect.left, _imageRect.top, _imageRect.width(), _imageRect.height());
+        }
+
+        auto skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        LVFontRef font = fontMan->GetFont((32 * readerUiDpi() + 150) / 300, 500, false,
+                                        css_ff_sans_serif, UnicodeToUtf8(skin->getFontFace()));
+        if (font.isNull())
+            return;
+        const lString32 labels[] = {lString32(_("Back")), lString32(U"−"), lString32(_("Fit")), lString32(U"+")};
+        for (int i = 0; i < 4; ++i) {
+            canvas.Rect(_buttons[i], ink);
+            skin->drawText(canvas, _buttons[i], labels[i], font, ink, paper,
+                           SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER);
+        }
+    }
+
+public:
+    CRPocketBookIllustrationWindow(CRGUIWindowManager *wm, V3DocViewWin &reader, LVImageSourceRef image)
+        : CRGUIWindowBase(wm), _reader(reader), _document(reader.getDocView()->getDocument()), _image(image)
+    {
+        _fullscreen = true;
+        reconfigure(0);
+    }
+
+    void reconfigure(int flags) override
+    {
+        CRGUIWindowBase::reconfigure(flags);
+        const int padding = std::max(6, readerUiDpi() / 30);
+        const int toolbarHeight = (72 * readerUiDpi() + 150) / 300;
+        _viewport = _rect;
+        _viewport.top += toolbarHeight;
+        for (int i = 0; i < 4; ++i) {
+            _buttons[i] = lvRect(_rect.left + i * _rect.width() / 4 + padding,
+                                 _rect.top + padding,
+                                 _rect.left + (i + 1) * _rect.width() / 4 - padding,
+                                 _viewport.top - padding);
+        }
+        _pressed = Action::None;
+        positionImage();
+    }
+
+    bool getClientRect(lvRect &rect) override
+    {
+        rect = _viewport;
+        return !rect.isEmpty();
+    }
+
+    bool onTouchEvent(int x, int y, CRGUITouchEventType event) override
+    {
+        const lvPoint point(x, y);
+        if (event == CRTOUCH_DOWN) {
+            _press = point;
+            _pressed = actionAt(point);
+        } else if (event == CRTOUCH_MULTI_TOUCH) {
+            _pressed = Action::None;
+        } else if (event == CRTOUCH_UP) {
+            const Action pressed = _pressed;
+            _pressed = Action::None;
+            if (pressed == Action::Pan)
+                pan(point.x - _press.x, point.y - _press.y);
+            else if (pressed != Action::None && pressed == actionAt(point))
+                apply(pressed);
+        }
+        return true;
+    }
+
+    bool onKeyPressed(int key, int) override
+    {
+        switch (key) {
+        case IV_KEY_BACK:  apply(Action::Back); break;
+        case IV_KEY_PLUS:  apply(Action::Larger); break;
+        case IV_KEY_MINUS: apply(Action::Smaller); break;
+        case IV_KEY_LEFT:  pan(_viewport.width() / 2, 0); break;
+        case IV_KEY_RIGHT: pan(-_viewport.width() / 2, 0); break;
+        case IV_KEY_UP:    pan(0, _viewport.height() / 2); break;
+        case IV_KEY_DOWN:  pan(0, -_viewport.height() / 2); break;
+        }
+        return true;
+    }
+};
+#endif
+
 static imenu link_contextMenu[] = {
     {ITEM_ACTIVE, MCMD_GO_LINK, NULL, NULL},
     {ITEM_ACTIVE, PB_CMD_NONE, NULL, NULL},
@@ -2988,6 +3181,48 @@ private:
     bool m_bmFromSkin;
     lString32 m_link;
 #ifdef POCKETBOOK_FW6
+    LVImageSourceRef _linkedIllustration;
+    ldomDocument *_illustrationDocument = nullptr;
+
+    void openIllustration(LVImageSourceRef image)
+    {
+        _wm->activateWindow(new CRPocketBookIllustrationWindow(_wm, *this, image));
+    }
+
+    bool viewIllustration(lvPoint point, int command, int param)
+    {
+        auto hit = _docview->getNodeByPoint(point, true);
+        if (hit.isNull())
+            return false;
+        auto image = hit.getNode()->getObjectImageSource();
+        if (image.isNull() || image->GetWidth() <= 0 || image->GetHeight() <= 0)
+            return false;
+        m_link = hit.getHRef();
+        if (m_link.empty()) {
+            openIllustration(image);
+            return true;
+        }
+        _linkedIllustration = image;
+        _illustrationDocument = _docview->getDocument();
+        static imenu actions[] = {
+            {ITEM_ACTIVE, PB_CMD_VIEW_ILLUSTRATION, nullptr, nullptr},
+            {ITEM_ACTIVE, MCMD_GO_LINK, nullptr, nullptr},
+            {0, 0, nullptr, nullptr},
+            {0, 0, nullptr, nullptr}
+        };
+        actions[0].text = const_cast<char *>(_("View illustration"));
+        actions[1].text = const_cast<char *>(getCommandName(MCMD_GO_LINK, 0));
+        actions[2] = {};
+        if (command && command != MCMD_GO_LINK) {
+            actions[2].type = ITEM_ACTIVE;
+            actions[2].index = command;
+            actions[2].text = const_cast<char *>(getCommandName(command, param));
+        }
+        link_altParm = param;
+        OpenMenu(actions, PB_CMD_VIEW_ILLUSTRATION, point.x, point.y, handle_LinksContextMenu);
+        return true;
+    }
+
     void applyInterfaceLanguage()
     {
         lString32 choice;
@@ -3123,6 +3358,9 @@ private:
 
     void onBookSwitched() override
     {
+#ifdef POCKETBOOK_FW6
+        _linkedIllustration.Clear();
+#endif
         delete _dictDlg;
         _dictDlg = nullptr;
         if (_toc)
@@ -3508,6 +3746,10 @@ private:
                     return true;
                 }
 
+#ifdef POCKETBOOK_FW6
+                if (longTap && canToggleTouch && viewIllustration(pt, command, param))
+                    return true;
+#endif
                 if (command == MCMD_DICT || command == MCMD_GO_LINK || longTap) {
                     ldomXPointer p = _docview->getNodeByPoint(pt);
                     if (!p.isNull()) {
@@ -3929,6 +4171,12 @@ public:
             return true;
 
 #ifdef POCKETBOOK_FW6
+        case PB_CMD_VIEW_ILLUSTRATION:
+            if (!_linkedIllustration.isNull() && _illustrationDocument == _docview->getDocument())
+                openIllustration(_linkedIllustration);
+            _linkedIllustration.Clear();
+            return true;
+
         case PB_CMD_RETRY_HISTORY_SAVE:
             if (_historySaveFailed)
                 saveHistory(lString32(), false);

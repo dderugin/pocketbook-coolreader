@@ -3276,3 +3276,9 @@ msgstr "Mentés újra"
 
 msgid "Reading progress saved."
 msgstr "Az olvasási haladás mentve."
+
+msgid "Fit"
+msgstr "Illesztés"
+
+msgid "View illustration"
+msgstr "Illusztráció megtekintése"

@@ -3219,3 +3219,9 @@ msgstr "重试保存"
 
 msgid "Reading progress saved."
 msgstr "阅读进度已保存。"
+
+msgid "Fit"
+msgstr "适应屏幕"
+
+msgid "View illustration"
+msgstr "查看插图"

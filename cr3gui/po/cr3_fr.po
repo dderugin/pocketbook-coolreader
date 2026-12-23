@@ -3285,3 +3285,9 @@ msgstr "Réessayer"
 
 msgid "Reading progress saved."
 msgstr "Progression de lecture enregistrée."
+
+msgid "Fit"
+msgstr "Ajuster"
+
+msgid "View illustration"
+msgstr "Voir l’illustration"

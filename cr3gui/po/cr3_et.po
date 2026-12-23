@@ -3258,3 +3258,9 @@ msgstr "Proovi uuesti salvestada"
 
 msgid "Reading progress saved."
 msgstr "Lugemisjärg on salvestatud."
+
+msgid "Fit"
+msgstr "Mahuta"
+
+msgid "View illustration"
+msgstr "Vaata illustratsiooni"

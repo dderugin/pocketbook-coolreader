@@ -3296,3 +3296,9 @@ msgstr "Зберегти ще раз"
 
 msgid "Reading progress saved."
 msgstr "Поступ читання збережено."
+
+msgid "Fit"
+msgstr "Вмістити"
+
+msgid "View illustration"
+msgstr "Переглянути ілюстрацію"

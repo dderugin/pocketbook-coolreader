@@ -3268,3 +3268,9 @@ msgstr "Запази отново"
 
 msgid "Reading progress saved."
 msgstr "Напредъкът в четенето е запазен."
+
+msgid "Fit"
+msgstr "Побери"
+
+msgid "View illustration"
+msgstr "Покажи илюстрацията"

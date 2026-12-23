@@ -3278,3 +3278,9 @@ msgstr "Opnieuw opslaan"
 
 msgid "Reading progress saved."
 msgstr "Leesvoortgang opgeslagen."
+
+msgid "Fit"
+msgstr "Passend"
+
+msgid "View illustration"
+msgstr "Illustratie bekijken"

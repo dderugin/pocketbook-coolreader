@@ -3308,3 +3308,9 @@ msgstr "Torna a desar"
 
 msgid "Reading progress saved."
 msgstr "Progrés de lectura desat."
+
+msgid "Fit"
+msgstr "Ajusta"
+
+msgid "View illustration"
+msgstr "Mostra la il·lustració"

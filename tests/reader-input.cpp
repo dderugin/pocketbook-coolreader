@@ -1418,9 +1418,105 @@ static void checkUnsavedProgress(CRPocketBookWindowManager &wm, CRPocketBookDocV
     puts("PASS: persistent save warning with the status bar hidden, a blocked Retry save, and confirmation after restored write access");
 }
 
+static void checkIllustrationViewer(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                     const char *path)
+{
+    auto &view = *reader.getDocView();
+    CHECK(view.LoadDocument(path));
+    view.setFontSize(28);
+    view.checkRender();
+
+    ldomXPointer place;
+    ldomXPointerEx text(ldomXPointer(view.getDocument()->getRootNode(), 0));
+    while (text.nextVisibleText()) {
+        if (text.getNode()->getText().startsWith(U"The old quay")) {
+            place = ldomXPointer(text.getNode(), 13);
+            break;
+        }
+    }
+    CHECK(!place.isNull());
+    view.goToBookmark(place);
+    reader.requestFullRedraw();
+    wm.update(true);
+    const int page = view.getCurPage();
+    const int scroll = view.GetPos();
+    const auto exactPlace = place.toString();
+    CHECK(view.getCurrentFileHistRecord()->getLastPos()->getStartPos() == exactPlace);
+    const int backCount = view.getNavigationHistory().backCount();
+
+    const lvRect screen = wm.getScreen()->getRect();
+    lvPoint mapPoint(screen.width() / 2, 0);
+    for (int y = 100; y < screen.height(); y += 16) {
+        auto hit = view.getNodeByPoint(lvPoint(mapPoint.x, y), true);
+        if (!hit.isNull() && !hit.getNode()->getObjectImageSource().isNull()) {
+            mapPoint.y = y + 8;
+            break;
+        }
+    }
+    CHECK(mapPoint.y > 0);
+    const auto touch = [&](const lvPoint &point, CRGUITouchEventType event) {
+        CHECK(wm.onTouch(point.x, point.y, event));
+        wm.processPostedEvents();
+    };
+    touch(mapPoint, CRTOUCH_DOWN);
+    touch(mapPoint, CRTOUCH_DOWN_LONG);
+    auto *viewer = dynamic_cast<CRPocketBookIllustrationWindow *>(wm.getTopVisibleWindow());
+    CHECK(viewer);
+    // The window manager discards the release that follows a long press.
+    CHECK(!wm.onTouch(mapPoint.x, mapPoint.y, CRTOUCH_UP));
+
+    lvRect viewport;
+    CHECK(viewer->getClientRect(viewport));
+    const auto canvas = wm.getScreen()->getCanvas();
+    const int cx = (viewport.left + viewport.right) / 2;
+    const int cy = (viewport.top + viewport.bottom) / 2;
+    const auto fineDetail = [&] {
+        int dark = 0;
+        for (int x = cx - 30; x < cx + 30; ++x)
+            dark += canvas->GetPixel(x, cy) < 64;
+        return dark;
+    };
+    const int fitDetail = fineDetail();
+    const int toolbarY = (screen.top + viewport.top) / 2;
+    const auto tapToolbar = [&](int eighth) {
+        const lvPoint point(screen.left + screen.width() * eighth / 8, toolbarY);
+        touch(point, CRTOUCH_DOWN);
+        touch(point, CRTOUCH_UP);
+    };
+    for (int i = 0; i < 4; ++i)
+        tapToolbar(7);
+    CHECK(fineDetail() >= fitDetail + 12);
+
+    const auto reachCorner = [&](bool right, bool bottom, int expected) {
+        const int dx = (right ? -1 : 1) * viewport.width() * 2 / 5;
+        const int dy = (bottom ? -1 : 1) * viewport.height() * 2 / 5;
+        const lvPoint start(cx - dx, cy - dy), finish(cx + dx, cy + dy);
+        for (int i = 0; i < 8; ++i) {
+            touch(start, CRTOUCH_DOWN);
+            touch(lvPoint(cx, cy), CRTOUCH_MOVE);
+            touch(finish, CRTOUCH_UP);
+        }
+        const int x = right ? viewport.right - 20 : viewport.left + 20;
+        const int y = bottom ? viewport.bottom - 20 : viewport.top + 20;
+        CHECK(std::abs(int(canvas->GetPixel(x, y)) - expected) < 16);
+    };
+    reachCorner(false, false, 24);
+    reachCorner(true, false, 88);
+    reachCorner(true, true, 216);
+    reachCorner(false, true, 152);
+    tapToolbar(5);
+    CHECK(fineDetail() == fitDetail);
+    tapToolbar(1);
+    CHECK(wm.getTopVisibleWindow() == &reader);
+    CHECK(view.getCurPage() == page && view.GetPos() == scroll);
+    CHECK(view.getNavigationHistory().backCount() == backCount);
+    CHECK(view.getCurrentFileHistRecord()->getLastPos()->getStartPos() == exactPlace);
+    puts("PASS: large EPUB illustration opens at fit, zoom reveals fine map detail, pan reaches all four corners, and Back preserves the exact reading position");
+}
+
 int main(int argc, char **argv)
 {
-    CHECK(argc == 7 || argc == 9);
+    CHECK(argc == 8 || argc == 10);
     InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));
     auto *wm = new CRPocketBookWindowManager(1072, 1448, 8);
@@ -1431,10 +1527,10 @@ int main(int argc, char **argv)
     auto *reader = new TestDictionaryReader(wm, lString32());
     main_win = reader;
     main_win->setRect(wm->getScreen()->getRect());
-    if (argc == 9) {
-        const std::string mode(argv[8]);
+    if (argc == 10) {
+        const std::string mode(argv[9]);
         CHECK(mode == "retry-save" || mode == "reopen-after-retry");
-        checkUnsavedProgress(*wm, *reader, Utf8ToUnicode(argv[7]), mode == "reopen-after-retry");
+        checkUnsavedProgress(*wm, *reader, Utf8ToUnicode(argv[8]), mode == "reopen-after-retry");
         return 0;
     }
     std::string scratch = std::string(argv[6]) + "-reader-state-XXXXXX";
@@ -1498,6 +1594,7 @@ int main(int argc, char **argv)
     CHECK(wm->getTopVisibleWindow() == reader);
     checkEpubLandmarks(*wm, *reader, argv[5], argv[6]);
     checkPrintedPages(*wm, *reader);
+    checkIllustrationViewer(*wm, *reader, argv[7]);
     LVDeleteFile(settings);
     LVDeleteFile(settings + U".bak");
     LVDeleteFile(history);

@@ -3249,3 +3249,9 @@ msgstr "לנסות לשמור שוב"
 
 msgid "Reading progress saved."
 msgstr "התקדמות הקריאה נשמרה."
+
+msgid "Fit"
+msgstr "התאמה"
+
+msgid "View illustration"
+msgstr "הצגת האיור"

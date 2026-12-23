@@ -3279,3 +3279,9 @@ msgstr "Reîncearcă salvarea"
 
 msgid "Reading progress saved."
 msgstr "Progresul lecturii a fost salvat."
+
+msgid "Fit"
+msgstr "Potrivește"
+
+msgid "View illustration"
+msgstr "Vezi ilustrația"

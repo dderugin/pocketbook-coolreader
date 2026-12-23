@@ -3294,3 +3294,9 @@ msgstr "Erneut speichern"
 
 msgid "Reading progress saved."
 msgstr "Lesefortschritt gespeichert."
+
+msgid "Fit"
+msgstr "Einpassen"
+
+msgid "View illustration"
+msgstr "Illustration anzeigen"

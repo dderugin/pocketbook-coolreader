@@ -3275,3 +3275,9 @@ msgstr "Riprova a salvare"
 
 msgid "Reading progress saved."
 msgstr "Posizione di lettura salvata."
+
+msgid "Fit"
+msgstr "Adatta"
+
+msgid "View illustration"
+msgstr "Mostra illustrazione"

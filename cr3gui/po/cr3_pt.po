@@ -3278,3 +3278,9 @@ msgstr "Voltar a guardar"
 
 msgid "Reading progress saved."
 msgstr "Progresso de leitura guardado."
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "View illustration"
+msgstr "Ver ilustração"

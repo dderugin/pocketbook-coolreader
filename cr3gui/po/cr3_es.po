@@ -3282,3 +3282,9 @@ msgstr "Reintentar guardado"
 
 msgid "Reading progress saved."
 msgstr "Progreso de lectura guardado."
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "View illustration"
+msgstr "Ver ilustración"

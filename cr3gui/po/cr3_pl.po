@@ -3269,3 +3269,9 @@ msgstr "Ponów zapis"
 
 msgid "Reading progress saved."
 msgstr "Zapisano postęp czytania."
+
+msgid "Fit"
+msgstr "Dopasuj"
+
+msgid "View illustration"
+msgstr "Pokaż ilustrację"
