@@ -3284,3 +3284,21 @@ msgstr "Rozwiń"
 
 msgid "Collapse"
 msgstr "Zwiń"
+
+msgid "Reading time"
+msgstr "Czas czytania"
+
+msgid "Today"
+msgstr "Dzisiaj"
+
+msgid "Past seven days"
+msgstr "Ostatnie siedem dni"
+
+msgid "Could not load reading time."
+msgstr "Nie udało się wczytać czasu czytania."
+
+msgid "$1 h $2 min"
+msgstr "$1 godz. $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

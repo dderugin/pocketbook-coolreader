@@ -3293,3 +3293,21 @@ msgstr "Uitklappen"
 
 msgid "Collapse"
 msgstr "Inklappen"
+
+msgid "Reading time"
+msgstr "Leestijd"
+
+msgid "Today"
+msgstr "Vandaag"
+
+msgid "Past seven days"
+msgstr "Afgelopen zeven dagen"
+
+msgid "Could not load reading time."
+msgstr "De leestijd kon niet worden geladen."
+
+msgid "$1 h $2 min"
+msgstr "$1 u $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

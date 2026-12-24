@@ -28,6 +28,7 @@
 #include "pb_dictionary_engine.h"
 #include "dictionary_sources.h"
 #include "readerbackup.h"
+#include "readingtime.h"
 #ifdef POCKETBOOK_FW6
 #include "readingpresets.h"
 #endif
@@ -3285,6 +3286,70 @@ private:
         _toc = NULL;
     }
 #ifdef POCKETBOOK_FW6
+    readingtime::Tracker _readingTime;
+    bool _readingForeground = false;
+    bool _readingOpeningBook = false;
+    bool _readingTimeTimerArmed = false;
+
+    lString32 readingTimeFile() const
+    {
+        return _historyFileName.empty() ? lString32() : LVExtractPath(_historyFileName) + U"reading-time.ini";
+    }
+
+    static void readingTimeCheckpoint()
+    {
+        if (auto *reader = instance) {
+            reader->_readingTimeTimerArmed = false;
+            reader->updateReadingTime();
+            reader->_readingTime.save(reader->readingTimeFile());
+        }
+    }
+
+    void updateReadingTime(bool input = false)
+    {
+        if (!_readingTime.hasBook() || readingTimeFile().empty())
+            return;
+        const auto current = readingTimeNow();
+        const bool visible = _readingForeground && !_readingOpeningBook && !isStandByMode && !exiting && IsTaskActive() &&
+            GetEventHandler() == main_handler && _wm->getTopVisibleWindow() == this;
+        _readingTime.observe(current, visible, input);
+        if (!_readingTimeTimerArmed && _readingTime.counting(current)) {
+            _readingTimeTimerArmed = true;
+            SetWeakTimer("ReadingTime", readingTimeCheckpoint, readingtime::checkpointInterval);
+        }
+    }
+
+    static lString32 formatReadingTime(readingtime::Millis milliseconds)
+    {
+        const auto seconds = milliseconds / 1000;
+        lString32 text(seconds >= 3600 ? _("$1 h $2 min") : _("$1 min $2 s"));
+        text.replaceParam(1, lString32::itoa(seconds >= 3600 ? seconds / 3600 : seconds / 60));
+        text.replaceParam(2, lString32::itoa(seconds >= 3600 ? seconds / 60 % 60 : seconds % 60));
+        return text;
+    }
+
+    void showReadingTime()
+    {
+        updateReadingTime();
+        readingtime::Totals totals;
+        if (!_readingTime.summary(readingTimeFile(), readingTimeNow(), totals)) {
+            Message(ICON_WARNING, _("Reading time"), _("Could not load reading time."), 4000);
+            return;
+        }
+
+        lString8 body;
+        addPropLine(body, _("Today"), formatReadingTime(totals.today));
+        addPropLine(body, _("Past seven days"), formatReadingTime(totals.week));
+        auto title = _docview->getTitle();
+        if (title.empty())
+            title = LVExtractFilename(_fileName);
+        lString32 book = title.empty() ? lString32(_("This book")) : lString32(_("This book")) + U" · " + title;
+        addPropLine(body, UnicodeToUtf8(book).c_str(), formatReadingTime(totals.book));
+        auto *dialog = new CRViewDialog(_wm, lString32(_("Reading time")),
+            CRViewDialog::makeFb2Xml(body), lvRect(), true, true);
+        _wm->activateWindow(dialog);
+    }
+
     ldomDocument *_editionRecoveryOffer = nullptr;
 
     void onBookOpened() override
@@ -3383,6 +3448,9 @@ private:
         pbGlobals->setFileName(_fileName);
     }
 protected:
+#ifdef POCKETBOOK_FW6
+    virtual readingtime::Instant readingTimeNow() const { return readingtime::now(); }
+#endif
     LVImageSourceRef getQuickMenuImage()
     {
         const char *lang = pbGlobals->getLang();
@@ -3969,6 +4037,46 @@ private:
     }
 public:
 #ifdef POCKETBOOK_FW6
+    bool loadDocument(lString32 filename) override
+    {
+        pauseReadingTime(true);
+        _readingOpeningBook = true;
+        const bool loaded = V3DocViewWin::loadDocument(filename);
+        _readingOpeningBook = false;
+        if (loaded) {
+            const auto &fingerprint = _docview->getHistoryFingerprint();
+            lString8 key = fingerprint.empty() ? lString8("path.") + readingpresets::keyForText(_fileName)
+                                               : lString8("content.") + UnicodeToUtf8(fingerprint);
+            _readingTime.openBook(key, readingTimeNow());
+        }
+        updateReadingTime();
+        return loaded;
+    }
+
+    void pauseReadingTime(bool save)
+    {
+        if (_readingTime.hasBook())
+            _readingTime.observe(readingTimeNow(), false);
+        if (_readingTimeTimerArmed) {
+            ClearTimer(readingTimeCheckpoint);
+            _readingTimeTimerArmed = false;
+        }
+        if (save)
+            _readingTime.save(readingTimeFile());
+    }
+
+    void readingTimeForeground(bool foreground)
+    {
+        _readingForeground = foreground;
+        if (foreground)
+            updateReadingTime();
+        else
+            pauseReadingTime(true);
+    }
+
+    void readingTimeInput() { updateReadingTime(true); }
+    void resumeReadingTime() { updateReadingTime(); }
+
     bool onMultitouchFrame(int frame, int contacts) {
         lvPoint point(frame, contacts);
         return onClientTouch(point, CRTOUCH_MULTI_TOUCH);
@@ -3986,6 +4094,9 @@ public:
     virtual void closing()
     {
         CRLog::trace("V3DocViewWin::closing();");
+#ifdef POCKETBOOK_FW6
+        pauseReadingTime(true);
+#endif
         readingOff();
         if (_restore_globOrientation) {
             SetGlobalOrientation(-1);
@@ -4189,6 +4300,10 @@ public:
             if (!_linkedIllustration.isNull() && _illustrationDocument == _docview->getDocument())
                 openIllustration(_linkedIllustration);
             _linkedIllustration.Clear();
+            return true;
+
+        case PB_CMD_READING_TIME:
+            showReadingTime();
             return true;
 
         case PB_CMD_RETRY_HISTORY_SAVE:
@@ -4525,18 +4640,27 @@ public:
     {
         V3DocViewWin::activated();
         readingOn();
+#ifdef POCKETBOOK_FW6
+        updateReadingTime();
+#endif
     }
 
     virtual void covered()
     {
         V3DocViewWin::covered();
         readingOff();
+#ifdef POCKETBOOK_FW6
+        pauseReadingTime(false);
+#endif
     }
 
     virtual void reactivated()
     {
         V3DocViewWin::reactivated();
         readingOn();
+#ifdef POCKETBOOK_FW6
+        updateReadingTime();
+#endif
     }
 
     virtual ~CRPocketBookDocView()
@@ -4544,6 +4668,7 @@ public:
         ClearTimer(touch_feedback_timer);
 #ifdef POCKETBOOK_FW6
         ClearTimer(save_confirmation_timer);
+        ClearTimer(readingTimeCheckpoint);
 #endif
         instance = NULL;
         if (main_win==this) main_win=NULL;
@@ -7781,6 +7906,8 @@ void enterStandByMode() {
         CRPocketBookDocView::instance->dismissTouchFeedback();
     }
 #ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->pauseReadingTime(true);
     ClearTimer(readerCheckpointTimer);
     SetSaveStateTimer();
 #endif
@@ -7824,6 +7951,10 @@ void enterStandByMode() {
     turnOffFrontLightIfNeeded();
     #endif
     isStandByMode = true;
+#ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->pauseReadingTime(false);
+#endif
     stopStandByTimer();
 }
 void exitStandByMode() {
@@ -7840,6 +7971,8 @@ void exitStandByMode() {
 
     isStandByMode = false;
 #ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->resumeReadingTime();
     OTA_backgroundActive(true);
     setFrontlightStatusActive(true);
     scheduleCoverPreparation();
@@ -8108,6 +8241,13 @@ int main_handler(int type, int par1, int par2)
             break;
     }
 
+#ifdef POCKETBOOK_FW6
+    if (type == EVT_POINTERDOWN || type == EVT_PREVPAGE || type == EVT_NEXTPAGE ||
+            (type == EVT_KEYPRESS && par1 != KEY_POWER)) {
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeInput();
+    }
+#endif
     bool process_events = false;
     int ret = 0;
     if (CRLog::LL_TRACE == CRLog::getLogLevel()) {
@@ -8116,6 +8256,8 @@ int main_handler(int type, int par1, int par2)
     switch (type) {
     case EVT_SHOW:
 #ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(true);
         OTA_backgroundActive(true);
         setFrontlightStatusActive(true);
 #ifdef BACKGROUND_CACHE_FILE_CREATION
@@ -8167,6 +8309,8 @@ int main_handler(int type, int par1, int par2)
 #ifdef POCKETBOOK_PRO
 #ifdef POCKETBOOK_FW6
     case EVT_FOREGROUND:
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(true);
         if (!isStandByMode) {
             OTA_backgroundActive(true); setFrontlightStatusActive(true);
 #ifdef BACKGROUND_CACHE_FILE_CREATION
@@ -8177,6 +8321,10 @@ int main_handler(int type, int par1, int par2)
     case EVT_HIDE:
 #endif
     case EVT_BACKGROUND:
+#ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(false);
+#endif
 #if !defined(POCKETBOOK_PRO_PRO2)
         CRPocketBookQuickMenuWindow::DiscardPagePreview();
 #endif
@@ -8205,6 +8353,8 @@ int main_handler(int type, int par1, int par2)
 #endif
     case EVT_EXIT:
 #ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(false);
         pbCancelBrowser();
         pbCancelDictionaryDownload();
         ClearTimer(readerCheckpointTimer);

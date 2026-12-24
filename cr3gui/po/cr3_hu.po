@@ -3291,3 +3291,21 @@ msgstr "Kibontás"
 
 msgid "Collapse"
 msgstr "Összecsukás"
+
+msgid "Reading time"
+msgstr "Olvasási idő"
+
+msgid "Today"
+msgstr "Ma"
+
+msgid "Past seven days"
+msgstr "Az elmúlt hét nap"
+
+msgid "Could not load reading time."
+msgstr "Az olvasási idő nem tölthető be."
+
+msgid "$1 h $2 min"
+msgstr "$1 ó $2 p"
+
+msgid "$1 min $2 s"
+msgstr "$1 p $2 mp"

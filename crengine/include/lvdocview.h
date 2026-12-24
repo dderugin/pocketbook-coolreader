@@ -805,6 +805,7 @@ public:
 #endif
     /// returns true if document is opened
     bool isDocumentOpened();
+    const lString32 &getHistoryFingerprint() const { return m_historyFingerprint; }
     /// returns section bounds, in 1/100 of percent
     LVArray<int> & getSectionBounds( int max_count = 10000, int depth = 32, bool for_external_update=false );
     /// sets battery state

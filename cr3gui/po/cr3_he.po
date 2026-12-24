@@ -3264,3 +3264,21 @@ msgstr "הרחב"
 
 msgid "Collapse"
 msgstr "כווץ"
+
+msgid "Reading time"
+msgstr "זמן קריאה"
+
+msgid "Today"
+msgstr "היום"
+
+msgid "Past seven days"
+msgstr "שבעת הימים האחרונים"
+
+msgid "Could not load reading time."
+msgstr "לא ניתן לטעון את זמן הקריאה."
+
+msgid "$1 h $2 min"
+msgstr "$1 שע׳ $2 דק׳"
+
+msgid "$1 min $2 s"
+msgstr "$1 דק׳ $2 שנ׳"

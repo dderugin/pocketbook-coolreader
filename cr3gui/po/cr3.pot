@@ -2589,3 +2589,21 @@ msgstr ""
 
 msgid "Collapse"
 msgstr ""
+
+msgid "Reading time"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Past seven days"
+msgstr ""
+
+msgid "Could not load reading time."
+msgstr ""
+
+msgid "$1 h $2 min"
+msgstr ""
+
+msgid "$1 min $2 s"
+msgstr ""

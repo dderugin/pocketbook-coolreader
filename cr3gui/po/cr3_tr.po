@@ -3269,3 +3269,21 @@ msgstr "Genişlet"
 
 msgid "Collapse"
 msgstr "Daralt"
+
+msgid "Reading time"
+msgstr "Okuma süresi"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "Past seven days"
+msgstr "Son yedi gün"
+
+msgid "Could not load reading time."
+msgstr "Okuma süresi yüklenemedi."
+
+msgid "$1 h $2 min"
+msgstr "$1 sa $2 dk"
+
+msgid "$1 min $2 s"
+msgstr "$1 dk $2 sn"

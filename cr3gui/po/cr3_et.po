@@ -3273,3 +3273,21 @@ msgstr "Laienda"
 
 msgid "Collapse"
 msgstr "Ahenda"
+
+msgid "Reading time"
+msgstr "Lugemisaeg"
+
+msgid "Today"
+msgstr "Täna"
+
+msgid "Past seven days"
+msgstr "Viimased seitse päeva"
+
+msgid "Could not load reading time."
+msgstr "Lugemisaega ei saanud laadida."
+
+msgid "$1 h $2 min"
+msgstr "$1 t $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

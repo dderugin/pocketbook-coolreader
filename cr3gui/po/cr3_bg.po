@@ -3283,3 +3283,21 @@ msgstr "Разгъни"
 
 msgid "Collapse"
 msgstr "Свий"
+
+msgid "Reading time"
+msgstr "Време за четене"
+
+msgid "Today"
+msgstr "Днес"
+
+msgid "Past seven days"
+msgstr "Последните седем дни"
+
+msgid "Could not load reading time."
+msgstr "Времето за четене не може да се зареди."
+
+msgid "$1 h $2 min"
+msgstr "$1 ч $2 мин"
+
+msgid "$1 min $2 s"
+msgstr "$1 мин $2 сек"

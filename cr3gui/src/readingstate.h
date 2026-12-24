@@ -14,6 +14,36 @@
 #endif
 #endif
 
+#ifndef _WIN32
+class CRStateDirectoryLock {
+    int _fd = -1;
+public:
+    explicit CRStateDirectoryLock(const lString32 &path) {
+        lString32 directory = LVExtractPath(path);
+        if (directory.empty())
+            directory = U".";
+        if (!LVDirectoryExists(directory) && !LVCreateDirectory(directory) && !LVDirectoryExists(directory))
+            return;
+        // The directory keeps the same inode when a state file is replaced.
+        int fd = open(UnicodeToUtf8(directory).c_str(), O_RDONLY | O_DIRECTORY);
+        if (fd < 0)
+            return;
+        int status;
+        do {
+            status = flock(fd, LOCK_EX);
+        } while (status < 0 && errno == EINTR);
+        if (status == 0)
+            _fd = fd;
+        else
+            close(fd);
+    }
+    CRStateDirectoryLock(const CRStateDirectoryLock &) = delete;
+    CRStateDirectoryLock &operator=(const CRStateDirectoryLock &) = delete;
+    ~CRStateDirectoryLock() { if (_fd >= 0) close(_fd); }
+    bool acquired() const { return _fd >= 0; }
+};
+#endif
+
 // Durable reader state is independent of the disposable document/image caches.
 // Failed writes retain the last successful snapshot and remain retryable.
 class CRReadingStateWriter {
@@ -22,34 +52,6 @@ class CRReadingStateWriter {
 #ifndef _WIN32
     CRFileHist _historyBaseline;
     lString32 _historyPath;
-
-    class HistoryLock {
-        int _fd = -1;
-    public:
-        explicit HistoryLock(const lString32 &path) {
-            lString32 directory = LVExtractPath(path);
-            if (directory.empty())
-                directory = U".";
-            if (!LVDirectoryExists(directory) && !LVCreateDirectory(directory) && !LVDirectoryExists(directory))
-                return;
-            // The directory stays the same inode when the history is replaced.
-            int fd = open(UnicodeToUtf8(directory).c_str(), O_RDONLY | O_DIRECTORY);
-            if (fd < 0)
-                return;
-            int status;
-            do {
-                status = flock(fd, LOCK_EX);
-            } while (status < 0 && errno == EINTR);
-            if (status == 0)
-                _fd = fd;
-            else
-                close(fd);
-        }
-        HistoryLock(const HistoryLock &) = delete;
-        HistoryLock &operator=(const HistoryLock &) = delete;
-        ~HistoryLock() { if (_fd >= 0) close(_fd); }
-        bool acquired() const { return _fd >= 0; }
-    };
 
     void rememberHistory(const lString32 &path, CRFileHist &local) {
         LVPtrVector<CRFileHistRecord> records(local.getRecords());
@@ -132,7 +134,7 @@ public:
         if (path.empty() || !view.isDocumentOpened()) return false;
         view.savePosition();
 #ifndef _WIN32
-        HistoryLock lock(path);
+        CRStateDirectoryLock lock(path);
         if (!lock.acquired())
             return false;
 
@@ -169,7 +171,7 @@ public:
 
 #if defined(POCKETBOOK_FW6) && !defined(_WIN32)
     bool reviewProgressImport(const lString32 &path, progressimport::Plan &plan) {
-        HistoryLock lock(path);
+        CRStateDirectoryLock lock(path);
         CRFileHist latest;
         if (!lock.acquired() || (!readHistory(path, latest) && !readHistory(path + U".bak", latest)))
             return false;
@@ -184,7 +186,7 @@ public:
         CRFileHist latest;
         bool move = false;
         {
-            HistoryLock lock(path);
+            CRStateDirectoryLock lock(path);
             if (!lock.acquired())
                 return Result::Failed;
             const bool primary = readHistory(path, latest);

@@ -49,6 +49,9 @@ inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef 
     root->addItem(more);
     add(more,MCMD_GO_PAGE,0,_("Go to page"),_("Enter a page number"));
     add(more,MCMD_RECENT_BOOK_LIST,0,_("Recent books"),_("Switch to a recently opened book"));
+#ifdef POCKETBOOK_FW6
+    add(more,PB_CMD_READING_TIME,0,_("Reading time"),"");
+#endif
     if (hasPreviousEdition)
         add(more,PB_CMD_RECOVER_EDITION,0,_("Recover reading progress"),"");
     add(more,MCMD_CITES_LIST,0,_("Notes and highlights"),_("Review saved passages"));

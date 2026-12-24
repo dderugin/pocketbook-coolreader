@@ -3323,3 +3323,21 @@ msgstr "Amplia"
 
 msgid "Collapse"
 msgstr "Redueix"
+
+msgid "Reading time"
+msgstr "Temps de lectura"
+
+msgid "Today"
+msgstr "Avui"
+
+msgid "Past seven days"
+msgstr "Darrers set dies"
+
+msgid "Could not load reading time."
+msgstr "No s’ha pogut carregar el temps de lectura."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

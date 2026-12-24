@@ -3297,3 +3297,21 @@ msgstr "Ampliar"
 
 msgid "Collapse"
 msgstr "Contraer"
+
+msgid "Reading time"
+msgstr "Tiempo de lectura"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Past seven days"
+msgstr "Últimos siete días"
+
+msgid "Could not load reading time."
+msgstr "No se pudo cargar el tiempo de lectura."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

@@ -3401,3 +3401,21 @@ msgstr "Развернуть"
 
 msgid "Collapse"
 msgstr "Свернуть"
+
+msgid "Reading time"
+msgstr "Время чтения"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Past seven days"
+msgstr "Последние семь дней"
+
+msgid "Could not load reading time."
+msgstr "Не удалось загрузить время чтения."
+
+msgid "$1 h $2 min"
+msgstr "$1 ч $2 мин"
+
+msgid "$1 min $2 s"
+msgstr "$1 мин $2 с"

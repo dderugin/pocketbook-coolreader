@@ -107,6 +107,8 @@ enum CRMainMenuCmd
 namespace readingpresets { struct Context; struct Edit; }
 #endif
 
+void addPropLine(lString8 &buf, const char *description, const lString32 &value);
+
 class V3DocViewWin : public CRViewDialog, public LVDocViewCallback
 {
 protected:
@@ -147,7 +149,7 @@ public:
     lString32 getBookLanguage();
     void setBookmarkDir( lString32 dir ) { _bookmarkDir = dir; }
     virtual void flush(); // override
-    bool loadDocument( lString32 filename );
+    virtual bool loadDocument( lString32 filename );
     bool loadDefaultCover( lString32 filename );
     bool loadCSS( lString32 filename );
     bool loadSettings( lString32 filename );

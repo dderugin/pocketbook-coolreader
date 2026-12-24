@@ -3309,3 +3309,21 @@ msgstr "Erweitern"
 
 msgid "Collapse"
 msgstr "Verkleinern"
+
+msgid "Reading time"
+msgstr "Lesezeit"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "Past seven days"
+msgstr "Letzte sieben Tage"
+
+msgid "Could not load reading time."
+msgstr "Die Lesezeit konnte nicht geladen werden."
+
+msgid "$1 h $2 min"
+msgstr "$1 Std. $2 Min."
+
+msgid "$1 min $2 s"
+msgstr "$1 Min. $2 Sek."

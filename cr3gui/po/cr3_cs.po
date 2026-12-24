@@ -3301,3 +3301,21 @@ msgstr "Rozbalit"
 
 msgid "Collapse"
 msgstr "Sbalit"
+
+msgid "Reading time"
+msgstr "Doba čtení"
+
+msgid "Today"
+msgstr "Dnes"
+
+msgid "Past seven days"
+msgstr "Posledních sedm dní"
+
+msgid "Could not load reading time."
+msgstr "Dobu čtení se nepodařilo načíst."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"

@@ -3299,3 +3299,21 @@ msgstr "Išskleisti"
 
 msgid "Collapse"
 msgstr "Suskleisti"
+
+msgid "Reading time"
+msgstr "Skaitymo laikas"
+
+msgid "Today"
+msgstr "Šiandien"
+
+msgid "Past seven days"
+msgstr "Pastarosios septynios dienos"
+
+msgid "Could not load reading time."
+msgstr "Nepavyko įkelti skaitymo laiko."
+
+msgid "$1 h $2 min"
+msgstr "$1 val. $2 min."
+
+msgid "$1 min $2 s"
+msgstr "$1 min. $2 sek."

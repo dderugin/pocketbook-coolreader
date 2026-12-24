@@ -3311,3 +3311,21 @@ msgstr "Розгорнути"
 
 msgid "Collapse"
 msgstr "Згорнути"
+
+msgid "Reading time"
+msgstr "Час читання"
+
+msgid "Today"
+msgstr "Сьогодні"
+
+msgid "Past seven days"
+msgstr "Останні сім днів"
+
+msgid "Could not load reading time."
+msgstr "Не вдалося завантажити час читання."
+
+msgid "$1 h $2 min"
+msgstr "$1 год $2 хв"
+
+msgid "$1 min $2 s"
+msgstr "$1 хв $2 с"

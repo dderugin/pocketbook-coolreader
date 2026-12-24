@@ -539,6 +539,9 @@ for name, sources, engine, arguments in [
         with TemporaryDirectory(prefix='dictionary-panel-', dir=out) as directory:
             for mode in ('expand-dictionary', 'collapse-dictionary', 'reopen-dictionary'):
                 subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='reading-time-', dir=out) as directory:
+            for mode in ('save-reading-time', 'reopen-reading-time'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

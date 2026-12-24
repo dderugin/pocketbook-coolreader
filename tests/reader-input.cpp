@@ -1666,6 +1666,129 @@ static void checkIllustrationViewer(CRPocketBookWindowManager &wm, CRPocketBookD
     puts("PASS: large EPUB illustration opens at fit, zoom reveals fine map detail, pan reaches all four corners, and Back preserves the exact reading position");
 }
 
+class TimedReader : public CRPocketBookDocView {
+public:
+    using CRPocketBookDocView::CRPocketBookDocView;
+    readingtime::Instant current{0, 0};
+
+    void elapse(int seconds)
+    {
+        const readingtime::Millis elapsed = seconds * 1000LL;
+        current.monotonic += elapsed;
+        current.wall += elapsed;
+    }
+
+protected:
+    readingtime::Instant readingTimeNow() const override { return current; }
+};
+
+static void checkReadingTime(CRPocketBookWindowManager &wm, TimedReader &reader,
+                             const lString32 &folder, bool reopen)
+{
+    CHECK(setenv("TZ", "UTC0", 1) == 0);
+    tzset();
+    std::tm midnight{};
+    midnight.tm_year = 126;
+    midnight.tm_mon = 0;
+    midnight.tm_mday = 9;
+    const auto boundary = static_cast<readingtime::Millis>(std::mktime(&midnight)) * 1000;
+    CHECK(boundary > 0);
+    reader.current = {0, boundary - 30000};
+    const auto first = folder + U"/first.fb2";
+    const auto second = folder + U"/second.fb2";
+    const auto data = folder + U"/reading-time.ini";
+    const auto settings = folder + U"/reader.ini";
+    const auto history = folder + U"/history.xml";
+    if (!reopen) {
+        const auto write = [&](const lString32 &path, const lString8 &text) {
+            CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
+        };
+        write(first, lString8("<FictionBook><description><title-info><book-title>First Tide</book-title>"
+                              "</title-info></description><body><section><p>A ship came in.</p>"
+                              "</section></body></FictionBook>"));
+        write(second, lString8("<FictionBook><description><title-info><book-title>Second Tide</book-title>"
+                               "</title-info></description><body><section><p>A ship sailed out.</p>"
+                               "</section></body></FictionBook>"));
+        write(settings, lString8(PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=34\n"));
+
+        // An older calendar day must not contribute to the seven-day total.
+        readingtime::Tracker older;
+        const readingtime::Instant old{0, boundary - 7 * 86400000LL};
+        older.openBook(lString8("test.old"), old);
+        older.observe(old, true);
+        older.observe({40000, old.wall + 40000}, false);
+        CHECK(older.save(data));
+    } else {
+        reader.elapse(1800);
+    }
+    CHECK(reader.loadSettings(settings));
+    CHECK(reader.loadHistory(history) == reopen);
+    reader.getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
+    wm.activateWindow(&reader);
+    CHECK(reader.loadDocument(first));
+    wm.update(true);
+    main_handler(EVT_FOREGROUND, 0, 0);
+
+    const auto bookKey = [&] {
+        const auto &fingerprint = reader.getDocView()->getHistoryFingerprint();
+        CHECK(!fingerprint.empty());
+        return lString8("content.") + UnicodeToUtf8(fingerprint);
+    };
+    const auto expect = [&](const lString8 &key, int today, int week, int book) {
+        readingtime::Tracker saved;
+        saved.openBook(key, reader.current);
+        readingtime::Totals totals;
+        CHECK(saved.summary(data, reader.current, totals));
+        CHECK(totals.today == today * 1000LL && totals.week == week * 1000LL && totals.book == book * 1000LL);
+    };
+    const auto firstKey = bookKey();
+    lString8 secondKey;
+
+    if (!reopen) {
+        reader.elapse(60);
+        CHECK(reader.loadDocument(second));
+        secondKey = bookKey();
+        CHECK(secondKey != firstKey);
+        expect(firstKey, 30, 60, 60);
+        expect(secondKey, 30, 60, 0);
+
+        reader.elapse(90);
+        main_handler(EVT_BACKGROUND, 0, 0);
+        reader.elapse(600);
+        main_handler(EVT_FOREGROUND, 0, 0);
+        reader.elapse(40);
+        enterStandByMode();
+        CHECK(isStandByMode);
+        reader.elapse(600);
+        main_handler(EVT_POINTERUP, 0, 0);
+        CHECK(!isStandByMode);
+
+        reader.elapse(420);
+        main_handler(EVT_NEXTPAGE, 0, 0);
+        reader.elapse(15);
+        CHECK(reader.loadDocument(first));
+        expect(firstKey, 475, 505, 60);
+        expect(secondKey, 475, 505, 445);
+    } else {
+        expect(firstKey, 475, 505, 60);
+        CHECK(reader.loadDocument(second));
+        expect(bookKey(), 475, 505, 445);
+        CHECK(reader.loadDocument(first));
+    }
+
+    CHECK(reader.onCommand(PB_CMD_READING_TIME, 0));
+    auto *screen = dynamic_cast<CRViewDialog *>(wm.getTopVisibleWindow());
+    CHECK(screen && screen != &reader);
+    const auto labels = screen->getDocView()->getDocument()->getRootNode()->getText(U' ');
+    CHECK(labels.pos(U"Today") >= 0 && labels.pos(U"7 min 55 s") >= 0);
+    CHECK(labels.pos(U"Past seven days") >= 0 && labels.pos(U"8 min 25 s") >= 0);
+    CHECK(labels.pos(U"First Tide") >= 0 && labels.pos(U"1 min 0 s") >= 0);
+    wm.closeWindow(screen);
+    main_handler(EVT_BACKGROUND, 0, 0);
+    puts(reopen ? "PASS: a new process loaded the same reading totals for both books and displayed them"
+                : "PASS: active reading time splits at midnight, excludes idle, standby and background, and credits the open book");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 8 || argc == 10);
@@ -1676,6 +1799,13 @@ int main(int argc, char **argv)
     char bookName[] = "reader-input.fb2";
     pbGlobals = new CRPocketBookGlobals(bookName);
     unlink(dictionarySourcesPath);
+    if (argc == 10 && (std::string(argv[9]) == "save-reading-time" || std::string(argv[9]) == "reopen-reading-time")) {
+        auto *reader = new TimedReader(wm, lString32());
+        main_win = reader;
+        reader->setRect(wm->getScreen()->getRect());
+        checkReadingTime(*wm, *reader, Utf8ToUnicode(argv[8]), std::string(argv[9]) == "reopen-reading-time");
+        return 0;
+    }
     auto *reader = new TestDictionaryReader(wm, lString32());
     main_win = reader;
     main_win->setRect(wm->getScreen()->getRect());

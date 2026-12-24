@@ -3294,3 +3294,21 @@ msgstr "Extinde"
 
 msgid "Collapse"
 msgstr "Restrânge"
+
+msgid "Reading time"
+msgstr "Timp de lectură"
+
+msgid "Today"
+msgstr "Astăzi"
+
+msgid "Past seven days"
+msgstr "Ultimele șapte zile"
+
+msgid "Could not load reading time."
+msgstr "Timpul de lectură nu a putut fi încărcat."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
