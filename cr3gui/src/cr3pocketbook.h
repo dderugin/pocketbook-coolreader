@@ -12,6 +12,8 @@
 #include <functional>
 class CRGUIWindowManager;
 class lString32;
+void pbOpenSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                          std::function<void(const lString32 &)> submit);
 #ifdef POCKETBOOK_FW6
 #define PROP_OTA_AUTO_CHECK "cr3.ota.auto.check"
 bool pbAutoUpdateEnabled();

@@ -3282,3 +3282,6 @@ msgstr "Illesztés"
 
 msgid "View illustration"
 msgstr "Illusztráció megtekintése"
+
+msgid "Clear"
+msgstr "Törlés"

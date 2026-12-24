@@ -3292,3 +3292,6 @@ msgstr "Přizpůsobit"
 
 msgid "View illustration"
 msgstr "Zobrazit ilustraci"
+
+msgid "Clear"
+msgstr "Vymazat"

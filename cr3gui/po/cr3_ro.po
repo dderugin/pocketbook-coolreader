@@ -3285,3 +3285,6 @@ msgstr "Potrivește"
 
 msgid "View illustration"
 msgstr "Vezi ilustrația"
+
+msgid "Clear"
+msgstr "Șterge"

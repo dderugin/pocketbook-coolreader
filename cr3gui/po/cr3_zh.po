@@ -3225,3 +3225,6 @@ msgstr "适应屏幕"
 
 msgid "View illustration"
 msgstr "查看插图"
+
+msgid "Clear"
+msgstr "清除"

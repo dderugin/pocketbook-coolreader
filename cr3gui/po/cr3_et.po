@@ -3264,3 +3264,6 @@ msgstr "Mahuta"
 
 msgid "View illustration"
 msgstr "Vaata illustratsiooni"
+
+msgid "Clear"
+msgstr "Tühjenda"

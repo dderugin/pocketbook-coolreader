@@ -115,17 +115,8 @@ CRRecentBooksMenu::CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docvie
     : CRFullScreenMenu( wm, MCMD_BOOKMARK_LIST, lString32(_("Open recent book")), numItems, rc )
 {
     docview->savePosition(); // to move current file to top
-    LVPtrVector<CRFileHistRecord> & files = docview->getHistory()->getRecords();
-    _files = &files;
-    // The first history record is the current book. Older records still keep their saved positions.
-    const int maxRecentBooks = 32;
-    for ( int i = 1; i < files.length() && getItems().length() < maxRecentBooks; ++i ) {
-        CRFileHistRecord * file = files.get( i );
-        if (file->getFileName().empty())
-            continue; // Imported progress is linked when a local copy opens.
-        CRRecentBookMenuItem * item = new CRRecentBookMenuItem( this, i, file );
-        addItem( item );
-    }
+    _files = &docview->getHistory()->getRecords();
+    buildItems();
     //_helpText = "Long press 1..8 = set, short press = go to";
     //_helpHeight = 36;
     CRGUIAcceleratorTableRef acc = _wm->getAccTables().get("bookmarks");
@@ -148,9 +139,84 @@ CRRecentBooksMenu::CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docvie
 #endif
 }
 
+static lString32 recentSearchKey(lString32 text)
+{
+    text.trimDoubleSpaces(false, false);
+    return text.lowercase();
+}
+
+void CRRecentBooksMenu::buildItems()
+{
+    constexpr int maxRecentBooks = 32;
+    const auto query = recentSearchKey(_query);
+    // Row IDs refer to the full history, where the current book is first.
+    for (int i = 1; i < _files->length(); ++i) {
+        auto *file = _files->get(i);
+        const auto filename = file->getFileName();
+        if (filename.empty())
+            continue; // Imported progress without a linked local copy.
+        if (query.empty()) {
+            if (_items.length() == maxRecentBooks)
+                break;
+        } else if (recentSearchKey(file->getTitle()).pos(query) < 0 &&
+                   recentSearchKey(file->getAuthor()).pos(query) < 0 &&
+                   recentSearchKey(filename).pos(query) < 0) {
+            continue;
+        }
+        addItem(new CRRecentBookMenuItem(this, i, file));
+    }
+}
+
+#ifdef CR_POCKETBOOK
+void CRRecentBooksMenu::drawTitleBar()
+{
+    if (!isSettingsEditor()) {
+        CRFullScreenMenu::drawTitleBar();
+        return;
+    }
+    const bool searching = !_query.empty();
+    lString32 context = searching ? _query : lString32("CoolReader");
+    if (searching && _items.empty())
+        context = lString32(_("No match")) + U" · " + context;
+    drawReaderHeader(_label, context, settingsFont(), settingsFont(true), lString32(_("Back")),
+                     lString32(searching ? _("Clear") : _("Read")), BTN_SETTINGS_DONE, true);
+}
+
+void CRRecentBooksMenu::setSearchQuery(lString32 query)
+{
+    query.trim();
+    if (_query.empty())
+        _browsePage = getCurPage();
+    _query = query;
+    _items.clear();
+    _topItem = 0;
+    _selectedItem = -1;
+    invalidateControls();
+    buildItems();
+    reconfigure(0);
+    if (_query.empty())
+        setCurPage(_browsePage);
+    _pageUpdate = true;
+    setDirty();
+    _wm->update(true);
+}
+#endif
+
 /// returns true if command is processed
 bool CRRecentBooksMenu::onCommand( int command, int params )
 {
+#ifdef CR_POCKETBOOK
+    if (command == DCMD_BUTTON_PRESSED && params == BTN_SETTINGS_SEARCH) {
+        pbOpenSearchKeyboard(_wm, _query, [this](const lString32 &query) { setSearchQuery(query); });
+        return true;
+    }
+    if (command == DCMD_BUTTON_PRESSED && params == BTN_SETTINGS_DONE && !_query.empty()) {
+        setSearchQuery(lString32());
+        return true;
+    }
+#endif
+    if (_items.empty() && (command == MCMD_NEXT_ITEM || command == MCMD_PREV_ITEM))
+        return true;
     if ( command==MCMD_SCROLL_FORWARD ) {
         setCurPage( getCurPage()+1 );
         return true;

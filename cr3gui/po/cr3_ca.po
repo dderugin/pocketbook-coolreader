@@ -3314,3 +3314,6 @@ msgstr "Ajusta"
 
 msgid "View illustration"
 msgstr "Mostra la il·lustració"
+
+msgid "Clear"
+msgstr "Neteja"

@@ -3275,3 +3275,6 @@ msgstr "Dopasuj"
 
 msgid "View illustration"
 msgstr "Pokaż ilustrację"
+
+msgid "Clear"
+msgstr "Wyczyść"

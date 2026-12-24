@@ -3392,3 +3392,6 @@ msgstr "Вписать"
 
 msgid "View illustration"
 msgstr "Посмотреть иллюстрацию"
+
+msgid "Clear"
+msgstr "Очистить"

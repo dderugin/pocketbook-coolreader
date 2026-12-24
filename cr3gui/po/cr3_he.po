@@ -3255,3 +3255,6 @@ msgstr "התאמה"
 
 msgid "View illustration"
 msgstr "הצגת האיור"
+
+msgid "Clear"
+msgstr "נקה"

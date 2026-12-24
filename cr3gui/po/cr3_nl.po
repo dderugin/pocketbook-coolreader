@@ -3284,3 +3284,6 @@ msgstr "Passend"
 
 msgid "View illustration"
 msgstr "Illustratie bekijken"
+
+msgid "Clear"
+msgstr "Wissen"

@@ -26,6 +26,7 @@ static iv_keyboardhandler keyboardCallback;
 static iv_pageselecthandler screenPageCallback;
 static int keyboardFlags;
 static std::string keyboardTitle, lastMessage;
+static std::string keyboardInitialText;
 static bool active = true;
 static std::map<iv_timerproc, int> timers;
 static iv_timerproc dictionaryLookupTimer;
@@ -99,9 +100,10 @@ void PartialUpdate(int, int, int, int) { SoftUpdate(); }
 void PartialUpdateBW(int, int, int, int) { SoftUpdate(); }
 void BookReady(const char *) {}
 void OpenPageSelector(iv_pageselecthandler callback) { screenPageCallback = callback; }
-void OpenKeyboard(const char *title, char *, int, int flags, iv_keyboardhandler callback) {
+void OpenKeyboard(const char *title, char *text, int, int flags, iv_keyboardhandler callback) {
     keyboardTitle = title;
     keyboardFlags = flags;
+    keyboardInitialText = text;
     keyboardCallback = callback;
 }
 int IsKeyboardOpened() { return keyboardCallback != nullptr; }
@@ -1418,6 +1420,46 @@ static void checkUnsavedProgress(CRPocketBookWindowManager &wm, CRPocketBookDocV
     puts("PASS: persistent save warning with the status bar hidden, a blocked Retry save, and confirmation after restored write access");
 }
 
+static void checkRecentBooksSearch(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                   const char *path)
+{
+    auto &view = *reader.getDocView();
+    CHECK(view.LoadDocument(path));
+    reader.showRecentBooksMenu();
+    auto *menu = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
+    CHECK(menu && !menu->getItems().empty());
+    const int count = menu->getItems().length();
+    wm.update(true);
+
+    lvRect header;
+    CHECK(menu->getTitleRect(header));
+    const auto tapHeader = [&](int x) {
+        const int y = header.top + header.height() / 2;
+        CHECK(wm.onTouch(x, y, CRTOUCH_DOWN));
+        wm.processPostedEvents();
+        CHECK(wm.onTouch(x, y, CRTOUCH_UP));
+        wm.processPostedEvents();
+    };
+    const int searchX = header.left + header.height() * 2 - 12;
+    const auto typeQuery = [&](const char *query, const char *initial) {
+        tapHeader(searchX);
+        CHECK(keyboardCallback && keyboardTitle == "Search" && keyboardInitialText == initial);
+        auto callback = keyboardCallback;
+        keyboardCallback = nullptr;
+        std::string input = query ? query : "";
+        callback(query ? &input[0] : nullptr);
+        CHECK(wm.getTopVisibleWindow() == menu);
+    };
+    typeQuery("No Matching History Record", "");
+    CHECK(menu->getItems().empty());
+    typeQuery(nullptr, "No Matching History Record");
+    CHECK(menu->getItems().empty());
+    tapHeader(header.right - 45);
+    CHECK(menu->getItems().length() == count);
+    menu->closeMenu(0);
+    puts("PASS: Recent Books search button, keyboard query, cancel and Clear button");
+}
+
 static void checkIllustrationViewer(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
                                      const char *path)
 {
@@ -1594,6 +1636,7 @@ int main(int argc, char **argv)
     CHECK(wm->getTopVisibleWindow() == reader);
     checkEpubLandmarks(*wm, *reader, argv[5], argv[6]);
     checkPrintedPages(*wm, *reader);
+    checkRecentBooksSearch(*wm, *reader, argv[7]);
     checkIllustrationViewer(*wm, *reader, argv[7]);
     LVDeleteFile(settings);
     LVDeleteFile(settings + U".bak");

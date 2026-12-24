@@ -3281,3 +3281,6 @@ msgstr "Adatta"
 
 msgid "View illustration"
 msgstr "Mostra illustrazione"
+
+msgid "Clear"
+msgstr "Cancella"

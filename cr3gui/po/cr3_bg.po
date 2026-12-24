@@ -3274,3 +3274,6 @@ msgstr "Побери"
 
 msgid "View illustration"
 msgstr "Покажи илюстрацията"
+
+msgid "Clear"
+msgstr "Изчисти"

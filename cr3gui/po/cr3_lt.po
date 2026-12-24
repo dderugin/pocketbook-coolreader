@@ -3290,3 +3290,6 @@ msgstr "Talpinti"
 
 msgid "View illustration"
 msgstr "Rodyti iliustraciją"
+
+msgid "Clear"
+msgstr "Išvalyti"

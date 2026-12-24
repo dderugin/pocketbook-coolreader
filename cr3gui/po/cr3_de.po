@@ -3300,3 +3300,6 @@ msgstr "Einpassen"
 
 msgid "View illustration"
 msgstr "Illustration anzeigen"
+
+msgid "Clear"
+msgstr "Leeren"

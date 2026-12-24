@@ -1193,6 +1193,13 @@ public:
     }
 };
 
+void pbOpenSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                          std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::BookSearch,
+                                                      query, std::move(submit)));
+}
+
 void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
                                  std::function<void(const lString32 &)> submit)
 {
@@ -4074,12 +4081,11 @@ public:
         case PB_CMD_ROTATE_ANGLE_SET:
             return rotateApply(params);
         case MCMD_SEARCH:
-            _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::BookSearch,
-                lString32(), [this](const lString32 &query) {
-                    auto *window = new CRPocketBookSearchWindow(_wm, this, query);
-                    _wm->activateWindow(window);
-                    window->start();
-                }));
+            pbOpenSearchKeyboard(_wm, lString32(), [this](const lString32 &query) {
+                auto *window = new CRPocketBookSearchWindow(_wm, this, query);
+                _wm->activateWindow(window);
+                window->start();
+            });
             return true;
         case MCMD_GO_PAGE:
             if (auto *pages = printedPageMap()) {

@@ -3302,3 +3302,6 @@ msgstr "Вмістити"
 
 msgid "View illustration"
 msgstr "Переглянути ілюстрацію"
+
+msgid "Clear"
+msgstr "Очистити"

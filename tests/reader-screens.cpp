@@ -377,7 +377,10 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
     const bool loaded = reader->loadHistory(history);
     CHECK(loaded == reopen);
     if (!reopen) {
-        lString8 text("<FictionBook><body><section>");
+        lString8 text("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                      "<FictionBook><description><title-info><author><first-name>Émile</first-name>"
+                      "<last-name>Forest</last-name></author><book-title>The Hidden Harbor</book-title>"
+                      "</title-info></description><body><section>");
         for (int i = 0; i < 180; ++i)
             text << "<p>Paragraph " << i << ". This book will fall out of Recent Books.</p>";
         text << "</section></body></FictionBook>";
@@ -391,7 +394,21 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
         CHECK(view.goToPage(3));
         CHECK(view.saveCurrentPageShortcutBookmark(2));
         CHECK(view.goToPage(5));
+        ldomXPointer exactPlace;
+        ldomXPointerEx textNode(ldomXPointer(view.getDocument()->getRootNode(), 0));
+        while (textNode.nextVisibleText()) {
+            if (!textNode.getNode()->getText().startsWith(U"Paragraph "))
+                continue;
+            const ldomXPointer candidate(textNode.getNode(), 13);
+            if (view.getBookmarkPage(candidate) == 5) {
+                exactPlace = candidate;
+                break;
+            }
+        }
+        CHECK(!exactPlace.isNull());
+        view.goToBookmark(exactPlace);
         CHECK(reader->saveHistory(history, false));
+        CHECK(view.getCurrentFileHistRecord()->getLastPos()->getStartPos() == exactPlace.toString());
 
         for (int i = 1; i <= 50; ++i) {
             const auto path = otherBook(i);
@@ -423,23 +440,54 @@ static void checkHistoryRetention(const char *skin, const char *scratch, bool re
             const int index = recent->getItems()[i]->getId();
             CHECK(index == i + 2 && records[index]->getFilePathName() == otherBook(49 - i));
         }
-        recent->closeMenu(0);
-        records.erase(1, 1);
+        const int olderIndex = records.length() - 1;
+        CHECK(records[olderIndex]->getFilePathName() == original);
+        const auto savedPlace = records[olderIndex]->getLastPos()->getStartPos();
+        CHECK(!savedPlace.empty());
+        auto *firstBookmark = records[olderIndex]->getShortcutBookmark(1);
+        auto *secondBookmark = records[olderIndex]->getShortcutBookmark(2);
+        CHECK(firstBookmark && secondBookmark);
+        const auto savedFirst = firstBookmark->getStartPos();
+        const auto savedSecond = secondBookmark->getStartPos();
 
-        CHECK(reader->loadDocument(original));
+        for (const auto *query : {U"  hIdDeN hAr  ", U"ÉMILE FORE", U"GINAL.FB2"}) {
+            recent->setSearchQuery(lString32(query));
+            CHECK(recent->getItems().length() == 1);
+            CHECK(recent->getItems()[0]->getId() == olderIndex);
+        }
+        recent->setSearchQuery(U"Later book");
+        CHECK(recent->getItems().length() == 49);
+        CHECK(recent->getItems()[0]->getId() == 2);
+        CHECK(recent->getItems()[48]->getId() == olderIndex - 1);
+        recent->setSearchQuery(U"No title should match this");
+        CHECK(recent->getItems().empty());
+        CHECK(recent->onCommand(MCMD_NEXT_ITEM, 0));
+        recent->setSearchQuery(lString32());
+        CHECK(recent->getItems().length() == 32);
+        CHECK(recent->getItems()[31]->getId() == 33);
+
+        recent->setSearchQuery(U"hidden harbor");
+        lvRect list;
+        CHECK(recent->getClientRect(list));
+        tap(wm, list.left + list.width() / 2, list.top + recent->getMaxItemSize().y / 2);
+        CHECK(wm.getTopVisibleWindow() == reader);
         auto &reopenedView = *reader->getDocView();
         reader->setDirty();
         wm.update(true);
+        CHECK(reopenedView.getTitle() == U"The Hidden Harbor");
         CHECK(reopenedView.getCurPage() == 5);
         auto *record = reopenedView.getCurrentFileHistRecord();
         CHECK(record && record->getBookmarks().length() == 2);
+        CHECK(record->getLastPos()->getStartPos() == savedPlace);
+        const auto position = reopenedView.getDocument()->createXPointer(savedPlace);
+        CHECK(!position.isNull() && position.getOffset() == 13 && reopenedView.getBookmarkPage(position) == 5);
         for (int i = 1; i <= 2; ++i) {
             auto *bookmark = record->getShortcutBookmark(i);
-            CHECK(bookmark);
+            CHECK(bookmark && bookmark->getStartPos() == (i == 1 ? savedFirst : savedSecond));
             const auto anchor = reopenedView.getDocument()->createXPointer(bookmark->getStartPos());
             CHECK(!anchor.isNull() && reopenedView.getBookmarkPage(anchor) == 2 * i - 1);
         }
-        puts("PASS: 32 Recent Books rows, original position and bookmarks restored in a fresh process");
+        puts("PASS: 32 Recent Books rows, full history search by title, author or filename after restart, and exact position and bookmarks reopened by touch");
     }
     wm.closeWindow(reader);
 }

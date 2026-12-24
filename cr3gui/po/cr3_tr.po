@@ -3260,3 +3260,6 @@ msgstr "Sığdır"
 
 msgid "View illustration"
 msgstr "Görseli aç"
+
+msgid "Clear"
+msgstr "Temizle"

@@ -21,6 +21,9 @@ private:
     lString32 _helpText;
     int _helpHeight;
     LVPtrVector<CRFileHistRecord> * _files;
+    lString32 _query;
+    int _browsePage = 0;
+    void buildItems();
     bool removeItem( int index );
 public:
     CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc);
@@ -29,6 +32,8 @@ public:
 
 #ifdef CR_POCKETBOOK
     void showContextMenu();
+    void drawTitleBar() override;
+    void setSearchQuery(lString32 query);
 #endif
     virtual bool onCommand( int command, int params );
 };
