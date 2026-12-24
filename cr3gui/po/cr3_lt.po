@@ -3293,3 +3293,9 @@ msgstr "Rodyti iliustraciją"
 
 msgid "Clear"
 msgstr "Išvalyti"
+
+msgid "Expand"
+msgstr "Išskleisti"
+
+msgid "Collapse"
+msgstr "Suskleisti"

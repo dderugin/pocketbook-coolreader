@@ -3395,3 +3395,9 @@ msgstr "Посмотреть иллюстрацию"
 
 msgid "Clear"
 msgstr "Очистить"
+
+msgid "Expand"
+msgstr "Развернуть"
+
+msgid "Collapse"
+msgstr "Свернуть"

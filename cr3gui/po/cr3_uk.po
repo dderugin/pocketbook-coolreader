@@ -3305,3 +3305,9 @@ msgstr "Переглянути ілюстрацію"
 
 msgid "Clear"
 msgstr "Очистити"
+
+msgid "Expand"
+msgstr "Розгорнути"
+
+msgid "Collapse"
+msgstr "Згорнути"

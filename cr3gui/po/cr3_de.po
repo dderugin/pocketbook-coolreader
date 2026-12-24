@@ -3303,3 +3303,9 @@ msgstr "Illustration anzeigen"
 
 msgid "Clear"
 msgstr "Leeren"
+
+msgid "Expand"
+msgstr "Erweitern"
+
+msgid "Collapse"
+msgstr "Verkleinern"

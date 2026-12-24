@@ -3277,3 +3277,9 @@ msgstr "Покажи илюстрацията"
 
 msgid "Clear"
 msgstr "Изчисти"
+
+msgid "Expand"
+msgstr "Разгъни"
+
+msgid "Collapse"
+msgstr "Свий"

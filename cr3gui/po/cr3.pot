@@ -2583,3 +2583,9 @@ msgstr ""
 
 msgid "Clear"
 msgstr ""
+
+msgid "Expand"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""

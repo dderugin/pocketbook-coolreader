@@ -297,6 +297,7 @@ public:
     ldomWordEx * reducePattern();
     // selects word of current page with specified coords;
     void selectWord(int x, int y);
+    bool selectWord(const ldomXPointer &start);
 };
 
 

@@ -3267,3 +3267,9 @@ msgstr "Vaata illustratsiooni"
 
 msgid "Clear"
 msgstr "Tühjenda"
+
+msgid "Expand"
+msgstr "Laienda"
+
+msgid "Collapse"
+msgstr "Ahenda"

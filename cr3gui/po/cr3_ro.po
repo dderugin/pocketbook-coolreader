@@ -3288,3 +3288,9 @@ msgstr "Vezi ilustrația"
 
 msgid "Clear"
 msgstr "Șterge"
+
+msgid "Expand"
+msgstr "Extinde"
+
+msgid "Collapse"
+msgstr "Restrânge"

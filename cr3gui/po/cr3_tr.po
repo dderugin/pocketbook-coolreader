@@ -3263,3 +3263,9 @@ msgstr "Görseli aç"
 
 msgid "Clear"
 msgstr "Temizle"
+
+msgid "Expand"
+msgstr "Genişlet"
+
+msgid "Collapse"
+msgstr "Daralt"

@@ -98,8 +98,8 @@ static constexpr unsigned maxWordSuggestions = 8;
 #define PB_DICT_ARTICLE_LIST 4
 #define PB_DICT_DEACTIVATE 5
 #define PB_DICT_SEARCH 6
-#define PB_DICT_TRY_MISS 7
-#define PB_DICT_EDIT_MISS 8
+#define PB_DICT_TRY_MISS 8
+#define PB_DICT_EDIT_MISS 9
 
 #define PB_LINE_HEIGHT 30
 
@@ -486,6 +486,8 @@ static bool exiting = false;
 #ifdef POCKETBOOK_FW6
 #include "pb_browser_ui.h"
 #endif
+
+static constexpr int PB_DICT_RESIZE = dictview::Header::resizeButton;
 
 class CRPocketBookScreen : public CRGUIScreenBase {
 private:
@@ -2408,6 +2410,7 @@ private:
     int _scrollbarGrabOffset = -1;
     int _scrollbarDragY = 0;
 private:
+    void togglePanelSize();
     void scrollArticle(bool forward);
     void scrollDictionary(bool forward);
     bool canBrowseEntries();
@@ -2464,6 +2467,7 @@ public:
     virtual bool getTitleRect(lvRect &rc);
     virtual bool getStatusRect(lvRect &rc) { rc = _rect; rc.top = rc.bottom; return false; }
     bool showToolbar();
+    bool isExpanded() const;
     virtual void Update();
     bool isArticleListActive();
     void closeDictionary();
@@ -2579,6 +2583,7 @@ protected:
     bool isWordSelection() { return _wordSelector!=NULL; }
     void onWordSelection(bool translate=true);
     bool _docDirty;
+    bool _layoutAfterRotation = false;
     int _curPage;
     int _lastWordX;
     int _lastWordY;
@@ -2619,12 +2624,15 @@ public:
     virtual void startWordSelection(lvPoint &pt);
     void offerBookDictionary() { _dictView->offerBookDictionary(); }
     virtual void Update();
+    void layoutPanel(bool restoreWord = false);
     virtual bool isDocDirty() { return _docDirty; }
     virtual void setDocDirty() { _docDirty = true; }
     virtual void reconfigure( int flags )
     {
         CRGUIWindowBase::reconfigure(flags);
-        _dictView->reconfigure(flags);
+        // The reader is reconfigured after this overlay. Use its new layout at draw time.
+        _layoutAfterRotation = true;
+        setDocDirty();
     }
     virtual bool isSelectingWord()
     {
@@ -4836,7 +4844,7 @@ static void save_confirmation_timer()
 CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDialog *parent)
     : CRViewDialog(wm, lString32::empty_str, lString8::empty_str, lvRect(), false, true), _parent(parent),
     _dictsTable(16), _dictNames(NULL), _dictIndex(-1), _dictCount(0),
-    _active(false), _selectedIndex(PB_DICT_DEACTIVATE), _itemsCount(7), _translateResult(0)
+    _active(false), _selectedIndex(PB_DICT_DEACTIVATE), _itemsCount(dictview::Header::buttonCount), _translateResult(0)
 {
     setSkinName(lString32("#dict"));
     _fullscreen = false;
@@ -5116,6 +5124,11 @@ bool CRPbDictionaryView::showToolbar()
     return CRPocketBookDocView::instance->getProps()->getBoolDef(PROP_POCKETBOOK_DICT_TOOLBAR, false);
 }
 
+bool CRPbDictionaryView::isExpanded() const
+{
+    return CRPocketBookDocView::instance->getProps()->getBoolDef(PROP_POCKETBOOK_DICT_EXPANDED, false);
+}
+
 bool CRPbDictionaryView::getTitleRect(lvRect &rc)
 {
     if (!CRViewDialog::getTitleRect(rc)) return false;
@@ -5134,7 +5147,7 @@ void CRPbDictionaryView::drawTitleBar()
         title = _lookup->matches.empty() ? _lookup->preferredName : _lookup->matches.front().name;
 #endif
     dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc, dictview::name(title),
-        _selectedIndex,_active,showToolbar(),canBrowseEntries());
+        _selectedIndex,_active,showToolbar(),canBrowseEntries(),isExpanded());
 }
 
 void CRPbDictionaryView::draw()
@@ -5552,6 +5565,15 @@ void CRPbDictionaryView::closeDictionary()
     _wm->postCommand(MCMD_CANCEL, 0);
 }
 
+void CRPbDictionaryView::togglePanelSize()
+{
+    auto *reader = CRPocketBookDocView::instance;
+    reader->getProps()->setBool(PROP_POCKETBOOK_DICT_EXPANDED, !isExpanded());
+    _parent->layoutPanel();
+    reader->saveSettings(lString32());
+    Update();
+}
+
 bool CRPbDictionaryView::onItemSelect()
 {
     CRLog::trace("onItemSelect() : %d", _selectedIndex);
@@ -5563,6 +5585,9 @@ bool CRPbDictionaryView::onItemSelect()
         closeDictionary();
         return true;
     case PB_DICT_ARTICLE_LIST:
+        return true;
+    case PB_DICT_RESIZE:
+        togglePanelSize();
         return true;
     case PB_DICT_DEACTIVATE:
         doDeactivate();
@@ -5608,14 +5633,15 @@ bool CRPbDictionaryView::onCommand( int command, int params )
         if (_missedWord.empty() && showToolbar()) {
             setCurItem(current + (right ? 1 : -1));
         } else {
-            int actions[] = {PB_DICT_SELECT, PB_DICT_EXIT, PB_DICT_EDIT_MISS, PB_DICT_TRY_MISS};
-            int count = 2;
+            int actions[] = {PB_DICT_SELECT, PB_DICT_RESIZE, PB_DICT_EXIT, PB_DICT_EDIT_MISS, PB_DICT_TRY_MISS};
+            int count = 3;
             if (!_missedWord.empty())
-                count = hasMissSuggestion() ? 4 : 3;
+                count = hasMissSuggestion() ? 5 : 4;
             else if (canBrowseEntries()) {
                 actions[1] = PB_DICT_ARTICLE_LIST;
-                actions[2] = PB_DICT_EXIT;
-                count = 3;
+                actions[2] = PB_DICT_RESIZE;
+                actions[3] = PB_DICT_EXIT;
+                count = 4;
             }
             const int *found = std::find(actions, actions + count, current);
             int item = found == actions + count ? (right ? 0 : count - 1) :
@@ -5750,6 +5776,8 @@ bool CRPbDictionaryView::onTouchEvent(int x,int y,CRGUITouchEventType evType)
         if (item >= 0) {
             if (item==PB_DICT_GOOGLE || item==PB_DICT_WIKIPEDIA) {
                 launchDictBrowser(item==PB_DICT_GOOGLE ? PB_BROWSER_QUERY_GOOGLE : PB_BROWSER_QUERY_WIKIPEDIA);
+            } else if (item == PB_DICT_RESIZE) {
+                togglePanelSize();
             } else {
                 setCurItem(item);
                 onItemSelect();
@@ -6107,12 +6135,14 @@ void CRPbDictionaryView::doDeactivate()
 
 int CRPbDictionaryView::getDesiredHeight()
 {
+    const lvRect screenRect = _wm->getScreen()->getRect();
+    if (isExpanded())
+        return screenRect.height() * 7 / 10;
     int dh = (_wm->getScreenOrientation() & 0x1) ? 200 : 300;
 
     CRWindowSkinRef skin = getSkin();
     if (skin.isNull())
         return dh;
-    lvRect screenRect = _wm->getScreen()->getRect();
     lvRect skinRect;
     skin->getRect(skinRect, screenRect);
     int sh = (screenRect.height() >> 1) - PB_LINE_HEIGHT;
@@ -6463,6 +6493,55 @@ void CRPbDictionaryDialog::endWordSelection()
     }
 }
 
+void CRPbDictionaryDialog::layoutPanel(bool restoreWord)
+{
+    const lvRect screen = _wm->getScreen()->getRect();
+    lvRect panel(screen);
+    const int desired = _dictView->getDesiredHeight();
+    panel.top = panel.bottom - desired;
+    auto *selected = _wordSelector ? _wordSelector->getSelectedWord() : nullptr;
+    if (selected) {
+        const auto &selectedWord = selected->getWord();
+        const auto start = selectedWord.getStartXPointer();
+        const ldomXPointer end(selectedWord.getNode(), selectedWord.getEnd() - 1);
+        _docview->setCursorPos(start);
+        lvRect word;
+        if (_docview->getCursorRect(word, restoreWord)) {
+            lvRect last;
+            if (_docview->getCursorRect(end, last)) {
+                word.top = std::min(word.top, last.top);
+                word.bottom = std::max(word.bottom, last.bottom);
+            }
+            if (restoreWord) {
+                delete _wordSelector;
+                _wordSelector = new LVPageWordSelector(_docview);
+                _wordSelector->selectWord(start);
+                if (auto *word = _wordSelector->getSelectedWord()) {
+                    const auto middle = word->getMark().getMiddlePoint();
+                    _lastWordX = middle.x;
+                    _lastWordY = middle.y;
+                }
+                _curPage = _docview->getCurPage();
+            }
+            const int above = word.top - screen.top;
+            const int below = screen.bottom - word.bottom;
+            constexpr int gap = 12;
+            if (above > below) {
+                panel.top = screen.top;
+                panel.bottom = panel.top + std::min(desired, above - gap);
+            } else {
+                panel.bottom = screen.bottom;
+                panel.top = panel.bottom - std::min(desired, below - gap);
+            }
+        }
+    }
+    if (panel != _dictView->getRect() || restoreWord) {
+        _dictView->setRect(panel);
+        _dictView->reconfigure(0);
+        setDocDirty();
+    }
+}
+
 void CRPbDictionaryDialog::onWordSelection(bool translate)
 {
     CRLog::trace("CRPbDictionaryDialog::onWordSelection()");
@@ -6473,22 +6552,7 @@ void CRPbDictionaryDialog::onWordSelection(bool translate)
         _wordTranslated = false;
         return;
     }
-    lvRect dictRc = _dictView->getRect();
-    lvRect rc(dictRc);
-    lvRect wRc;
-    _docview->setCursorPos(word->getWord().getStartXPointer());
-    _docview->getCursorRect(wRc);
-    lvRect docRect;
-    _docwin->getClientRect(docRect);
-    if (wRc.bottom > docRect.height() / 2) {
-        rc.top = 0;
-        rc.bottom = _dictView->getDesiredHeight();
-        _dictView->setRect(rc);
-    } else if (wRc.bottom < docRect.height() / 2) {
-        rc.bottom = _wm->getScreen()->getHeight();
-        rc.top = rc.bottom - _dictView->getDesiredHeight();
-        _dictView->setRect(rc);
-    }
+    layoutPanel();
     lvPoint middle = word->getMark().getMiddlePoint();
     _lastWordX = middle.x;
     _lastWordY = middle.y;
@@ -6600,6 +6664,10 @@ bool CRPbDictionaryDialog::onCommand( int command, int params )
 
 void CRPbDictionaryDialog::draw()
 {
+    if (_layoutAfterRotation) {
+        _layoutAfterRotation = false;
+        layoutPanel(true);
+    }
     if (_docDirty) {
         LVDocImageRef page = _docview->getPageImage(0);
         LVDrawBuf & canvas = *_wm->getScreen()->getCanvas();

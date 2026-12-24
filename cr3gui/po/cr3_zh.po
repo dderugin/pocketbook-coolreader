@@ -3228,3 +3228,9 @@ msgstr "查看插图"
 
 msgid "Clear"
 msgstr "清除"
+
+msgid "Expand"
+msgstr "展开"
+
+msgid "Collapse"
+msgstr "收起"

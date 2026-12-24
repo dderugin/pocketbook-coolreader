@@ -3258,3 +3258,9 @@ msgstr "הצגת האיור"
 
 msgid "Clear"
 msgstr "נקה"
+
+msgid "Expand"
+msgstr "הרחב"
+
+msgid "Collapse"
+msgstr "כווץ"

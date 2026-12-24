@@ -3285,3 +3285,9 @@ msgstr "Illusztráció megtekintése"
 
 msgid "Clear"
 msgstr "Törlés"
+
+msgid "Expand"
+msgstr "Kibontás"
+
+msgid "Collapse"
+msgstr "Összecsukás"

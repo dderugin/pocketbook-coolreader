@@ -3287,3 +3287,9 @@ msgstr "Ver ilustração"
 
 msgid "Clear"
 msgstr "Limpar"
+
+msgid "Expand"
+msgstr "Expandir"
+
+msgid "Collapse"
+msgstr "Recolher"

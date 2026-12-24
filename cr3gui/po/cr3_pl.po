@@ -3278,3 +3278,9 @@ msgstr "Pokaż ilustrację"
 
 msgid "Clear"
 msgstr "Wyczyść"
+
+msgid "Expand"
+msgstr "Rozwiń"
+
+msgid "Collapse"
+msgstr "Zwiń"

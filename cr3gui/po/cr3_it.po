@@ -3284,3 +3284,9 @@ msgstr "Mostra illustrazione"
 
 msgid "Clear"
 msgstr "Cancella"
+
+msgid "Expand"
+msgstr "Espandi"
+
+msgid "Collapse"
+msgstr "Riduci"

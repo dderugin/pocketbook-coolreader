@@ -696,7 +696,117 @@ class TestDictionaryDialog : public CRPbDictionaryDialog {
 public:
     using CRPbDictionaryDialog::CRPbDictionaryDialog;
     CRPbDictionaryView &dictionary() { return *_dictView; }
+    ldomXPointer selectedWord() const
+    {
+        auto *word = _wordSelector ? _wordSelector->getSelectedWord() : nullptr;
+        return word ? word->getWord().getStartXPointer() : ldomXPointer();
+    }
 };
+
+static void checkDictionaryPanelSize(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                     const lString32 &folder, const std::string &mode)
+{
+    const auto settings = folder + U"/dictionary-panel.ini";
+    const bool first = mode == "expand-dictionary";
+    if (first)
+        CHECK(LVWriteFileAtomic(settings, LVCreateStringStream(lString8(
+            PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=34\n")), false));
+    CHECK(reader.loadSettings(settings));
+    auto props = reader.getProps();
+    props->setString(PROP_POCKETBOOK_DICT, U"Test dictionary (StarDict)");
+    props->setBool(PROP_POCKETBOOK_DICT_TOOLBAR, false);
+    props->setInt(PROP_POCKETBOOK_ROTATE_MODE, PB_ROTATE_MODE_360);
+
+    lString8 book("<FictionBook><body><section><p>The harbor at dusk.</p>"
+                  "<p>anchor holds the ship fast when the wind blows.</p>");
+    for (int i = 0; i < 80; ++i)
+        book << "<p>There are boats along both sides of the quay.</p>";
+    book << "</section></body></FictionBook>";
+    auto &view = *reader.getDocView();
+    view.setCallback(nullptr);
+    CHECK(view.LoadDocument(LVCreateStringStream(book), U"dictionary-panel-size.fb2"));
+    wm.activateWindow(&reader);
+    wm.update(true);
+
+    ldomXPointerEx text(ldomXPointer(view.getDocument()->getRootNode(), 0));
+    while (text.nextVisibleText() && !text.getNode()->getText().startsWith(U"anchor holds")) {}
+    CHECK(!text.isNull() && text.getNode()->getText().startsWith(U"anchor holds"));
+    const ldomXPointer word(text.getNode(), 0);
+    auto point = ldomXPointer(text.getNode(), 3).toPoint();
+
+    TestDictionaryDialog panel(&wm, &reader, lString8());
+    auto &dictionary = panel.dictionary();
+    auto *proxy = new CRPbDictionaryProxyWindow(&panel);
+    wm.activateWindow(proxy);
+    proxy->startWordSelection(point);
+    wm.processPostedEvents();
+    auto &article = *dictionary.getDocView();
+    CHECK(article.getDocument()->getRootNode()->getText().startsWith(U"anchor"));
+
+    const auto wordIsVisible = [&] {
+        lvRect position;
+        CHECK(panel.selectedWord() == word && view.getCursorRect(word, position));
+        const auto bounds = dictionary.getRect();
+        CHECK(bounds.top >= position.bottom || bounds.bottom <= position.top);
+        CHECK(bounds.left == 0 && bounds.right == wm.getScreen()->getWidth());
+        CHECK(bounds.top >= 0 && bounds.bottom <= wm.getScreen()->getHeight());
+    };
+    const auto tapResize = [&] {
+        lvRect title;
+        CHECK(dictionary.getTitleRect(title));
+        const auto button = dictview::Header(title, false, true).buttons[PB_DICT_RESIZE];
+        const auto point = lvPoint((button.left + button.right) / 2, (button.top + button.bottom) / 2);
+        CHECK(wm.onTouch(point.x, point.y, CRTOUCH_DOWN));
+        wm.processPostedEvents();
+        CHECK(wm.onTouch(point.x, point.y, CRTOUCH_UP));
+        wm.processPostedEvents();
+        CHECK(wm.getTopVisibleWindow() == proxy);
+        wordIsVisible();
+    };
+    wordIsVisible();
+    CHECK(dictionary.isExpanded() == (mode == "collapse-dictionary"));
+    CHECK((dictionary.getRect().height() > wm.getScreen()->getHeight() / 2) == dictionary.isExpanded());
+    if (first) {
+        const int compactHeight = dictionary.getRect().height();
+        article.setFontSize(42);
+        article.checkRender();
+        CHECK(article.getPageCount() >= 4);
+        CHECK(article.goToPage(2));
+        const auto definition = article.getBookmark();
+        CHECK(!definition.isNull());
+        const auto samePassage = [&] {
+            const int page = article.getCurPage();
+            const int anchor = article.getBookmarkPage(definition);
+            CHECK(anchor >= page && anchor < page + article.getVisiblePageCount());
+            CHECK(article.getDocument()->getRootNode()->getText().startsWith(U"anchor"));
+            wordIsVisible();
+        };
+        tapResize();
+        CHECK(dictionary.isExpanded() && dictionary.getRect().height() > compactHeight);
+        samePassage();
+        main_handler(EVT_ORIENTATION, ROTATE270, 0);
+        advanceRotation(nowMs + 400);
+        CHECK(wm.getScreen()->getWidth() > wm.getScreen()->getHeight());
+        samePassage();
+        main_handler(EVT_ORIENTATION, ROTATE0, 0);
+        advanceRotation(nowMs + 400);
+        CHECK(wm.getScreen()->getWidth() < wm.getScreen()->getHeight());
+        samePassage();
+        tapResize();
+        CHECK(!dictionary.isExpanded() && dictionary.getRect().height() == compactHeight);
+        CHECK(article.getBookmark() == definition);
+        tapResize();
+        CHECK(dictionary.isExpanded());
+        puts("PASS: Expand and Collapse keep the same selected word and definition passage through resizing and rotation");
+    } else if (mode == "collapse-dictionary") {
+        tapResize();
+        CHECK(!dictionary.isExpanded());
+        puts("PASS: dictionary panel opens expanded in an independent process");
+    } else {
+        puts("PASS: dictionary panel opens compact after restart");
+    }
+    CHECK(proxy->onCommand(MCMD_CANCEL, 0));
+}
 
 static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
 {
@@ -1571,6 +1681,10 @@ int main(int argc, char **argv)
     main_win->setRect(wm->getScreen()->getRect());
     if (argc == 10) {
         const std::string mode(argv[9]);
+        if (mode == "expand-dictionary" || mode == "collapse-dictionary" || mode == "reopen-dictionary") {
+            checkDictionaryPanelSize(*wm, *reader, Utf8ToUnicode(argv[8]), mode);
+            return 0;
+        }
         CHECK(mode == "retry-save" || mode == "reopen-after-retry");
         checkUnsavedProgress(*wm, *reader, Utf8ToUnicode(argv[8]), mode == "reopen-after-retry");
         return 0;

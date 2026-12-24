@@ -8262,6 +8262,19 @@ void LVPageWordSelector::selectWord(int x, int y)
 	updateSelection();
 }
 
+bool LVPageWordSelector::selectWord(const ldomXPointer &start)
+{
+    for (int i = 0; i < _words.length(); ++i) {
+        auto *word = _words[i];
+        if (word->getWord().getStartXPointer() == start) {
+            _words.selectWord(word, DIR_ANY);
+            updateSelection();
+            return true;
+        }
+    }
+    return false;
+}
+
 // append chars to search pattern
 ldomWordEx * LVPageWordSelector::appendPattern( lString32 chars )
 {

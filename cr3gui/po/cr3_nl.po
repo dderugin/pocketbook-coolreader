@@ -3287,3 +3287,9 @@ msgstr "Illustratie bekijken"
 
 msgid "Clear"
 msgstr "Wissen"
+
+msgid "Expand"
+msgstr "Uitklappen"
+
+msgid "Collapse"
+msgstr "Inklappen"
