@@ -1408,6 +1408,10 @@ bool ImportEpubDocument( LVStreamRef stream, ldomDocument * m_doc, LVDocViewCall
                 progressCallback->OnLoadFileProgress(percent);
                 lastProgressPercent = percent;
             }
+            if (progressCallback->OnLoadCheckpoint()) {
+                writer.OnStop();
+                return false;
+            }
         }
         if (spineItems[i]->mediaType == "application/xhtml+xml" || spineItems[i]->mediaType == "text/html") {
             lString32 name = LVCombinePaths(codeBase, spineItems[i]->href);
@@ -1421,6 +1425,7 @@ bool ImportEpubDocument( LVStreamRef stream, ldomDocument * m_doc, LVDocViewCall
                     //CRLog::trace("base: %s", LCSTR(base));
                     //LVXMLParser
                     LVHTMLParser parser(stream, &appender);
+                    parser.setCancellationCallback(progressCallback);
                     appender.setNonLinearFlag(spineItems[i]->nonlinear);
                     if ( parser.CheckFormat() && parser.Parse() ) {
                         // valid
@@ -1428,6 +1433,9 @@ bool ImportEpubDocument( LVStreamRef stream, ldomDocument * m_doc, LVDocViewCall
                         lString8 headCss = appender.getHeadStyleText();
                         //CRLog::trace("style: %s", headCss.c_str());
                         styleParser.parse(base, headCss);
+                    } else if (progressCallback && progressCallback->IsLoadCanceled()) {
+                        writer.OnStop();
+                        return false;
                     } else {
                         CRLog::error("Document type is not XML/XHTML for fragment %s", LCSTR(name));
                     }

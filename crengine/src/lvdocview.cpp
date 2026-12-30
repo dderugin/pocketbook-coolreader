@@ -3492,6 +3492,8 @@ void LVDocView::Render(int dx, int dy, LVRendPageList * pages) {
 					m_showCover, m_showCover ? dy + m_pageMargins.bottom * 4 : 0,
 					m_font, m_def_interline_space, m_props,
 					m_pageMargins.left, m_pageMargins.right);
+        if (m_callback && m_callback->IsLoadCanceled())
+            return;
 
 #if 0
                 // For debugging lvpagesplitter.cpp (small books)
@@ -5410,6 +5412,8 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
             updateDocStyleSheet();
             bool res = ImportEpubDocument(m_stream, m_doc, m_callback, this, metadataOnly, epubArchive);
 			if ( !res ) {
+                if (m_callback && m_callback->IsLoadCanceled())
+                    return false;
 				setDocFormat( doc_format_none );
                 createDefaultDocument( cs32("ERROR: Error reading EPUB format"), cs32("Cannot open document") );
 				if ( m_callback ) {
@@ -5925,7 +5929,10 @@ bool LVDocView::ParseDocument() {
 		//m_doc->getStyleSheet()->parse(m_stylesheet.c_str());
 
 		setRenderProps(0, 0); // to allow apply styles and rend method while loading
-        if (m_doc->openFromCache(this, m_callback)) {
+        const bool fromCache = m_doc->openFromCache(this, m_callback);
+        if (m_callback && m_callback->IsLoadCanceled())
+            return false;
+        if (fromCache) {
 			CRLog::info("Document is found in cache, will reuse");
 
 
@@ -6070,6 +6077,8 @@ bool LVDocView::ParseDocument() {
 		parser->setProgressCallback(m_callback);
 		if (!parser->Parse()) {
 			delete parser;
+            if (m_callback && m_callback->IsLoadCanceled())
+                return false;
 			if (m_callback) {
                 m_callback->OnLoadFileError(cs32("Bad document format"));
 			}

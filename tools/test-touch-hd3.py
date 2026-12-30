@@ -548,6 +548,21 @@ for name, sources, engine, arguments in [
         with TemporaryDirectory(prefix='frontlight-presets-', dir=out) as directory:
             for mode in ('save-frontlight-presets', 'reopen-frontlight-presets'):
                 subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='book-load-cancel-', dir=out) as directory:
+            fixture = Path(directory)
+            paragraphs = ''.join(
+                f'<p>Paragraph {i}. ' +
+                'Ships crossing the harbor follow a narrow channel between the breakwaters. ' * 4 + '</p>'
+                for i in range(6500))
+            (fixture / 'large.fb2').write_text(
+                '<FictionBook><body><section>' + paragraphs + '</section></body></FictionBook>')
+            with zipfile.ZipFile(epub) as source, zipfile.ZipFile(fixture / 'large.epub', 'w') as archive:
+                for entry in source.namelist():
+                    data = source.read(entry)
+                    if entry == 'OPS/chapter.xhtml':
+                        data = data.replace(b'</body>', paragraphs.encode() + b'</body>')
+                    archive.writestr(entry, data)
+            subprocess.run(test_command + [directory, 'cancel-book-open'], check=True, timeout=120)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

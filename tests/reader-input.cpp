@@ -37,6 +37,7 @@ static std::vector<unsigned char> previewPixels;
 static int previewPaints;
 static lvPoint previewSize, previewCancelButton, previewJumpButton;
 static int frontlightEnabled, frontlightBrightness, frontlightColor, frontlightColorWrites;
+static std::function<void()> pumpBookLoadInput;
 
 static int testGetFrontlightColor() { return frontlightColor; }
 static void testSetFrontlightColor(int value) { frontlightColor = value; ++frontlightColorWrites; }
@@ -57,6 +58,10 @@ int ScreenWidth() { return panelOrientation == ROTATE90 || panelOrientation == R
 int ScreenHeight() { return ScreenWidth() == 1072 ? 1448 : 1072; }
 int IsTaskActive() { return active; }
 int QueryTouchpanel() { return 1; }
+void ProcessEventLoopQuick() {
+    if (pumpBookLoadInput)
+        pumpBookLoadInput();
+}
 int GetFrontlightEnabled() { return frontlightEnabled; }
 int GetFrontlightState() { return frontlightBrightness; }
 void SetFrontlightEnabled(int enabled) { frontlightEnabled = enabled; }
@@ -2082,6 +2087,131 @@ static void checkFrontlightPresets(CRPocketBookWindowManager &wm, CRPocketBookDo
     puts("PASS: frontlight presets reload in a fresh process, switch levels, and restore warm and brightness-only settings after standby");
 }
 
+class CancelLoadReader : public CRPocketBookDocView {
+public:
+    using CRPocketBookDocView::CRPocketBookDocView;
+    enum Phase { None, Parsing, Layout };
+    Phase cancelDuring = None;
+    bool formatting = false;
+    bool laidOutBlocks = false;
+    unsigned checkpoints = 0;
+
+    void OnLoadFileStart(lString32 filename) override
+    {
+        CRPocketBookDocView::OnLoadFileStart(filename);
+        formatting = false;
+        laidOutBlocks = false;
+        checkpoints = 0;
+    }
+
+    void OnFormatStart() override
+    {
+        formatting = true;
+        CRPocketBookDocView::OnFormatStart();
+    }
+
+    bool OnLoadCheckpoint() override
+    {
+        if (++checkpoints == 12 && cancelDuring == Parsing && !formatting)
+            _loadFileStart -= 3;
+        return CRPocketBookDocView::OnLoadCheckpoint();
+    }
+
+    void OnFormatProgress(int percent) override
+    {
+        if (cancelDuring == Layout && percent > 0) {
+            laidOutBlocks = true;
+            _loadFileStart = time(nullptr) - 3;
+        }
+        CRPocketBookDocView::OnFormatProgress(percent);
+    }
+};
+
+static void checkBookLoadCancel(CRPocketBookWindowManager &wm, CancelLoadReader &reader,
+                                const lString32 &folder)
+{
+    const auto original = folder + U"/original.fb2";
+    lString8 xml("<FictionBook><body><section>");
+    for (int i = 0; i < 250; ++i)
+        xml << "<p>Return point " << fmt::decimal(i) << ". This is the book that was open before the switch.</p>";
+    xml << "</section></body></FictionBook>";
+    CHECK(LVWriteFileAtomic(original, LVCreateStringStream(xml), false));
+    reader.loadSettings(folder + U"/reader.ini");
+    reader.loadHistory(folder + U"/history.xml");
+    reader.getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
+    wm.activateWindow(&reader);
+    CHECK(reader.loadDocument(original));
+    wm.update(true);
+
+    const auto mark = [&] {
+        auto &view = *reader.getDocView();
+        for (int shortcut : {1, 2}) {
+            CHECK(view.goToPage(shortcut * 2));
+            CHECK(view.saveCurrentPageShortcutBookmark(shortcut));
+        }
+        ldomXPointer place;
+        ldomXPointerEx text(ldomXPointer(view.getDocument()->getRootNode(), 0));
+        while (text.nextVisibleText()) {
+            if (text.getNode()->getText().startsWith(U"Return point 100.")) {
+                place = ldomXPointer(text.getNode(), 17);
+                break;
+            }
+        }
+        CHECK(!place.isNull());
+        view.goToBookmark(place);
+        auto *record = view.getCurrentFileHistRecord();
+        CHECK(record && record->getLastPos()->getStartPos() == place.toString());
+    };
+    mark();
+    const auto snapshot = [&] {
+        auto &view = *reader.getDocView();
+        auto *record = view.getCurrentFileHistRecord();
+        CHECK(record && record->getBookmarks().length() == 2);
+        return record->getLastPos()->getStartPos() + U"|" + record->getShortcutBookmark(1)->getStartPos() +
+            U"|" + record->getShortcutBookmark(2)->getStartPos();
+    };
+    const auto expected = snapshot();
+    const auto tryCancel = [&](const lString32 &target, CancelLoadReader::Phase phase) {
+        auto *previous = reader.getDocView();
+        const auto page = previous->getCurPage();
+        reader.cancelDuring = phase;
+        bool tapped = false;
+        pumpBookLoadInput = [&] {
+            if (tapped || (phase == CancelLoadReader::Parsing && (reader.checkpoints < 12 || reader.formatting)) ||
+                    (phase == CancelLoadReader::Layout && !reader.laidOutBlocks))
+                return;
+            auto *screen = wm.getScreen();
+            const auto font = wm.getSkin()->getWindowSkin(U"#dialog")->getClientSkin()->getFont();
+            const auto line = font->getHeight();
+            const int x = screen->getWidth() / 2;
+            const int y = screen->getHeight() / 2 + line * 7 / 4;
+            main_handler(EVT_POINTERDOWN, x, y);
+            main_handler(EVT_POINTERUP, x, y);
+            tapped = true;
+        };
+        CHECK(!reader.loadDocument(target));
+        pumpBookLoadInput = {};
+        reader.cancelDuring = CancelLoadReader::None;
+        CHECK(tapped && reader.bookLoadCanceled());
+        wm.processPostedEvents();
+        CHECK(reader.getDocView() == previous && reader.getDocView()->getCurPage() == page);
+        CHECK(snapshot() == expected);
+    };
+
+    const auto epub = folder + U"/large.epub";
+    const auto fb2 = folder + U"/large.fb2";
+    tryCancel(epub, CancelLoadReader::Parsing);
+    CHECK(reader.loadDocument(epub) && !reader.bookLoadCanceled());
+    CHECK(reader.getDocView()->getDocFormat() == doc_format_epub && reader.getDocView()->getPageCount() > 200);
+    CHECK(reader.loadDocument(original) && snapshot() == expected);
+    tryCancel(fb2, CancelLoadReader::Parsing);
+    tryCancel(fb2, CancelLoadReader::Layout);
+    CHECK(reader.loadDocument(fb2) && !reader.bookLoadCanceled());
+    CHECK(reader.getDocView()->getDocFormat() == doc_format_fb2 && reader.getDocView()->getPageCount() > 200);
+    CHECK(reader.loadDocument(original) && snapshot() == expected);
+    puts("PASS: cancel large EPUB and FB2 during parsing and FB2 pagination, preserve exact place and two bookmarks, reopen both books");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 8 || argc == 10);
@@ -2092,6 +2222,13 @@ int main(int argc, char **argv)
     char bookName[] = "reader-input.fb2";
     pbGlobals = new CRPocketBookGlobals(bookName);
     unlink(dictionarySourcesPath);
+    if (argc == 10 && std::string(argv[9]) == "cancel-book-open") {
+        auto *reader = new CancelLoadReader(wm, lString32());
+        main_win = reader;
+        reader->setRect(wm->getScreen()->getRect());
+        checkBookLoadCancel(*wm, *reader, Utf8ToUnicode(argv[8]));
+        return 0;
+    }
     if (argc == 10 && (std::string(argv[9]) == "save-reading-time" || std::string(argv[9]) == "reopen-reading-time")) {
         auto *reader = new TimedReader(wm, lString32());
         main_win = reader;

@@ -130,6 +130,9 @@ protected:
     time_t _loadFileStart;
     lString32 _fileName;
     bool _switchingBook = false;
+    bool _bookLoadCanceled = false;
+    virtual bool canCancelBookLoad() const { return false; }
+    bool shouldShowLoadProgress() const;
     virtual void onBookSwitched() {}
     virtual void onBookOpened() {}
 #ifdef POCKETBOOK_FW6
@@ -142,6 +145,7 @@ protected:
     bool commitReadingPresetEdit();
 #endif
 public:
+    bool bookLoadCanceled() const { return _bookLoadCanceled; }
 #ifdef POCKETBOOK_FW6
     void setReadingPresetFile(const lString32 &path) { _readingPresetFile = path; }
 #endif

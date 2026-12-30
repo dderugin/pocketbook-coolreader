@@ -40,6 +40,9 @@ public:
     virtual void OnLoadFileFirstPagesReady() { }
     /// file progress indicator, called with values 0..100
     virtual void OnLoadFileProgress( int /*percent*/) { }
+    /// Poll for cancellation at a safe point in a foreground book open.
+    virtual bool OnLoadCheckpoint() { return false; }
+    virtual bool IsLoadCanceled() const { return false; }
     /// file load finiished with error
     virtual void OnLoadFileError(lString32 /*message*/) { }
     /// node style update started

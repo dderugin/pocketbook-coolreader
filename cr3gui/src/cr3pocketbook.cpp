@@ -898,6 +898,23 @@ static void scheduleCoverPreparation();
 static void coverPreparationTimer();
 static void scheduleReaderCheckpoint();
 static void schedulePagePrefetch();
+static void readerCheckpointTimer();
+void stopStandByTimer();
+void restartStandByTimer();
+struct BookLoadEvent { int type, first, second; };
+static std::vector<BookLoadEvent> deferredBookLoadEvents;
+static void dispatchBookLoadEvents()
+{
+    auto events = std::move(deferredBookLoadEvents);
+    deferredBookLoadEvents.clear();
+    for (const auto &event : events) {
+        if (!CRPocketBookWindowManager::instance)
+            break;
+        main_handler(event.type, event.first, event.second);
+        if (event.type == EVT_EXIT)
+            break;
+    }
+}
 static unsigned long long startupPerfStart;
 #endif
 
@@ -3332,6 +3349,13 @@ private:
     }
 #ifdef POCKETBOOK_FW6
     std::vector<frontlightpresets::Preset> _frontlightPresets;
+    lvRect _cancelBookLoadButton;
+    CRTimerUtil _bookLoadInputPoll;
+    CRTimerUtil _bookLoadPaint;
+    bool _cancelBookLoadPressed = false;
+    bool _bookLoadCanCancel = false;
+    bool _bookLoadStarted = false;
+    int _bookLoadPercent = -1;
 
     lString32 frontlightPresetsFile() const
     {
@@ -4169,8 +4193,32 @@ public:
     {
         pauseReadingTime(true);
         _readingOpeningBook = true;
+        _bookLoadCanCancel = _docview->isDocumentOpened();
+        _bookLoadStarted = false;
+        _cancelBookLoadButton.clear();
+        _cancelBookLoadPressed = false;
+        _bookLoadPercent = -1;
+        if (_bookLoadCanCancel) {
+            ClearTimer(prefetchPageTimer);
+            ClearTimer(coverPreparationTimer);
+            ClearTimer(readerCheckpointTimer);
+            ClearTimer(rotate_timer);
+            cancelPausedRotation();
+            dismissTouchFeedback();
+            dismissSaveConfirmation();
+            stopStandByTimer();
+#ifdef BACKGROUND_CACHE_FILE_CREATION
+            CRPocketBookWindowManager::instance->cancelCacheSwap();
+#endif
+        }
         const bool loaded = V3DocViewWin::loadDocument(filename);
         _readingOpeningBook = false;
+        if (!deferredBookLoadEvents.empty())
+            SetWeakTimer("BookLoadEvents", dispatchBookLoadEvents, 1);
+        if (_bookLoadCanCancel && IsTaskActive()) {
+            restartStandByTimer();
+            scheduleReaderCheckpoint();
+        }
         if (loaded) {
             const auto &fingerprint = _docview->getHistoryFingerprint();
             lString8 key = fingerprint.empty() ? lString8("path.") + readingpresets::keyForText(_fileName)
@@ -4179,6 +4227,67 @@ public:
         }
         updateReadingTime();
         return loaded;
+    }
+
+    bool canCancelBookLoad() const override { return _readingOpeningBook && _bookLoadCanCancel; }
+    bool IsLoadCanceled() const override { return canCancelBookLoad() && _bookLoadCanceled; }
+
+    void OnLoadFileStart(lString32 filename) override
+    {
+        _bookLoadStarted = canCancelBookLoad();
+        V3DocViewWin::OnLoadFileStart(filename);
+    }
+
+    bool OnLoadCheckpoint() override
+    {
+        if (!canCancelBookLoad() || !_bookLoadStarted || _bookLoadCanceled)
+            return IsLoadCanceled();
+        if (_cancelBookLoadButton.isEmpty() &&
+                shouldShowLoadProgress())
+            showProgress(lString32(), 10);
+        if (!_bookLoadCanceled && !_cancelBookLoadButton.isEmpty() &&
+                _bookLoadInputPoll.expired()) {
+            _bookLoadInputPoll.restart(50);
+            ProcessEventLoopQuick();
+        }
+        return IsLoadCanceled();
+    }
+
+    bool handleBookLoadEvent(int type, int first, int second)
+    {
+        if (!canCancelBookLoad())
+            return false;
+        // InkView is pumped inside the loader. Replay lifecycle events after the
+        // book switch completes so they cannot reenter the document view.
+        switch (type) {
+        case EVT_POINTERDOWN:
+            _cancelBookLoadPressed = _cancelBookLoadButton.isPointInside(lvPoint(first, second));
+            break;
+        case EVT_POINTERUP:
+            if (_cancelBookLoadPressed && _cancelBookLoadButton.isPointInside(lvPoint(first, second)))
+                _bookLoadCanceled = true;
+            _cancelBookLoadPressed = false;
+            break;
+        case EVT_POINTERCANCEL:
+            _cancelBookLoadPressed = false;
+            break;
+        case EVT_KEYRELEASE:
+            if (first == IV_KEY_BACK)
+                _bookLoadCanceled = true;
+            break;
+        case EVT_EXIT:
+        case EVT_BACKGROUND:
+        case EVT_HIDE:
+            _bookLoadCanceled = true;
+            deferredBookLoadEvents.push_back({type, first, second});
+            break;
+        case EVT_FOREGROUND:
+        case EVT_SHOW:
+        case EVT_ORIENTATION:
+            deferredBookLoadEvents.push_back({type, first, second});
+            break;
+        }
+        return true;
     }
 
     void pauseReadingTime(bool save)
@@ -4253,6 +4362,51 @@ public:
 
     void showProgress( lString32 filename, int progressPercent )
     {
+#ifdef POCKETBOOK_FW6
+        if (canCancelBookLoad() && _bookLoadStarted) {
+            if (_bookLoadCanceled)
+                return;
+            const bool firstPaint = _cancelBookLoadButton.isEmpty();
+            if (firstPaint || (progressPercent != _bookLoadPercent && _bookLoadPaint.expired())) {
+                auto *screen = _wm->getScreen();
+                auto &canvas = *screen->getCanvas();
+                auto skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+                auto font = skin->getFont();
+                const lString32 title(_("Loading: please wait...")), cancel(_("Cancel"));
+                const int line = font->getHeight();
+                const int titleWidth = font->getTextWidth(title.c_str(), title.length());
+                const int cancelWidth = font->getTextWidth(cancel.c_str(), cancel.length());
+                const int width = std::min(canvas.GetWidth() - 2 * line,
+                    std::max(line * 8, titleWidth + 2 * line));
+                const int left = (canvas.GetWidth() - width) / 2;
+                const int top = (canvas.GetHeight() - 6 * line) / 2;
+                const lvRect panel(left, top, left + width, top + 6 * line);
+                const lvRect text(left + line / 2, top + line / 2, panel.right - line / 2, top + 2 * line);
+                const lvRect gauge(text.left, text.bottom + line / 2, text.right, text.bottom + line);
+                const int buttonWidth = std::min(width - line,
+                    std::max(4 * line, cancelWidth + 2 * line));
+                _cancelBookLoadButton = lvRect((canvas.GetWidth() - buttonWidth) / 2, gauge.bottom + line,
+                    (canvas.GetWidth() + buttonWidth) / 2, panel.bottom - line / 2);
+                const int align = SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER;
+                canvas.FillRect(panel, 0xFFFFFF);
+                canvas.Rect(panel, 0);
+                skin->drawText(canvas, text, title, font, 0, 0xFFFFFF, align | SKIN_WORD_WRAP);
+                canvas.Rect(gauge, 0);
+                canvas.FillRect(gauge.left + 1, gauge.top + 1,
+                    gauge.left + 1 + (gauge.width() - 2) * progressPercent / 100, gauge.bottom - 1, 0);
+                canvas.FillRect(_cancelBookLoadButton, 0);
+                skin->drawText(canvas, _cancelBookLoadButton, cancel, font, 0xFFFFFF, 0, align);
+                screen->invalidateRect(panel);
+                screen->flush(firstPaint);
+                _bookLoadPercent = progressPercent;
+                _bookLoadPaint.restart(500);
+                if (firstPaint)
+                    _bookLoadInputPoll.restart(0);
+            }
+            OnLoadCheckpoint();
+            return;
+        }
+#endif
         CRGUIWindowBase *wnd = new CRGUIWindowBase(_wm);
         // this is to avoid flashing when updating progressbar
         _wm->activateWindow(wnd);
@@ -7792,9 +7946,9 @@ lString32 getPbModelNumber() {
 #ifdef POCKETBOOK_PRO
 #ifdef POCKETBOOK_FW6
 static PBCheckpointPolicy checkpointPolicy;
-static void readerCheckpointTimer();
 static void scheduleReaderCheckpoint() {
-    if (!main_win || exiting || isStandByMode || !IsTaskActive()) return;
+    if (!main_win || exiting || isStandByMode || !IsTaskActive() ||
+            (CRPocketBookDocView::instance && CRPocketBookDocView::instance->canCancelBookLoad())) return;
     LVDocView *view = main_win->getDocView();
     if (!view || !view->IsDrawed()) return; // Saving must not start a cold layout from idle.
     lInt64 now = CRTimerUtil::getSystemTimeMillis();
@@ -7806,6 +7960,9 @@ static void scheduleReaderCheckpoint() {
 #endif
 void SetSaveStateTimer() {
     if (exiting || !CRPocketBookDocView::instance) return;
+#ifdef POCKETBOOK_FW6
+    if (CRPocketBookDocView::instance->canCancelBookLoad()) return;
+#endif
     LVPerfScope timing("state.checkpoint");
     if (CRPocketBookDocView::instance->checkpointState()) {
 #ifdef POCKETBOOK_FW6
@@ -7935,7 +8092,8 @@ bool pbAutoUpdateEnabled() {
     return CRPocketBookDocView::instance && CRPocketBookDocView::instance->getProps()->getIntDef(PROP_OTA_AUTO_CHECK, 1) != 0;
 }
 bool pbCanRunBackgroundUpdate() {
-    return !exiting && !isStandByMode && IsTaskActive() && !pbDictionaryDownloadBusy();
+    return !exiting && !isStandByMode && IsTaskActive() && !pbDictionaryDownloadBusy() &&
+        (!CRPocketBookDocView::instance || !CRPocketBookDocView::instance->canCancelBookLoad());
 }
 bool pbCanShowUpdatePrompt() {
     return pbCanRunBackgroundUpdate() && GetEventHandler() == main_handler &&
@@ -8331,6 +8489,10 @@ static void prepareStandbyCover() {
 
 int main_handler(int type, int par1, int par2)
 {
+#ifdef POCKETBOOK_FW6
+    if (CRPocketBookDocView::instance && CRPocketBookDocView::instance->handleBookLoadEvent(type, par1, par2))
+        return 0;
+#endif
     LVPerfScope timing(LVPerfScope::enabled() ? getEventName(type) : "input.event");
 #ifdef POCKETBOOK_FW6
     // Any input postpones speculative work until after the next screen paint.

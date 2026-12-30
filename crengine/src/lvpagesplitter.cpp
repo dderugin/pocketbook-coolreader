@@ -99,6 +99,8 @@ bool LVRendPageContext::updateRenderProgress( int numFinalBlocksRendered )
         main_context = this;
     }
     renderedFinalBlocks += numFinalBlocksRendered;
+    if ((renderedFinalBlocks & 63) == 0 && callback->OnLoadCheckpoint())
+        return false;
     int percent = totalFinalBlocks>0 ? renderedFinalBlocks * 100 / totalFinalBlocks : 0;
     if ( percent<0 )
         percent = 0;
@@ -113,6 +115,11 @@ bool LVRendPageContext::updateRenderProgress( int numFinalBlocksRendered )
         }
     }
     return false;
+}
+
+bool LVRendPageContext::isLoadCanceled() const
+{
+    return callback && callback->IsLoadCanceled();
 }
 
 /// Get the number of links in the current line links list, or
@@ -848,7 +855,8 @@ void LVRendPageContext::split()
 
 void LVRendPageContext::Finalize()
 {
-    split();
+    if (!isLoadCanceled())
+        split();
     lines.clear();
     footNotes.clear();
     if ( main_context == this ) {

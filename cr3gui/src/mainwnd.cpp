@@ -363,6 +363,11 @@ void V3DocViewWin::OnLoadFileStart( lString32 filename )
     _loadFileStart = time((time_t)0);
 }
 
+bool V3DocViewWin::shouldShowLoadProgress() const
+{
+    return time(nullptr) - _loadFileStart >= SECONDS_BEFORE_PROGRESS_BAR;
+}
+
 /// format detection finished
 void V3DocViewWin::OnLoadFileFormatDetected( doc_format_t fileFormat )
 {
@@ -561,6 +566,7 @@ void V3DocViewWin::closing()
 
 bool V3DocViewWin::loadDocument( lString32 filename )
 {
+    _bookLoadCanceled = false;
     const lString32 previousFile = _fileName;
     const lString32 previousCssDir = _cssDir;
     const lString8 previousCss = _css;
@@ -568,6 +574,10 @@ bool V3DocViewWin::loadDocument( lString32 filename )
     const int previousFontWeight = LVRendGetBaseFontWeight();
     std::unique_ptr<LVDocView> previousView;
 #ifdef POCKETBOOK_FW6
+    const auto previousAppearance = canCancelBookLoad() ? readingpresets::appearance(_props) : CRPropRef();
+    const auto previousBaseAppearance = _baseAppearance;
+    const auto previousAppliedAppearance = _appliedAppearance;
+    const auto previousAppearanceScope = _appearanceScope;
     if (!_appearanceScope.empty())
         checkpointState();
 #endif
@@ -590,28 +600,40 @@ bool V3DocViewWin::loadDocument( lString32 filename )
     _fileName = filename;
     const bool loaded = previousView ? _docview->loadBookForSwitch(filename.c_str())
                                      : _docview->LoadDocument(filename.c_str());
-    _switchingBook = false;
-    if (!loaded) {
-        CRLog::error("V3DocViewWin::loadDocument( %s ) - failed!", UnicodeToUtf8(filename).c_str());
+    const auto rollback = [&] {
+        _switchingBook = false;
+        if (!_bookLoadCanceled)
+            CRLog::error("V3DocViewWin::loadDocument( %s ) - failed!", UnicodeToUtf8(filename).c_str());
         _fileName = previousFile;
         _cssDir = previousCssDir;
         _css = previousCss;
         _loadFileStart = previousLoadStart;
-        if (previousView) {
+        const bool switching = static_cast<bool>(previousView);
+        if (switching) {
             std::unique_ptr<LVDocView> failed(_docview);
             failed->setCallback(nullptr);
             _docview = previousView.release();
             LVRendSetBaseFontWeight(previousFontWeight);
             requestFullRedraw();
+        } else if (_bookLoadCanceled) {
+            _docview->Clear();
         }
 #ifdef POCKETBOOK_FW6
-        else if (!_appearanceScope.empty()) {
+        if (!previousAppearance.isNull()) {
+            readingpresets::replaceAppearance(previousAppearance, _props);
+            _baseAppearance = previousBaseAppearance;
+            _appliedAppearance = previousAppliedAppearance;
+            _appearanceScope = previousAppearanceScope;
+        }
+        if (!switching && !_bookLoadCanceled && !_appearanceScope.empty()) {
             _docview->propsApply(_appliedAppearance);
             readingpresets::removeMissingAppearance(_appliedAppearance, _docview->propsGetCurrent());
         }
 #endif
         return false;
-    }
+    };
+    if (!loaded || _bookLoadCanceled)
+        return rollback();
 #ifdef POCKETBOOK_FW6
     if (!_appearanceScope.empty())
         readingpresets::replaceAppearance(_baseAppearance, _props);
@@ -627,6 +649,13 @@ bool V3DocViewWin::loadDocument( lString32 filename )
         }
     }
 #endif
+    if (canCancelBookLoad()) {
+        // Keep the original view until the replacement has been laid out.
+        _docview->Render();
+        if (_bookLoadCanceled)
+            return rollback();
+    }
+    _switchingBook = false;
     _docview->restorePosition();
     if (previousView) {
         onBookSwitched();
@@ -945,7 +974,7 @@ void V3DocViewWin::openRecentBook( int index )
     if (files[index]->getFileName().empty())
         return;
     const lString32 filename = files[index]->getFilePathName();
-    if (loadDocument(filename))
+    if (loadDocument(filename) || bookLoadCanceled())
         return;
 #if CR_POCKETBOOK == 1
     Message(ICON_WARNING, "CoolReader", _("Could not open this book."), 4000);

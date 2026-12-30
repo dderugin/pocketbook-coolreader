@@ -5481,6 +5481,10 @@ bool ldomDocument::render( LVRendPageList * pages, LVDocViewCallback * callback,
         invalidateChapterPaintIndex();
         if ( callback ) {
             callback->OnFormatStart();
+            if (callback->OnLoadCheckpoint()) {
+                invalidateCacheFile();
+                return false;
+            }
         }
         _renderedBlockCache.reduceSize(1); // Reduce size to save some checking and trashing time
         restartCacheSave(); // new rendering: cache file will be updated
@@ -5499,6 +5503,13 @@ bool ldomDocument::render( LVRendPageList * pages, LVDocViewCallback * callback,
         //updateStyles();
         CRLog::trace("rendering...");
         renderBlockElement( context, getRootNode(), 0, y0, width, usable_left_overflow, usable_right_overflow );
+        if (context.isLoadCanceled()) {
+            context.Finalize();
+            pages->clear();
+            _renderedBlockCache.restoreSize();
+            invalidateCacheFile();
+            return false;
+        }
         _rendered = true;
     #if 0 //def _DEBUG
         LVStreamRef ostream = LVOpenFileStream( "test_save_after_init_rend_method.xml", LVOM_WRITE );

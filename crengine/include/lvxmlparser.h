@@ -44,6 +44,7 @@ private:
     bool m_in_cdata;
     bool m_in_html_script_tag;
     bool m_requireFictionBookEnd = false;
+    LVDocViewCallback *m_cancellationCallback = nullptr;
     bool SkipSpaces();
     bool SkipTillChar( lChar32 ch );
     bool ReadIdent( lString32 & ns, lString32 & str );
@@ -58,6 +59,7 @@ public:
     virtual bool CheckFormat();
     /// parses input stream
     virtual bool Parse();
+    void setCancellationCallback(LVDocViewCallback *callback) { m_cancellationCallback = callback; }
     void requireFictionBookEnd() { m_requireFictionBookEnd = true; }
     /// sets charset by name
     virtual void SetCharset( const lChar32 * name );

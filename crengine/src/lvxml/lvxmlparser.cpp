@@ -24,6 +24,7 @@
 
 #include "lvxmlparser.h"
 #include "lvxmlparsercallback.h"
+#include "lvdocviewcallback.h"
 #include "lvxmlutils.h"
 
 /// states of XML parser
@@ -256,10 +257,17 @@ bool LVXMLParser::Parse()
     bool errorFlag = false;
     bool fictionBookEnded = false;
     int flags = m_callback->getFlags();
+    auto *cancellation = m_cancellationCallback ? m_cancellationCallback : getProgressCallback();
+    unsigned checkpoints = 0;
+    bool canceled = false;
     for (;!m_eof && !errorFlag;)
     {
         if ( m_stopped )
              break;
+        if (cancellation && (++checkpoints & 63) == 0 && cancellation->OnLoadCheckpoint()) {
+            canceled = true;
+            break;
+        }
         // load next portion of data if necessary
         lChar32 ch = PeekCharFromBuffer();
         switch (m_state)
@@ -517,7 +525,7 @@ bool LVXMLParser::Parse()
     }
     //CRLog::trace("LVXMLParser::Parse() is finished, m_stopped=%s", m_stopped?"true":"false");
     m_callback->OnStop();
-    return !errorFlag && (!m_requireFictionBookEnd || fictionBookEnded);
+    return !canceled && !errorFlag && (!m_requireFictionBookEnd || fictionBookEnded);
 }
 
 bool LVXMLParser::ReadText()

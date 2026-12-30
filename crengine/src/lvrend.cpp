@@ -4445,7 +4445,7 @@ void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int 
 // Legacy/original CRE block rendering
 int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int x, int y, int width, int usable_right_overflow )
 {
-    if (!enode)
+    if (!enode || context.isLoadCanceled())
         return 0;
     if ( enode->isElement() )
     {
@@ -4741,7 +4741,7 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
                     }
 
                     int block_height = 0;
-                    for (int i=0; i<cnt; i++)
+                    for (int i=0; i<cnt && !context.isLoadCanceled(); i++)
                     {
                         ldomNode * child = enode->getChildNode( i );
                         if (child) {
@@ -6760,7 +6760,7 @@ int BlockFloatFootprint::getTopShiftX(int final_width, bool get_right_shift)
 // Enhanced block rendering
 void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int container_width, lUInt32 flags )
 {
-    if (!enode)
+    if (!enode || flow->getPageContext()->isLoadCanceled())
         return;
     if ( ! enode->isElement() ) {
         crFatalError(111, "Attempting to render Text node");
@@ -7742,7 +7742,7 @@ void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int 
 
                 // recurse all sub-blocks for blocks
                 int cnt = enode->getChildCount();
-                for (int i=0; i<cnt; i++) {
+                for (int i=0; i<cnt && !flow->getPageContext()->isLoadCanceled(); i++) {
                     ldomNode * child = enode->getChildNode( i );
                     if (!child)
                         continue;
