@@ -3317,3 +3317,21 @@ msgstr "$1 val. $2 min."
 
 msgid "$1 min $2 s"
 msgstr "$1 min. $2 sek."
+
+msgid "Contents slot"
+msgstr "Turinio mygtukas"
+
+msgid "Dictionary slot"
+msgstr "Žodyno mygtukas"
+
+msgid "Search slot"
+msgstr "Paieškos mygtukas"
+
+msgid "Device default"
+msgstr "Įrenginio numatytoji parinktis"
+
+msgid "Restore defaults"
+msgstr "Atkurti numatytąsias parinktis"
+
+msgid "Quick Menu shortcuts"
+msgstr "Sparčiojo meniu nuorodos"

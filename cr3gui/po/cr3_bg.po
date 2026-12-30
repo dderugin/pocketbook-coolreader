@@ -3301,3 +3301,21 @@ msgstr "$1 ч $2 мин"
 
 msgid "$1 min $2 s"
 msgstr "$1 мин $2 сек"
+
+msgid "Contents slot"
+msgstr "Бутон за съдържание"
+
+msgid "Dictionary slot"
+msgstr "Бутон за речник"
+
+msgid "Search slot"
+msgstr "Бутон за търсене"
+
+msgid "Device default"
+msgstr "По подразбиране за устройството"
+
+msgid "Restore defaults"
+msgstr "Възстанови настройките по подразбиране"
+
+msgid "Quick Menu shortcuts"
+msgstr "Преки пътища в бързото меню"

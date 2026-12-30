@@ -3311,3 +3311,21 @@ msgstr "$1 u $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Knop Inhoudsopgave"
+
+msgid "Dictionary slot"
+msgstr "Knop Woordenboek"
+
+msgid "Search slot"
+msgstr "Knop Zoeken"
+
+msgid "Device default"
+msgstr "Apparaatstandaard"
+
+msgid "Restore defaults"
+msgstr "Standaardwaarden herstellen"
+
+msgid "Quick Menu shortcuts"
+msgstr "Snelmenu-opties"

@@ -3319,3 +3319,21 @@ msgstr "$1 h $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Tlačítko obsahu"
+
+msgid "Dictionary slot"
+msgstr "Tlačítko slovníku"
+
+msgid "Search slot"
+msgstr "Tlačítko hledání"
+
+msgid "Device default"
+msgstr "Výchozí nastavení zařízení"
+
+msgid "Restore defaults"
+msgstr "Obnovit výchozí nastavení"
+
+msgid "Quick Menu shortcuts"
+msgstr "Zkratky rychlé nabídky"

@@ -476,7 +476,7 @@ for name, sources, engine, arguments in [
     ('file-associations', ['tests/file-associations.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [out]),
     ('reader-screens', ['tests/reader-screens.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', build / 'i18n/ru/LC_MESSAGES/cr3.mo', out]),
     ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter, landmarks_epub, landmarks_cache, map_epub]),
-    ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin']),
+    ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin', firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),
     ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
     ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', linked_styles_epub, root / 'cr3gui/data/epub.css', fb2_fixtures]),
@@ -541,6 +541,9 @@ for name, sources, engine, arguments in [
                 subprocess.run(test_command + [directory, mode], check=True, timeout=30)
         with TemporaryDirectory(prefix='reading-time-', dir=out) as directory:
             for mode in ('save-reading-time', 'reopen-reading-time'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='quick-shortcuts-', dir=out) as directory:
+            for mode in ('configure-quick-shortcuts', 'reopen-quick-shortcuts', 'reopen-quick-defaults'):
                 subprocess.run(test_command + [directory, mode], check=True, timeout=30)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'

@@ -3309,3 +3309,21 @@ msgstr "$1 ó $2 p"
 
 msgid "$1 min $2 s"
 msgstr "$1 p $2 mp"
+
+msgid "Contents slot"
+msgstr "Tartalomjegyzék gomb"
+
+msgid "Dictionary slot"
+msgstr "Szótár gomb"
+
+msgid "Search slot"
+msgstr "Keresés gomb"
+
+msgid "Device default"
+msgstr "Eszköz alapbeállítása"
+
+msgid "Restore defaults"
+msgstr "Alapbeállítások visszaállítása"
+
+msgid "Quick Menu shortcuts"
+msgstr "Gyorsmenü parancsikonjai"

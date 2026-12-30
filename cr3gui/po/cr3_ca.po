@@ -3341,3 +3341,21 @@ msgstr "$1 h $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Botó de continguts"
+
+msgid "Dictionary slot"
+msgstr "Botó de diccionari"
+
+msgid "Search slot"
+msgstr "Botó de cerca"
+
+msgid "Device default"
+msgstr "Per defecte del dispositiu"
+
+msgid "Restore defaults"
+msgstr "Restaura els valors per defecte"
+
+msgid "Quick Menu shortcuts"
+msgstr "Dreceres del menú ràpid"

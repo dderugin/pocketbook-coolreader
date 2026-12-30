@@ -33,6 +33,7 @@
 #ifdef POCKETBOOK_FW6
 #include "pb_file_associations.h"
 #include "pb_ui_language.h"
+#include "pbquickmenu.h"
 #endif
 
 #include <cri18n.h>
@@ -1213,6 +1214,55 @@ public:
 };
 
 #ifdef POCKETBOOK_FW6
+class CRQuickMenuSlot : public CRMenu {
+    const PBQuickMenuSlot &_slot;
+
+public:
+    CRQuickMenuSlot(CRMenu *parent, int id, const PBQuickMenuSlot &slot, LVFontRef valueFont, CRPropRef props)
+        : CRMenu(parent->getWindowManager(), parent, id, _(slot.label), "", LVFontRef(), valueFont,
+                 props, slot.property), _slot(slot)
+    {
+        setAccelerators(parent->getAccelerators());
+        setSkinName(U"#settings");
+        props->setStringDef(slot.property, "device");
+        // An unknown ID behaves like Device default when the reader opens the slot.
+        if (!pbQuickMenuAction(props, slot))
+            props->setString(slot.property, "device");
+        for (const auto &action : pbQuickMenuActions())
+            addItem(new CRMenuItem(this, _items.length() + 1, lString32(_(action.label)),
+                                   LVImageSourceRef(), LVFontRef(), lString32(action.id).c_str()));
+    }
+
+    void Draw(LVDrawBuf &buf, lvRect &rect, CRRectSkinRef skin, CRRectSkinRef valueSkin, bool selected) override
+    {
+        const int size = std::min(rect.height() / 2, 54);
+        const int inset = size / 3;
+        const int top = rect.top + (rect.height() - size) / 2;
+        lvRect label(rect);
+        label.left += size + inset;
+        CRMenu::Draw(buf, label, skin, valueSkin, selected);
+        const auto *action = pbQuickMenuAction(_props, _slot);
+        pbQuickMenuDrawGlyph(buf, _wm->getSkin(), action ? action->icon : _slot.icon,
+                            lvRect(rect.left + inset, top, rect.left + inset + size, top + size));
+    }
+};
+
+class CRQuickMenuDefaults : public CRMenuItem {
+    CRPropRef _props;
+public:
+    CRQuickMenuDefaults(CRMenu *menu, CRPropRef props)
+        : CRMenuItem(menu, 0, lString32(_("Restore defaults")), LVImageSourceRef(), LVFontRef()), _props(props) {}
+    int onSelect() override
+    {
+        for (const auto &slot : pbQuickMenuSlots())
+            _props->setString(slot.property, "device");
+        _menu->invalidateControls();
+        _menu->setDirty();
+        _menu->getWindowManager()->update(true);
+        return 1;
+    }
+};
+
 class CRSettingsSearchMenu : public CRSettingsGroupMenu {
     class Row : public CRMenuItem {
         lString32 _detail;
@@ -2342,6 +2392,19 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     controlsMenu->setValueFont(valueFont);
     controlsMenu->reconfigure( 0 );
     controlSettingsMenu->addItem( controlsMenu );
+#endif
+#ifdef POCKETBOOK_FW6
+    if (pbQuickMenuUsesIconStrip(_wm->getSkinFilePath(), _wm->getScreen())) {
+        auto *quickMenu = new CRSettingsGroupMenu(_wm, controlSettingsMenu, _menuItemId++,
+            _("Quick Menu shortcuts"), "", valueFont);
+        quickMenu->setAccelerators(_menuAccelerators);
+        quickMenu->setSkinName(U"#settings");
+        for (const auto &slot : pbQuickMenuSlots())
+            quickMenu->addItem(new CRQuickMenuSlot(quickMenu, _menuItemId++, slot, valueFont, props));
+        quickMenu->addItem(new CRQuickMenuDefaults(quickMenu, props));
+        quickMenu->reconfigure(0);
+        controlSettingsMenu->addItem(quickMenu);
+    }
 #endif
     if (getWindowManager()->getScreen()->isTouchSupported()) {
         CRTapZoneSettingsMenuItem * touchMenu = new CRTapZoneSettingsMenuItem(controlSettingsMenu, props,

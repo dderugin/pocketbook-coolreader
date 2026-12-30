@@ -59,6 +59,19 @@ int IsCharging() { return 0; }
 int GetPanelType() { return panelType; }
 void SetPanelType(int type) { panelType = type; }
 int PanelHeight() { return 56; }
+// Loading the firmware theme can block on the device IPC server under QEMU.
+const char *GetThemeString(const char *, const char *fallback) { return fallback; }
+ibitmap *GetResource(const char *, const ibitmap *) { return nullptr; }
+ibitmap *NewBitmap(int width, int height)
+{
+    auto *bitmap = static_cast<ibitmap *>(std::calloc(1, sizeof(ibitmap) + size_t(width) * height));
+    CHECK(bitmap);
+    bitmap->width = width;
+    bitmap->height = height;
+    bitmap->depth = 8;
+    bitmap->scanline = width;
+    return bitmap;
+}
 int DrawPanel(const ibitmap *, const char *, const char *, int) { return 0; }
 iv_handler GetEventHandler() { return main_handler; }
 void SetAutoPowerOff(bool) {}
@@ -1789,6 +1802,174 @@ static void checkReadingTime(CRPocketBookWindowManager &wm, TimedReader &reader,
                 : "PASS: active reading time splits at midnight, excludes idle, standby and background, and credits the open book");
 }
 
+static void checkQuickMenuShortcuts(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                    const lString32 &folder, const std::string &mode)
+{
+    const auto settings = folder + U"/reader.ini";
+    const auto first = folder + U"/first.fb2";
+    const auto second = folder + U"/second.fb2";
+    const bool configure = mode == "configure-quick-shortcuts";
+    const auto &slots = pbQuickMenuSlots();
+    if (configure) {
+        const auto write = [](const lString32 &path, const lString8 &text) {
+            CHECK(LVWriteFileAtomic(path, LVCreateStringStream(text), false));
+        };
+        write(settings, lString8(PROP_FONT_FACE "=DejaVu Sans\n" PROP_FONT_SIZE "=34\n"));
+        write(first, lString8("<FictionBook><body><section><p>The first book.</p></section></body></FictionBook>"));
+        write(second, lString8("<FictionBook><body><section><p>The second book.</p></section></body></FictionBook>"));
+    }
+
+    CHECK(reader.loadSettings(settings));
+    reader.loadHistory(folder + U"/history.xml");
+    reader.getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
+    wm.activateWindow(&reader);
+    CHECK(reader.loadDocument(second));
+    CHECK(reader.loadDocument(first));
+    wm.update(true);
+    pbSkinFileName = U"pb631fw5.cr3skin";
+
+    const auto submenu = [](CRMenu *menu, const lChar32 *label) {
+        for (int i = 0; i < menu->getItems().length(); ++i) {
+            auto *item = menu->getItems()[i];
+            if (item->isSubmenu() && item->getLabel() == label)
+                return static_cast<CRMenu *>(item);
+        }
+        return static_cast<CRMenu *>(nullptr);
+    };
+    CRMenu *settingsMenu = nullptr, *controls = nullptr;
+    const auto openEditor = [&] {
+        CHECK(reader.onCommand(MCMD_SETTINGS, 0));
+        settingsMenu = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(settingsMenu);
+        controls = submenu(settingsMenu, U"Controls");
+        CHECK(controls && controls->onSelect() == 1);
+        auto *editor = submenu(controls, U"Quick Menu shortcuts");
+        CHECK(editor && editor->onSelect() == 1 && editor->getItems().length() == 4);
+        wm.update(true);
+        return editor;
+    };
+    const auto choose = [&](CRMenu *editor, int slot, const char *id, const lChar32 *label) {
+        CHECK(editor->onCommand(MCMD_SELECT_1 + slot, 0));
+        auto *picker = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(picker && picker != editor);
+        picker->setCurPage(0);
+        for (int i = 0; i < picker->getItems().length(); ++i) {
+            if (picker->getItems()[i]->getPropValue() != id)
+                continue;
+            picker->setCurItem(i);
+            CHECK(picker->onCommand(MCMD_SELECT, 0));
+            CHECK(wm.getTopVisibleWindow() == editor);
+            CHECK(editor->getItems()[slot]->getSubmenuValue() == label);
+            return;
+        }
+        CHECK(false);
+    };
+    const auto cancel = [&](CRMenu *editor) {
+        CHECK(editor->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+        CHECK(wm.getTopVisibleWindow() == controls);
+        CHECK(controls->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+        CHECK(wm.getTopVisibleWindow() == settingsMenu);
+        CHECK(settingsMenu->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+        wm.processPostedEvents();
+        CHECK(wm.getTopVisibleWindow() == &reader);
+    };
+    const auto done = [&](CRMenu *editor) {
+        CHECK(editor->onCommand(DCMD_BUTTON_PRESSED, BTN_SETTINGS_DONE));
+        wm.processPostedEvents();
+        CHECK(wm.getTopVisibleWindow() == &reader);
+    };
+    const auto verifyAssignments = [&](bool customized) {
+        const auto assignments = pbQuickMenuAssignments(reader.getProps());
+        if (customized) {
+            CHECK(assignments[slots[0].icon] && assignments[slots[0].icon]->command == MCMD_RECENT_BOOK_LIST);
+            CHECK(assignments[slots[1].icon] && assignments[slots[1].icon]->command == PB_CMD_READING_TIME);
+            CHECK(assignments[slots[2].icon] && assignments[slots[2].icon]->command == MCMD_GO_PAGE);
+        } else {
+            for (const auto &slot : slots)
+                CHECK(!assignments[slot.icon]);
+        }
+    };
+    if (configure) {
+        auto *editor = openEditor();
+        choose(editor, 0, "recent", U"Recent books");
+        choose(editor, 1, "reading-time", U"Reading time");
+        choose(editor, 2, "page", U"Go to page");
+        verifyAssignments(false); // The preview lives in the Settings copy.
+        done(editor);
+        verifyAssignments(true);
+        editor = openEditor();
+        choose(editor, 0, "dictionary", U"Dictionary");
+        CHECK(editor->onCommand(MCMD_SELECT_4, 0));
+        for (int i = 0; i < 3; ++i)
+            CHECK(editor->getItems()[i]->getSubmenuValue() == U"Device default");
+        cancel(editor);
+        verifyAssignments(true);
+        puts("PASS: Quick Menu Settings previews all three assignments, applies with Done, and discards edits and defaults with Cancel");
+        return;
+    }
+
+    const bool reopeningCustom = mode == "reopen-quick-shortcuts";
+    verifyAssignments(reopeningCustom);
+    if (!reopeningCustom) {
+        puts("PASS: Quick Menu restored device defaults are retained after restart");
+        return;
+    }
+    const auto tapShortcut = [&](int icon, bool longPress = false) {
+        const int width = PanelHeight();
+        const int spacing = (ScreenWidth() - width * pbQuickMenuIconCount) / (pbQuickMenuIconCount + 1);
+        const int x = spacing + icon * (width + spacing) + width / 2;
+        const int y = width / 2;
+        CHECK(reader.onCommand(PB_QUICK_MENU, 0));
+        CHECK(isTouchMenuVisible);
+        main_handler(EVT_POINTERDOWN, x, y);
+        if (longPress)
+            main_handler(EVT_POINTERLONG, x, y);
+        main_handler(EVT_POINTERUP, x, y);
+        CHECK(!isTouchMenuVisible);
+    };
+
+    for (bool landscape : {false, true}) {
+        if (landscape) {
+            reader.getProps()->setInt(PROP_POCKETBOOK_ROTATE_MODE, PB_ROTATE_MODE_360);
+            main_handler(EVT_ORIENTATION, ROTATE270, 0);
+            advanceRotation(nowMs + 400);
+        }
+        CHECK((ScreenWidth() > ScreenHeight()) == landscape);
+        icanvas canvas{};
+        canvas.width = canvas.scanline = ScreenWidth();
+        canvas.height = ScreenHeight();
+        canvas.depth = 8;
+        std::vector<unsigned char> pixels(canvas.scanline * canvas.height, 255);
+        canvas.addr = pixels.data();
+        auto *previous = GetCanvas();
+        SetCanvas(&canvas);
+        SetClip(0, 0, canvas.width, canvas.height);
+
+        tapShortcut(slots[0].icon);
+        auto *recent = dynamic_cast<CRRecentBooksMenu *>(wm.getTopVisibleWindow());
+        CHECK(recent && !recent->getItems().empty());
+        wm.closeWindow(recent);
+        tapShortcut(slots[1].icon);
+        auto *readingTime = dynamic_cast<CRViewDialog *>(wm.getTopVisibleWindow());
+        CHECK(readingTime && readingTime != &reader);
+        auto text = readingTime->getDocView()->getDocument()->getRootNode()->getText(U' ');
+        CHECK(text.pos(U"Today") >= 0 && text.pos(U"Past seven days") >= 0);
+        wm.closeWindow(readingTime);
+
+        auto &view = *reader.getDocView();
+        const bool bookmarked = view.currentPageIsBookmarked() != nullptr;
+        tapShortcut(2, true);
+        CHECK(wm.getTopVisibleWindow() == &reader &&
+              (view.currentPageIsBookmarked() != nullptr) != bookmarked);
+        SetCanvas(previous);
+    }
+    puts("PASS: after restart, Quick Menu launches Recent Books and Reading time in portrait and landscape, including bookmark long press");
+    auto *editor = openEditor();
+    CHECK(editor->onCommand(MCMD_SELECT_4, 0));
+    done(editor);
+    verifyAssignments(false);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 8 || argc == 10);
@@ -1811,6 +1992,10 @@ int main(int argc, char **argv)
     main_win->setRect(wm->getScreen()->getRect());
     if (argc == 10) {
         const std::string mode(argv[9]);
+        if (mode == "configure-quick-shortcuts" || mode == "reopen-quick-shortcuts" || mode == "reopen-quick-defaults") {
+            checkQuickMenuShortcuts(*wm, *reader, Utf8ToUnicode(argv[8]), mode);
+            return 0;
+        }
         if (mode == "expand-dictionary" || mode == "collapse-dictionary" || mode == "reopen-dictionary") {
             checkDictionaryPanelSize(*wm, *reader, Utf8ToUnicode(argv[8]), mode);
             return 0;

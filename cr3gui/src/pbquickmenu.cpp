@@ -7,10 +7,6 @@
 
 ibitmap *LVImageSourceRef_to_ibitmab(LVImageSourceRef &img);
 
-const char *const pbQuickMenuIconNames[pbQuickMenuIconCount] = {
-    "home", "toc", "bookmarks", "dictionary", "search", "rotate", "settings"
-};
-
 int pbQuickMenuPageAt(int x, int barLeft, int barWidth, int pageCount)
 {
     if (pageCount <= 0 || barWidth <= 0)
@@ -66,6 +62,58 @@ bool drawIcon(const CRSkinRef &skin, const lvRect &rect, int index, bool bookmar
     free(bitmap);
     return true;
 }
+
+#ifdef POCKETBOOK_FW6
+void drawShortcut(const CRSkinRef &skin, const lvRect &rect, const PBQuickMenuAction &action, bool pressed)
+{
+    LVGrayDrawBuf buffer(rect.width(), rect.height(), 8);
+    buffer.Clear(buffer.GetWhiteColor());
+    const int size = std::min(rect.width(), rect.height()) / 2;
+    const int left = (rect.width() - size) / 2;
+    pbQuickMenuDrawGlyph(buffer, skin, action.icon, lvRect(left, 1, left + size, 1 + size));
+    const auto caption = lString32(_(action.label));
+    lString32 lines[] = {caption, lString32()};
+    const int labelHeight = rect.height() - size - 2;
+    const auto labelWidth = static_cast<unsigned>(std::max(0, rect.width() - 3));
+    int fontSize = std::max(8, labelHeight / 2);
+    const auto captionFont = [&] {
+        return fontMan->GetFont(fontSize, 500, false, css_ff_sans_serif, lString8("DejaVu Sans"));
+    };
+    auto font = captionFont();
+    if (!font.isNull() && font->getTextWidth(caption.c_str(), caption.length()) > labelWidth) {
+        const int space = caption.pos(U' ');
+        if (space >= 0) {
+            lines[0] = caption.substr(0, space);
+            lines[1] = caption.substr(space + 1);
+        }
+    }
+
+    // Keep both a wrapped caption and its descenders within the slot.
+    const int rows = lines[1].empty() ? 1 : 2;
+    while (!font.isNull() && fontSize > 6 &&
+            (rows * font->getHeight() > labelHeight ||
+             font->getTextWidth(lines[0].c_str(), lines[0].length()) > labelWidth ||
+             font->getTextWidth(lines[1].c_str(), lines[1].length()) > labelWidth)) {
+        --fontSize;
+        font = captionFont();
+    }
+
+    if (!font.isNull()) {
+        buffer.SetTextColor(buffer.GetBlackColor());
+        int y = size + 1 + (labelHeight - rows * font->getHeight()) / 2;
+        for (int row = 0; row < rows; ++row, y += font->getHeight()) {
+            const auto &line = lines[row];
+            const int width = font->getTextWidth(line.c_str(), line.length());
+            font->DrawTextString(&buffer, (rect.width() - width) / 2, y, line.c_str(), line.length(), U'?');
+        }
+    }
+    if (pressed)
+        buffer.InvertRect(0, 0, rect.width(), rect.height());
+    Stretch(buffer.GetScanLine(0), IMAGE_GRAY8, rect.width(), rect.height(), buffer.GetRowSize(),
+            rect.left, rect.top, rect.width(), rect.height(), 0);
+}
+#endif
+
 }
 
 bool PBQuickMenuLayout::operator==(const PBQuickMenuLayout &other) const
@@ -113,6 +161,19 @@ icanvas *PBQuickMenuIcons::prepare(const CRSkinRef &skin, const PBQuickMenuLayou
     return canvas;
 }
 
+#ifdef POCKETBOOK_FW6
+void PBQuickMenuIcons::setAssignments(const PBQuickMenuAssignments &assignments)
+{
+    if (_assignments == assignments)
+        return;
+    _assignments = assignments;
+    for (auto &strip : _strips)
+        strip.clear();
+    for (auto &pressed : _pressed)
+        pressed.clear();
+}
+#endif
+
 void PBQuickMenuIcons::drawTop(const CRSkinRef &skin, const PBQuickMenuLayout &layout, bool bookmarked)
 {
     icanvas *canvas = prepare(skin, layout);
@@ -126,7 +187,13 @@ void PBQuickMenuIcons::drawTop(const CRSkinRef &skin, const PBQuickMenuLayout &l
     FillArea(0, layout.iconHeight, layout.width, 1, 0x000000);
     int x = layout.spacing;
     for (int index = 0; index < pbQuickMenuIconCount; ++index) {
-        drawIcon(skin, lvRect(x, 0, x + layout.iconWidth, layout.iconHeight), index, bookmarked, false);
+        const lvRect rect(x, 0, x + layout.iconWidth, layout.iconHeight);
+#ifdef POCKETBOOK_FW6
+        if (_assignments[index])
+            drawShortcut(skin, rect, *_assignments[index], false);
+        else
+#endif
+            drawIcon(skin, rect, index, bookmarked, false);
         x += layout.iconWidth + layout.spacing;
     }
     if (canCache)
@@ -142,6 +209,11 @@ bool PBQuickMenuIcons::drawPressed(const CRSkinRef &skin, const PBQuickMenuLayou
     CanvasRegion &cached = _pressed[index == bookmarkIcon && bookmarked ? pbQuickMenuIconCount : index];
     if (canCache && cached.restore(*canvas, rect))
         return true;
+#ifdef POCKETBOOK_FW6
+    if (_assignments[index])
+        drawShortcut(skin, rect, *_assignments[index], true);
+    else
+#endif
     if (!drawIcon(skin, rect, index, bookmarked, true))
         return false;
     if (canCache)

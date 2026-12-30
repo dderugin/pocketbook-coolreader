@@ -3252,3 +3252,21 @@ msgstr "$1 小时 $2 分钟"
 
 msgid "$1 min $2 s"
 msgstr "$1 分钟 $2 秒"
+
+msgid "Contents slot"
+msgstr "目录按钮"
+
+msgid "Dictionary slot"
+msgstr "词典按钮"
+
+msgid "Search slot"
+msgstr "搜索按钮"
+
+msgid "Device default"
+msgstr "设备默认"
+
+msgid "Restore defaults"
+msgstr "恢复默认设置"
+
+msgid "Quick Menu shortcuts"
+msgstr "快捷菜单操作"

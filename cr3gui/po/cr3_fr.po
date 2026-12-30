@@ -3318,3 +3318,21 @@ msgstr "$1 h $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Bouton Sommaire"
+
+msgid "Dictionary slot"
+msgstr "Bouton Dictionnaire"
+
+msgid "Search slot"
+msgstr "Bouton Recherche"
+
+msgid "Device default"
+msgstr "Réglage par défaut de l’appareil"
+
+msgid "Restore defaults"
+msgstr "Rétablir les réglages par défaut"
+
+msgid "Quick Menu shortcuts"
+msgstr "Raccourcis du menu rapide"

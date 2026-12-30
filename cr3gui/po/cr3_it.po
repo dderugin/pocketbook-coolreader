@@ -3308,3 +3308,21 @@ msgstr "$1 h $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Pulsante Indice"
+
+msgid "Dictionary slot"
+msgstr "Pulsante Dizionario"
+
+msgid "Search slot"
+msgstr "Pulsante Cerca"
+
+msgid "Device default"
+msgstr "Predefinito del dispositivo"
+
+msgid "Restore defaults"
+msgstr "Ripristina impostazioni predefinite"
+
+msgid "Quick Menu shortcuts"
+msgstr "Scorciatoie del menu rapido"

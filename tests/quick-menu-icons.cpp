@@ -100,9 +100,54 @@ static int checkDrawing(PBQuickMenuIcons &cache, const CRSkinRef &skin, const PB
     return 0;
 }
 
+static int checkCustomShortcuts(PBQuickMenuIcons &cache, const CRSkinRef &skin, const PBQuickMenuLayout &layout)
+{
+    icanvas canvas{};
+    canvas.width = canvas.scanline = layout.width;
+    canvas.height = layout.height;
+    canvas.depth = 8;
+    std::vector<lUInt8> pixels(canvas.scanline * canvas.height, 255);
+    canvas.addr = pixels.data();
+    auto *previous = GetCanvas();
+    SetCanvas(&canvas);
+    SetClip(0, 0, canvas.width, canvas.height);
+
+    cache.drawTop(skin, layout, false);
+    const auto original = pixels;
+    CRPropRef props = LVCreatePropsContainer();
+    props->setString(pbQuickMenuSlots()[0].property, "recent");
+    props->setString(pbQuickMenuSlots()[1].property, "reading-time");
+    cache.setAssignments(pbQuickMenuAssignments(props));
+    cache.drawTop(skin, layout, false);
+    const auto customized = pixels;
+
+    const auto changed = [&](int slot) {
+        const int left = layout.spacing + slot * (layout.iconWidth + layout.spacing);
+        for (int y = 0; y < layout.iconHeight; ++y) {
+            const int start = y * canvas.scanline + left;
+            if (!std::equal(pixels.begin() + start, pixels.begin() + start + layout.iconWidth,
+                            original.begin() + start))
+                return true;
+        }
+        return false;
+    };
+    for (int i = 0; i < pbQuickMenuIconCount; ++i)
+        CHECK(changed(i) == (i == pbQuickMenuSlots()[0].icon || i == pbQuickMenuSlots()[1].icon));
+    CHECK(cache.drawPressed(skin, layout, false, pbQuickMenuSlots()[0].icon));
+    CHECK(pixels != customized);
+    cache.drawTop(skin, layout, false);
+    CHECK(pixels == customized);
+    cache.setAssignments(PBQuickMenuAssignments{});
+    cache.drawTop(skin, layout, false);
+    CHECK(pixels == original);
+    SetCanvas(previous);
+    return 0;
+}
+
 static int runTests(int argc, char **argv)
 {
-    CHECK(argc == 3);
+    CHECK(argc == 4);
+    CHECK(fontMan->RegisterFont(lString8(argv[3])));
     CHECK(pbQuickMenuPageAt(140, 50, 900, 90) == 9);
     CHECK(pbQuickMenuPageAt(0, 50, 900, 90) == 1);
     CHECK(pbQuickMenuPageAt(1000, 50, 900, 90) == 90);
@@ -123,7 +168,9 @@ static int runTests(int argc, char **argv)
     CHECK(checkDrawing(cache, second, landscape, 8) == 0);
     CHECK(checkDrawing(cache, second, landscape, 4) == 0);
     CHECK(checkDrawing(cache, first, portrait, 8) == 0);
-    puts("PASS: quick-menu page picker, native InkView pixels, pressed icons, bookmark variants, geometry, skin and clip changes");
+    CHECK(checkCustomShortcuts(cache, first, portrait) == 0);
+    CHECK(checkCustomShortcuts(cache, second, landscape) == 0);
+    puts("PASS: quick-menu page picker, native InkView pixels, custom and pressed icons, bookmark variants, geometry, skin and clip changes");
     return 0;
 }
 

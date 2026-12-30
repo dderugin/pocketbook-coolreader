@@ -1685,6 +1685,9 @@ private:
     // 3x3 menu
     ibitmap *_menuBitmap;
     const char **_strings;
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    PBQuickMenuAssignments _assignments{};
+#endif
 
     // Touch top
     int icon_width;
@@ -1789,6 +1792,10 @@ public:
         : CRPocketBookInkViewWindow( wm ), _menuBitmap(menu_bitmap), _strings(strings) {
             instance = this;
         }
+
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    void setAssignments(const PBQuickMenuAssignments &assignments) { _assignments = assignments; }
+#endif
 
     ~CRPocketBookQuickMenuWindow() override {
         if (instance == this) {
@@ -1983,9 +1990,18 @@ public:
         if (wm->quickMenuIcons().drawPressed(wm->getSkin(), iconLayout(), bookmarked, iconKey))
             PartialUpdateBW(position, 0, icon_width, icon_height);
 
+#ifdef POCKETBOOK_FW6
+        const auto *shortcut = _assignments[iconKey];
+#endif
         // Close current window
         SelfCloseNoUpdate();
 
+#ifdef POCKETBOOK_FW6
+        if (shortcut) {
+            executeCommand(shortcut->command, shortcut->parameter);
+            return;
+        }
+#endif
         // Execute proper command
         if( strcmp(pbQuickMenuIconNames[iconKey], "home") == 0 ) {
             executeCommand(PB_QUICK_MENU_SELECT, 1);
@@ -2021,6 +2037,9 @@ public:
     virtual void DrawTop(bool updateScreen) {
         const bool bookmarked = main_win->getDocView()->currentPageIsBookmarked();
         auto *wm = CRPocketBookWindowManager::instance;
+#ifdef POCKETBOOK_FW6
+        wm->quickMenuIcons().setAssignments(_assignments);
+#endif
         wm->quickMenuIcons().drawTop(wm->getSkin(), iconLayout(), bookmarked);
         if( updateScreen ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::DrawTop(): PartialUpdate(0, 0, %d, %d);", ScreenWidth(), icon_height+1);
@@ -2254,6 +2273,9 @@ public:
 
     virtual bool TouchMenuCanBeUsed() {
         CRLog::trace("CRPocketBookQuickMenuWindow::TouchMenuCanBeUsed()");
+#ifdef POCKETBOOK_FW6
+        return pbQuickMenuUsesIconStrip(_wm->getSkinFilePath(), _wm->getScreen());
+#else
         return
             (
                 pbSkinFileName == lString32("pb626fw5.cr3skin") ||
@@ -2261,6 +2283,7 @@ public:
                 ) &&
             CRPocketBookScreen::instance->isTouchSupported() && /*touch device*/
             max(ScreenWidth(), ScreenHeight()) > 800; /*resolution greater than 600x800*/
+#endif
     }
 
     virtual void SelfCloseFullUpdate() {
@@ -4179,6 +4202,9 @@ public:
             {
                 CRPocketBookQuickMenuWindow *wnd = new CRPocketBookQuickMenuWindow(_wm,
                                                                                    getQuickMenuBitmap(), (const char **)_strings3x3);
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+                wnd->setAssignments(pbQuickMenuAssignments(_props));
+#endif
                 _wm->activateWindow(wnd);
             }
             return true;

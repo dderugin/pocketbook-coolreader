@@ -3329,3 +3329,21 @@ msgstr "$1 год $2 хв"
 
 msgid "$1 min $2 s"
 msgstr "$1 хв $2 с"
+
+msgid "Contents slot"
+msgstr "Кнопка змісту"
+
+msgid "Dictionary slot"
+msgstr "Кнопка словника"
+
+msgid "Search slot"
+msgstr "Кнопка пошуку"
+
+msgid "Device default"
+msgstr "Типове налаштування пристрою"
+
+msgid "Restore defaults"
+msgstr "Відновити типові налаштування"
+
+msgid "Quick Menu shortcuts"
+msgstr "Дії швидкого меню"

@@ -2607,3 +2607,21 @@ msgstr ""
 
 msgid "$1 min $2 s"
 msgstr ""
+
+msgid "Contents slot"
+msgstr ""
+
+msgid "Dictionary slot"
+msgstr ""
+
+msgid "Search slot"
+msgstr ""
+
+msgid "Device default"
+msgstr ""
+
+msgid "Restore defaults"
+msgstr ""
+
+msgid "Quick Menu shortcuts"
+msgstr ""

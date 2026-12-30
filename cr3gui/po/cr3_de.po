@@ -3327,3 +3327,21 @@ msgstr "$1 Std. $2 Min."
 
 msgid "$1 min $2 s"
 msgstr "$1 Min. $2 Sek."
+
+msgid "Contents slot"
+msgstr "Schaltfläche Inhalt"
+
+msgid "Dictionary slot"
+msgstr "Schaltfläche Wörterbuch"
+
+msgid "Search slot"
+msgstr "Schaltfläche Suche"
+
+msgid "Device default"
+msgstr "Gerätestandard"
+
+msgid "Restore defaults"
+msgstr "Standardeinstellungen wiederherstellen"
+
+msgid "Quick Menu shortcuts"
+msgstr "Schnellmenü-Kürzel"

@@ -3312,3 +3312,21 @@ msgstr "$1 h $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Butonul Cuprins"
+
+msgid "Dictionary slot"
+msgstr "Butonul Dicționar"
+
+msgid "Search slot"
+msgstr "Butonul Căutare"
+
+msgid "Device default"
+msgstr "Valoarea implicită a dispozitivului"
+
+msgid "Restore defaults"
+msgstr "Restabilește valorile implicite"
+
+msgid "Quick Menu shortcuts"
+msgstr "Comenzi rapide din meniul rapid"

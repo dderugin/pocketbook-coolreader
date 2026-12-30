@@ -3291,3 +3291,21 @@ msgstr "$1 t $2 min"
 
 msgid "$1 min $2 s"
 msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Sisukorra nupp"
+
+msgid "Dictionary slot"
+msgstr "Sõnastiku nupp"
+
+msgid "Search slot"
+msgstr "Otsingu nupp"
+
+msgid "Device default"
+msgstr "Seadme vaikevalik"
+
+msgid "Restore defaults"
+msgstr "Taasta vaikeseaded"
+
+msgid "Quick Menu shortcuts"
+msgstr "Kiirmenüü otseteed"

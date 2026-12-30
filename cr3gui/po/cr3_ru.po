@@ -3419,3 +3419,21 @@ msgstr "$1 ч $2 мин"
 
 msgid "$1 min $2 s"
 msgstr "$1 мин $2 с"
+
+msgid "Contents slot"
+msgstr "Кнопка оглавления"
+
+msgid "Dictionary slot"
+msgstr "Кнопка словаря"
+
+msgid "Search slot"
+msgstr "Кнопка поиска"
+
+msgid "Device default"
+msgstr "По умолчанию для устройства"
+
+msgid "Restore defaults"
+msgstr "Восстановить настройки по умолчанию"
+
+msgid "Quick Menu shortcuts"
+msgstr "Действия быстрого меню"
