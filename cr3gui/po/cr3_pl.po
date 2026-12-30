@@ -3320,3 +3320,24 @@ msgstr "Przywróć ustawienia domyślne"
 
 msgid "Quick Menu shortcuts"
 msgstr "Skróty szybkiego menu"
+
+msgid "Frontlight presets"
+msgstr "Profile oświetlenia"
+
+msgid "Could not load frontlight presets."
+msgstr "Nie udało się wczytać profili oświetlenia."
+
+msgid "Adjust frontlight"
+msgstr "Dostosuj oświetlenie"
+
+msgid "Save current light as preset"
+msgstr "Zapisz bieżące oświetlenie jako profil"
+
+msgid "$1% brightness"
+msgstr "Jasność $1%"
+
+msgid "$1% warmth"
+msgstr "Ciepło $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Nie udało się zapisać profilu oświetlenia."

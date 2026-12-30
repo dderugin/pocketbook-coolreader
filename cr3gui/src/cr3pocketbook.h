@@ -17,6 +17,7 @@ void pbOpenSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
 #ifdef POCKETBOOK_FW6
 #define PROP_OTA_AUTO_CHECK "cr3.ota.auto.check"
 bool pbAutoUpdateEnabled();
+bool pbFrontlightPresetsAvailable();
 bool pbCanRunBackgroundUpdate();
 bool pbCanShowUpdatePrompt();
 void pbRestoreUpdateScreen();
@@ -84,7 +85,10 @@ enum CRPbCommands {
     PB_CMD_GO_PRINTED_PAGE,
     PB_CMD_RETRY_HISTORY_SAVE,
     PB_CMD_VIEW_ILLUSTRATION,
-    PB_CMD_READING_TIME
+    PB_CMD_READING_TIME,
+    PB_CMD_FRONTLIGHT_PRESETS,
+    PB_CMD_FRONTLIGHT_PRESET_SAVE,
+    PB_CMD_FRONTLIGHT_PRESET_APPLY
 };
 
 #define PB_QUICK_MENU_BMP_ID "fbreader_menu"

@@ -2625,3 +2625,24 @@ msgstr ""
 
 msgid "Quick Menu shortcuts"
 msgstr ""
+
+msgid "Frontlight presets"
+msgstr ""
+
+msgid "Could not load frontlight presets."
+msgstr ""
+
+msgid "Adjust frontlight"
+msgstr ""
+
+msgid "Save current light as preset"
+msgstr ""
+
+msgid "$1% brightness"
+msgstr ""
+
+msgid "$1% warmth"
+msgstr ""
+
+msgid "Could not save frontlight preset."
+msgstr ""

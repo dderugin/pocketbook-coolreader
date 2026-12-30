@@ -3345,3 +3345,24 @@ msgstr "Standardeinstellungen wiederherstellen"
 
 msgid "Quick Menu shortcuts"
 msgstr "Schnellmenü-Kürzel"
+
+msgid "Frontlight presets"
+msgstr "Beleuchtungsvoreinstellungen"
+
+msgid "Could not load frontlight presets."
+msgstr "Die Beleuchtungsvoreinstellungen konnten nicht geladen werden."
+
+msgid "Adjust frontlight"
+msgstr "Beleuchtung anpassen"
+
+msgid "Save current light as preset"
+msgstr "Aktuelle Beleuchtung als Voreinstellung speichern"
+
+msgid "$1% brightness"
+msgstr "$1 % Helligkeit"
+
+msgid "$1% warmth"
+msgstr "$1 % Wärme"
+
+msgid "Could not save frontlight preset."
+msgstr "Die Beleuchtungsvoreinstellung konnte nicht gespeichert werden."

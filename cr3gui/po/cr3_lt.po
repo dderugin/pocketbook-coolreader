@@ -3335,3 +3335,24 @@ msgstr "Atkurti numatytąsias parinktis"
 
 msgid "Quick Menu shortcuts"
 msgstr "Sparčiojo meniu nuorodos"
+
+msgid "Frontlight presets"
+msgstr "Apšvietimo profiliai"
+
+msgid "Could not load frontlight presets."
+msgstr "Nepavyko įkelti apšvietimo profilių."
+
+msgid "Adjust frontlight"
+msgstr "Reguliuoti apšvietimą"
+
+msgid "Save current light as preset"
+msgstr "Išsaugoti dabartinį apšvietimą kaip profilį"
+
+msgid "$1% brightness"
+msgstr "Šviesumas $1 %"
+
+msgid "$1% warmth"
+msgstr "Šiltumas $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Nepavyko išsaugoti apšvietimo profilio."

@@ -3300,3 +3300,24 @@ msgstr "שחזור ברירות המחדל"
 
 msgid "Quick Menu shortcuts"
 msgstr "קיצורי תפריט מהיר"
+
+msgid "Frontlight presets"
+msgstr "הגדרות תאורה שמורות"
+
+msgid "Could not load frontlight presets."
+msgstr "לא ניתן לטעון את הגדרות התאורה השמורות."
+
+msgid "Adjust frontlight"
+msgstr "כוונון התאורה"
+
+msgid "Save current light as preset"
+msgstr "שמירת התאורה הנוכחית כהגדרה"
+
+msgid "$1% brightness"
+msgstr "בהירות $1%"
+
+msgid "$1% warmth"
+msgstr "גוון חם $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "לא ניתן לשמור את הגדרת התאורה."

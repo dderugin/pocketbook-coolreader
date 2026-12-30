@@ -3309,3 +3309,24 @@ msgstr "Taasta vaikeseaded"
 
 msgid "Quick Menu shortcuts"
 msgstr "Kiirmenüü otseteed"
+
+msgid "Frontlight presets"
+msgstr "Valgustuse eelseaded"
+
+msgid "Could not load frontlight presets."
+msgstr "Valgustuse eelseadeid ei saanud laadida."
+
+msgid "Adjust frontlight"
+msgstr "Reguleeri valgustust"
+
+msgid "Save current light as preset"
+msgstr "Salvesta praegune valgustus eelseadena"
+
+msgid "$1% brightness"
+msgstr "Heledus $1%"
+
+msgid "$1% warmth"
+msgstr "Soojus $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Eelseadet ei saanud salvestada."

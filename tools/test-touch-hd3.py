@@ -545,6 +545,9 @@ for name, sources, engine, arguments in [
         with TemporaryDirectory(prefix='quick-shortcuts-', dir=out) as directory:
             for mode in ('configure-quick-shortcuts', 'reopen-quick-shortcuts', 'reopen-quick-defaults'):
                 subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='frontlight-presets-', dir=out) as directory:
+            for mode in ('save-frontlight-presets', 'reopen-frontlight-presets'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

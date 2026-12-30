@@ -3327,3 +3327,24 @@ msgstr "Alapbeállítások visszaállítása"
 
 msgid "Quick Menu shortcuts"
 msgstr "Gyorsmenü parancsikonjai"
+
+msgid "Frontlight presets"
+msgstr "Világítási profilok"
+
+msgid "Could not load frontlight presets."
+msgstr "A világítási profilok betöltése nem sikerült."
+
+msgid "Adjust frontlight"
+msgstr "Világítás beállítása"
+
+msgid "Save current light as preset"
+msgstr "Jelenlegi világítás mentése profilként"
+
+msgid "$1% brightness"
+msgstr "Fényerő: $1%"
+
+msgid "$1% warmth"
+msgstr "Meleg árnyalat: $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "A világítási profil mentése nem sikerült."

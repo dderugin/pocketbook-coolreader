@@ -998,7 +998,7 @@ void V3DocViewWin::showMainMenu()
 #ifdef POCKETBOOK_FW6
     CRMenu *menu=createReaderMenu(_wm,getMenuAccelerators(),
         _wm->getAccTables().get(lString32("mainMenuItems")), !_helpFile.empty(),
-        _docview->previousEdition() != nullptr, _historySaveFailed);
+        _docview->previousEdition() != nullptr, _historySaveFailed, pbFrontlightPresetsAvailable());
     _wm->activateWindow(menu);
 #else
     lvRect fullRc = _wm->getScreen()->getRect();

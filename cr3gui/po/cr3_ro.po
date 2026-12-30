@@ -3330,3 +3330,24 @@ msgstr "Restabilește valorile implicite"
 
 msgid "Quick Menu shortcuts"
 msgstr "Comenzi rapide din meniul rapid"
+
+msgid "Frontlight presets"
+msgstr "Presetări de iluminare"
+
+msgid "Could not load frontlight presets."
+msgstr "Nu s-au putut încărca presetările de iluminare."
+
+msgid "Adjust frontlight"
+msgstr "Reglează iluminarea"
+
+msgid "Save current light as preset"
+msgstr "Salvează iluminarea curentă ca presetare"
+
+msgid "$1% brightness"
+msgstr "Luminozitate $1%"
+
+msgid "$1% warmth"
+msgstr "Tonalitate caldă $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Nu s-a putut salva presetarea de iluminare."

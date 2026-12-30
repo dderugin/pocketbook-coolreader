@@ -7,6 +7,7 @@
 #include "../cr3gui/src/recentdlg.h"
 
 #include <chrono>
+#include <limits>
 #include <map>
 #include <vector>
 
@@ -35,6 +36,10 @@ static bool recordPagePreview;
 static std::vector<unsigned char> previewPixels;
 static int previewPaints;
 static lvPoint previewSize, previewCancelButton, previewJumpButton;
+static int frontlightEnabled, frontlightBrightness, frontlightColor, frontlightColorWrites;
+
+static int testGetFrontlightColor() { return frontlightColor; }
+static void testSetFrontlightColor(int value) { frontlightColor = value; ++frontlightColorWrites; }
 
 static void recordRefresh(int &count)
 {
@@ -52,8 +57,10 @@ int ScreenWidth() { return panelOrientation == ROTATE90 || panelOrientation == R
 int ScreenHeight() { return ScreenWidth() == 1072 ? 1448 : 1072; }
 int IsTaskActive() { return active; }
 int QueryTouchpanel() { return 1; }
-int GetFrontlightEnabled() { return 0; }
-int GetFrontlightState() { return 0; }
+int GetFrontlightEnabled() { return frontlightEnabled; }
+int GetFrontlightState() { return frontlightBrightness; }
+void SetFrontlightEnabled(int enabled) { frontlightEnabled = enabled; }
+void SetFrontlightState(int brightness) { frontlightBrightness = brightness; }
 int GetBatteryPower() { return 100; }
 int IsCharging() { return 0; }
 int GetPanelType() { return panelType; }
@@ -1970,6 +1977,111 @@ static void checkQuickMenuShortcuts(CRPocketBookWindowManager &wm, CRPocketBookD
     verifyAssignments(false);
 }
 
+static void checkFrontlightPresets(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader,
+                                  const lString32 &folder, bool reopen)
+{
+    const int unsupported = std::numeric_limits<int>::min();
+    frontlightEnabled = 1;
+    frontlightBrightness = 45;
+    frontlightColor = 50;
+    gotFrontLightColor = true;
+    inkview_GetFrontlightColor = testGetFrontlightColor;
+    inkview_SetFrontlightColor = testSetFrontlightColor;
+
+    reader.loadSettings(folder + U"/reader.ini");
+    reader.loadHistory(folder + U"/history.xml");
+    reader.getProps()->setInt(PROP_CUSTOM_SYSTEM_THEME, 0);
+    auto *view = reader.getDocView();
+    view->setCallback(nullptr);
+    view->setDefaultFontFace(lString8("DejaVu Sans"));
+    CHECK(view->LoadDocument(LVCreateStringStream(lString8(
+        "<FictionBook><body><section><p>A frontlight preset test.</p></section></body></FictionBook>")),
+        U"frontlight-test.fb2"));
+    wm.activateWindow(&reader);
+    wm.update(true);
+
+    const auto select = [&](const lChar32 *label, const lChar32 *detail = U"") {
+        auto *menu = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu);
+        for (int i = 0; i < menu->getItems().length(); ++i) {
+            auto *item = menu->getItems()[i];
+            if (item->getLabel() == label) {
+                if (*detail)
+                    CHECK(item->getSubmenuValue() == detail);
+                if (item->isSubmenu())
+                    CHECK(menu->onCommand(MCMD_SELECT_1 + i, 0));
+                else
+                    CHECK(item->onSelect() == 1);
+                wm.processPostedEvents();
+                return;
+            }
+        }
+        CHECK(false);
+    };
+    const auto open = [&] {
+        CHECK(reader.onCommand(MCMD_MAIN_MENU, 0));
+        select(U"More tools");
+        select(U"Frontlight presets");
+    };
+    const auto close = [&] {
+        auto *menu = dynamic_cast<CRMenu *>(wm.getTopVisibleWindow());
+        CHECK(menu);
+        CHECK(menu->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
+        wm.processPostedEvents();
+        CHECK(wm.getTopVisibleWindow() == &reader);
+    };
+    const auto save = [&](const char *name, int brightness, int warmth) {
+        frontlightBrightness = brightness;
+        frontlightColor = warmth;
+        select(U"Save current light as preset");
+        CHECK(keyboardCallback && keyboardTitle == "Preset name");
+        auto callback = keyboardCallback;
+        keyboardCallback = nullptr;
+        std::string input(name);
+        callback(&input[0]);
+    };
+    if (!reopen) {
+        open();
+        save("Day", 67, 22);
+        save("Night", 25, 82);
+        save("Travel", 41, unsupported);
+        close();
+        puts("PASS: named frontlight presets save through More tools on warm and brightness-only hardware");
+        return;
+    }
+
+    open();
+    select(U"Day", U"67% brightness · 22% warmth");
+    CHECK(frontlightEnabled && frontlightBrightness == 67 && frontlightColor == 22);
+    open();
+    select(U"Night", U"25% brightness · 82% warmth");
+    CHECK(frontlightEnabled && frontlightBrightness == 25 && frontlightColor == 82);
+    enterStandByMode();
+    CHECK(isStandByMode && !frontlightEnabled);
+    frontlightBrightness = 12;
+    frontlightColor = 9;
+    main_handler(EVT_POINTERUP, 0, 0);
+    CHECK(!isStandByMode && frontlightEnabled && frontlightBrightness == 25 && frontlightColor == 82);
+
+    // A brightness-only preset preserves warmth on a device that supports it.
+    open();
+    select(U"Travel", U"41% brightness");
+    CHECK(frontlightBrightness == 41 && frontlightColor == 82);
+
+    // An unsupported color API must never be written to, even for a warm preset.
+    frontlightColor = unsupported;
+    const int writes = frontlightColorWrites;
+    open();
+    select(U"Day", U"67% brightness");
+    CHECK(frontlightEnabled && frontlightBrightness == 67 && frontlightColorWrites == writes);
+    enterStandByMode();
+    CHECK(isStandByMode && !frontlightEnabled);
+    frontlightBrightness = 30;
+    main_handler(EVT_POINTERUP, 0, 0);
+    CHECK(!isStandByMode && frontlightEnabled && frontlightBrightness == 67 && frontlightColorWrites == writes);
+    puts("PASS: frontlight presets reload in a fresh process, switch levels, and restore warm and brightness-only settings after standby");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 8 || argc == 10);
@@ -1992,6 +2104,10 @@ int main(int argc, char **argv)
     main_win->setRect(wm->getScreen()->getRect());
     if (argc == 10) {
         const std::string mode(argv[9]);
+        if (mode == "save-frontlight-presets" || mode == "reopen-frontlight-presets") {
+            checkFrontlightPresets(*wm, *reader, Utf8ToUnicode(argv[8]), mode == "reopen-frontlight-presets");
+            return 0;
+        }
         if (mode == "configure-quick-shortcuts" || mode == "reopen-quick-shortcuts" || mode == "reopen-quick-defaults") {
             checkQuickMenuShortcuts(*wm, *reader, Utf8ToUnicode(argv[8]), mode);
             return 0;

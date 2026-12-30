@@ -3333,3 +3333,24 @@ msgstr "Restaurar valores predeterminados"
 
 msgid "Quick Menu shortcuts"
 msgstr "Accesos del menú rápido"
+
+msgid "Frontlight presets"
+msgstr "Preajustes de luz frontal"
+
+msgid "Could not load frontlight presets."
+msgstr "No se pudieron cargar los preajustes de luz frontal."
+
+msgid "Adjust frontlight"
+msgstr "Ajustar luz frontal"
+
+msgid "Save current light as preset"
+msgstr "Guardar luz actual como preajuste"
+
+msgid "$1% brightness"
+msgstr "$1 % de brillo"
+
+msgid "$1% warmth"
+msgstr "$1 % de calidez"
+
+msgid "Could not save frontlight preset."
+msgstr "No se pudo guardar el preajuste."

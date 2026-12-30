@@ -49,6 +49,7 @@
 #endif
 #ifdef POCKETBOOK_FW6
 #include "pbstandbyfrontlight.h"
+#include "frontlightpresets.h"
 #include <signal.h>
 #include <sys/ucontext.h>
 #include <unistd.h>
@@ -131,6 +132,27 @@ bool gotFrontLightColor = false;
 int (*inkview_GetFrontlightColor)(void);       /* Pointer to GetFrontlightColor() function. */
 void (*inkview_SetFrontlightColor)(int value); /* Pointer to SetFrontlightColor() function. */
 #endif
+#endif
+
+#ifdef POCKETBOOK_FW6
+static PBStandbyFrontlight standbyFrontlight;
+
+static int frontlightWarmth()
+{
+#ifdef POCKETBOOK_PRO_FW5
+    if (gotFrontLightColor) {
+        const int warmth = inkview_GetFrontlightColor();
+        if (frontlightpresets::validLevel(warmth))
+            return warmth;
+    }
+#endif
+    return -1;
+}
+
+bool pbFrontlightPresetsAvailable()
+{
+    return frontlightpresets::validLevel(GetFrontlightState());
+}
 #endif
 
 typedef struct finger_s {
@@ -3309,6 +3331,89 @@ private:
         _toc = NULL;
     }
 #ifdef POCKETBOOK_FW6
+    std::vector<frontlightpresets::Preset> _frontlightPresets;
+
+    lString32 frontlightPresetsFile() const
+    {
+        return _historyFileName.empty() ? lString32(STATEPATH "/cr3/frontlight-presets.ini")
+                                        : LVExtractPath(_historyFileName) + U"frontlight-presets.ini";
+    }
+
+    void showFrontlightPresets()
+    {
+        if (!pbFrontlightPresetsAvailable())
+            return;
+        if (!frontlightpresets::load(frontlightPresetsFile(), _frontlightPresets)) {
+            Message(ICON_WARNING, _("Frontlight presets"), _("Could not load frontlight presets."), 4000);
+            return;
+        }
+        auto *menu = new CRReaderMenu(_wm, nullptr, _("Frontlight presets"), "", getMenuAccelerators());
+        if (isFrontLightSupported())
+            menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONT_LIGHT, 0, _("Adjust frontlight"), ""));
+        menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONTLIGHT_PRESET_SAVE, 0,
+                                               _("Save current light as preset"), ""));
+        const bool hasWarmth = frontlightWarmth() >= 0;
+        for (size_t i = 0; i < _frontlightPresets.size(); ++i) {
+            const auto &preset = _frontlightPresets[i];
+            lString32 detail(_("$1% brightness"));
+            detail.replaceParam(1, lString32::itoa(preset.levels.brightness));
+            if (hasWarmth && preset.levels.warmth >= 0) {
+                lString32 warmth(_("$1% warmth"));
+                warmth.replaceParam(1, lString32::itoa(preset.levels.warmth));
+                detail << U" · " << warmth;
+            }
+            menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONTLIGHT_PRESET_APPLY, static_cast<int>(i),
+                                                   UnicodeToUtf8(preset.name).c_str(), UnicodeToUtf8(detail).c_str()));
+        }
+        menu->reconfigure(0);
+        _wm->activateWindow(menu);
+    }
+
+    void saveFrontlightPreset()
+    {
+        const int brightness = GetFrontlightState();
+        if (!frontlightpresets::validLevel(brightness))
+            return;
+        const frontlightpresets::Levels levels{GetFrontlightEnabled() > 0 ? brightness : 0, frontlightWarmth()};
+        pbOpenPresetKeyboard(_wm, [this, levels](const lString32 &name) {
+            if (!frontlightpresets::save(frontlightPresetsFile(), name, levels)) {
+                Message(ICON_WARNING, _("Frontlight presets"), _("Could not save frontlight preset."), 4000);
+                return;
+            }
+            showFrontlightPresets();
+            _wm->update(true);
+        });
+    }
+
+    void applyFrontlightPreset(int index)
+    {
+        if (index < 0 || static_cast<size_t>(index) >= _frontlightPresets.size() || !pbFrontlightPresetsAvailable())
+            return;
+        const auto levels = _frontlightPresets[index].levels;
+        int warmth = -1;
+#ifdef POCKETBOOK_PRO_FW5
+        const int previousWarmth = frontlightWarmth();
+        if (previousWarmth >= 0 && levels.warmth >= 0) {
+            warmth = levels.warmth;
+            if (previousWarmth != warmth)
+                inkview_SetFrontlightColor(warmth);
+        }
+#endif
+        if (levels.brightness == 0) {
+            if (GetFrontlightEnabled() > 0)
+                SetFrontlightEnabled(0);
+        } else {
+            if (GetFrontlightState() != levels.brightness)
+                SetFrontlightState(levels.brightness);
+            if (GetFrontlightEnabled() <= 0)
+                SetFrontlightEnabled(1);
+        }
+        standbyFrontlight.rememberPreset(levels.brightness, warmth);
+        syncFrontlightStatus();
+        setDirty();
+        _wm->update(false);
+    }
+
     readingtime::Tracker _readingTime;
     bool _readingForeground = false;
     bool _readingOpeningBook = false;
@@ -4330,6 +4435,15 @@ public:
 
         case PB_CMD_READING_TIME:
             showReadingTime();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESETS:
+            showFrontlightPresets();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESET_SAVE:
+            saveFrontlightPreset();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESET_APPLY:
+            applyFrontlightPreset(params);
             return true;
 
         case PB_CMD_RETRY_HISTORY_SAVE:
@@ -7717,9 +7831,7 @@ static void readerCheckpointTimer() {
 
 #ifdef POCKETBOOK_PRO_FW5
 
-#ifdef POCKETBOOK_FW6
-static PBStandbyFrontlight standbyFrontlight;
-#else
+#ifndef POCKETBOOK_FW6
 bool restoringFrontLightRequired = false;
 #endif
 
@@ -7728,7 +7840,7 @@ void toggleFrontLight() {
 }
 void turnOffFrontLightIfNeeded() {
 #ifdef POCKETBOOK_FW6
-    standbyFrontlight.suspend();
+    standbyFrontlight.suspend(frontlightWarmth);
 #else
     restoringFrontLightRequired = GetFrontlightState() >= 0;
     if( restoringFrontLightRequired )
@@ -7737,7 +7849,7 @@ void turnOffFrontLightIfNeeded() {
 }
 void restoreFrontLightIfNeeded() {
 #ifdef POCKETBOOK_FW6
-    standbyFrontlight.resume();
+    standbyFrontlight.resume(frontlightWarmth, gotFrontLightColor ? inkview_SetFrontlightColor : nullptr);
 #else
     if( restoringFrontLightRequired ) {
         SwitchFrontlightState();

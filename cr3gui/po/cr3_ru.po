@@ -3437,3 +3437,24 @@ msgstr "Восстановить настройки по умолчанию"
 
 msgid "Quick Menu shortcuts"
 msgstr "Действия быстрого меню"
+
+msgid "Frontlight presets"
+msgstr "Профили подсветки"
+
+msgid "Could not load frontlight presets."
+msgstr "Не удалось загрузить профили подсветки."
+
+msgid "Adjust frontlight"
+msgstr "Настроить подсветку"
+
+msgid "Save current light as preset"
+msgstr "Сохранить текущую подсветку как профиль"
+
+msgid "$1% brightness"
+msgstr "Яркость $1 %"
+
+msgid "$1% warmth"
+msgstr "Теплота $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Не удалось сохранить профиль подсветки."

@@ -3270,3 +3270,24 @@ msgstr "恢复默认设置"
 
 msgid "Quick Menu shortcuts"
 msgstr "快捷菜单操作"
+
+msgid "Frontlight presets"
+msgstr "前光预设"
+
+msgid "Could not load frontlight presets."
+msgstr "无法加载前光预设。"
+
+msgid "Adjust frontlight"
+msgstr "调节前光"
+
+msgid "Save current light as preset"
+msgstr "将当前前光保存为预设"
+
+msgid "$1% brightness"
+msgstr "亮度 $1%"
+
+msgid "$1% warmth"
+msgstr "暖光 $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "无法保存前光预设。"

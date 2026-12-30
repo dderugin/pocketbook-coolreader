@@ -3359,3 +3359,24 @@ msgstr "Restaura els valors per defecte"
 
 msgid "Quick Menu shortcuts"
 msgstr "Dreceres del menú ràpid"
+
+msgid "Frontlight presets"
+msgstr "Predefinicions de llum frontal"
+
+msgid "Could not load frontlight presets."
+msgstr "No s’han pogut carregar les predefinicions."
+
+msgid "Adjust frontlight"
+msgstr "Ajusta la llum frontal"
+
+msgid "Save current light as preset"
+msgstr "Desa la llum actual com a predefinició"
+
+msgid "$1% brightness"
+msgstr "Brillantor del $1%"
+
+msgid "$1% warmth"
+msgstr "Calidesa del $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "No s’ha pogut desar la predefinició."

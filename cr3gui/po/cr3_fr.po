@@ -3336,3 +3336,24 @@ msgstr "Rétablir les réglages par défaut"
 
 msgid "Quick Menu shortcuts"
 msgstr "Raccourcis du menu rapide"
+
+msgid "Frontlight presets"
+msgstr "Préréglages d’éclairage"
+
+msgid "Could not load frontlight presets."
+msgstr "Impossible de charger les préréglages d’éclairage."
+
+msgid "Adjust frontlight"
+msgstr "Régler l’éclairage"
+
+msgid "Save current light as preset"
+msgstr "Enregistrer l’éclairage actuel comme préréglage"
+
+msgid "$1% brightness"
+msgstr "Luminosité : $1 %"
+
+msgid "$1% warmth"
+msgstr "Chaleur : $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Impossible d’enregistrer le préréglage d’éclairage."

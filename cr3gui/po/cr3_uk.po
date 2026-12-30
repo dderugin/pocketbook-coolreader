@@ -3347,3 +3347,24 @@ msgstr "Відновити типові налаштування"
 
 msgid "Quick Menu shortcuts"
 msgstr "Дії швидкого меню"
+
+msgid "Frontlight presets"
+msgstr "Профілі підсвічування"
+
+msgid "Could not load frontlight presets."
+msgstr "Не вдалося завантажити профілі підсвічування."
+
+msgid "Adjust frontlight"
+msgstr "Налаштувати підсвічування"
+
+msgid "Save current light as preset"
+msgstr "Зберегти поточне підсвічування як профіль"
+
+msgid "$1% brightness"
+msgstr "Яскравість $1 %"
+
+msgid "$1% warmth"
+msgstr "Теплота $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Не вдалося зберегти профіль підсвічування."

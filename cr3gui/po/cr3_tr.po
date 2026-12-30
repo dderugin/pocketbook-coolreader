@@ -3305,3 +3305,24 @@ msgstr "Varsayılanları geri yükle"
 
 msgid "Quick Menu shortcuts"
 msgstr "Hızlı menü kısayolları"
+
+msgid "Frontlight presets"
+msgstr "Ön aydınlatma ön ayarları"
+
+msgid "Could not load frontlight presets."
+msgstr "Ön aydınlatma ön ayarları yüklenemedi."
+
+msgid "Adjust frontlight"
+msgstr "Ön aydınlatmayı ayarla"
+
+msgid "Save current light as preset"
+msgstr "Geçerli aydınlatmayı ön ayar olarak kaydet"
+
+msgid "$1% brightness"
+msgstr "%$1 parlaklık"
+
+msgid "$1% warmth"
+msgstr "%$1 sıcaklık"
+
+msgid "Could not save frontlight preset."
+msgstr "Ön aydınlatma ön ayarı kaydedilemedi."

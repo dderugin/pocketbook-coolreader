@@ -3329,3 +3329,24 @@ msgstr "Standaardwaarden herstellen"
 
 msgid "Quick Menu shortcuts"
 msgstr "Snelmenu-opties"
+
+msgid "Frontlight presets"
+msgstr "Verlichtingsvoorinstellingen"
+
+msgid "Could not load frontlight presets."
+msgstr "Kan de verlichtingsvoorinstellingen niet laden."
+
+msgid "Adjust frontlight"
+msgstr "Verlichting aanpassen"
+
+msgid "Save current light as preset"
+msgstr "Huidige verlichting opslaan als voorinstelling"
+
+msgid "$1% brightness"
+msgstr "$1% helderheid"
+
+msgid "$1% warmth"
+msgstr "$1% warmte"
+
+msgid "Could not save frontlight preset."
+msgstr "Kan de verlichtingsvoorinstelling niet opslaan."

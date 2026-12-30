@@ -3337,3 +3337,24 @@ msgstr "Obnovit výchozí nastavení"
 
 msgid "Quick Menu shortcuts"
 msgstr "Zkratky rychlé nabídky"
+
+msgid "Frontlight presets"
+msgstr "Předvolby osvětlení"
+
+msgid "Could not load frontlight presets."
+msgstr "Předvolby osvětlení se nepodařilo načíst."
+
+msgid "Adjust frontlight"
+msgstr "Upravit osvětlení"
+
+msgid "Save current light as preset"
+msgstr "Uložit aktuální osvětlení jako předvolbu"
+
+msgid "$1% brightness"
+msgstr "Jas $1 %"
+
+msgid "$1% warmth"
+msgstr "Teplota $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Předvolbu se nepodařilo uložit."

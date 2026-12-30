@@ -3319,3 +3319,24 @@ msgstr "Възстанови настройките по подразбиран�
 
 msgid "Quick Menu shortcuts"
 msgstr "Преки пътища в бързото меню"
+
+msgid "Frontlight presets"
+msgstr "Профили за осветлението"
+
+msgid "Could not load frontlight presets."
+msgstr "Неуспешно зареждане на профилите."
+
+msgid "Adjust frontlight"
+msgstr "Настройване на осветлението"
+
+msgid "Save current light as preset"
+msgstr "Запазване на текущото осветление като профил"
+
+msgid "$1% brightness"
+msgstr "Яркост $1%"
+
+msgid "$1% warmth"
+msgstr "Топлина $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Неуспешно запазване на профила."
