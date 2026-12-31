@@ -3128,3 +3128,225 @@ msgstr "Aanraakbediening vergrendeld"
 
 msgid "Touch unlocked"
 msgstr "Aanraakbediening ontgrendeld"
+
+msgid "Back up and restore"
+msgstr "Back-up en herstel"
+
+msgid "Export backup"
+msgstr "Back-up exporteren"
+
+msgid "Restore backup"
+msgstr "Back-up herstellen"
+
+msgid "Could not save the backup."
+msgstr "De back-up kon niet worden opgeslagen."
+
+msgid "Backup saved to $1"
+msgstr "Back-up opgeslagen in $1"
+
+msgid "Could not prepare the restore."
+msgstr "Het herstel kon niet worden voorbereid."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Kopieer een back-up naar $1 om deze te herstellen."
+
+msgid "The backup is invalid."
+msgstr "De back-up is ongeldig."
+
+msgid "Books in backup"
+msgstr "Boeken in de back-up"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "De huidige gegevens worden vervangen. Open CoolReader opnieuw om het herstel te voltooien."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "De bestaande CoolReader-back-up vervangen?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Het herstel kon niet worden voltooid. Controleer de opslag en open CoolReader opnieuw."
+
+msgid "Find chapter"
+msgstr "Hoofdstuk zoeken"
+
+msgid "Clear chapter search"
+msgstr "Hoofdstukzoekopdracht wissen"
+
+msgid "No matching chapters."
+msgstr "Geen overeenkomende hoofdstukken."
+
+msgid "Results"
+msgstr "Resultaten"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Geen overeenkomende passages."
+
+msgid "Search Settings"
+msgstr "Zoeken in instellingen"
+
+msgid "No matching settings."
+msgstr "Geen overeenkomende instellingen."
+
+msgid "Could not open this book."
+msgstr "Dit boek kon niet worden geopend."
+
+msgid "Import progress"
+msgstr "Leesvoortgang importeren"
+
+msgid "Use backup"
+msgstr "Back-up gebruiken"
+
+msgid "Keep local"
+msgstr "Lokale positie behouden"
+
+msgid "On this device"
+msgstr "Op dit apparaat"
+
+msgid "In backup"
+msgstr "In de back-up"
+
+msgid "Books in import"
+msgstr "Te importeren boeken"
+
+msgid "New bookmarks"
+msgstr "Nieuwe bladwijzers"
+
+msgid "Books to match when opened"
+msgstr "Boeken die bij openen worden gekoppeld"
+
+msgid "Skipped books"
+msgstr "Overgeslagen boeken"
+
+msgid "Progress imported."
+msgstr "Leesvoortgang geïmporteerd."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Geen nieuwe leesvoortgang of bladwijzers."
+
+msgid "Could not import progress."
+msgstr "De leesvoortgang kon niet worden geïmporteerd."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Kopieer een back-up naar $1 om de leesvoortgang te importeren."
+
+msgid "Reading history changed. Review the import again."
+msgstr "De leesgeschiedenis is gewijzigd. Controleer de import opnieuw."
+
+msgid "Recover reading progress"
+msgstr "Leesvoortgang herstellen"
+
+msgid "Recover progress"
+msgstr "Voortgang herstellen"
+
+msgid "Recover"
+msgstr "Herstellen"
+
+msgid "Last reading position"
+msgstr "Laatste leespositie"
+
+msgid "Bookmark"
+msgstr "Bladwijzer"
+
+msgid "Multiple matches"
+msgstr "Meerdere overeenkomsten"
+
+msgid "No match"
+msgstr "Geen overeenkomst"
+
+msgid "Landmarks"
+msgstr "Oriëntatiepunten"
+
+msgid "Screen page"
+msgstr "Schermpagina"
+
+msgid "Printed page"
+msgstr "Gedrukte pagina"
+
+msgid "Printed page not found."
+msgstr "Gedrukte pagina niet gevonden."
+
+msgid "More than one printed page has this label."
+msgstr "Meerdere gedrukte pagina’s hebben dit label."
+
+msgid "Reading progress not saved"
+msgstr "Leesvoortgang niet opgeslagen"
+
+msgid "Retry save"
+msgstr "Opnieuw opslaan"
+
+msgid "Reading progress saved."
+msgstr "Leesvoortgang opgeslagen."
+
+msgid "Fit"
+msgstr "Passend"
+
+msgid "View illustration"
+msgstr "Illustratie bekijken"
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Expand"
+msgstr "Uitklappen"
+
+msgid "Collapse"
+msgstr "Inklappen"
+
+msgid "Reading time"
+msgstr "Leestijd"
+
+msgid "Today"
+msgstr "Vandaag"
+
+msgid "Past seven days"
+msgstr "Afgelopen zeven dagen"
+
+msgid "Could not load reading time."
+msgstr "De leestijd kon niet worden geladen."
+
+msgid "$1 h $2 min"
+msgstr "$1 u $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Knop Inhoudsopgave"
+
+msgid "Dictionary slot"
+msgstr "Knop Woordenboek"
+
+msgid "Search slot"
+msgstr "Knop Zoeken"
+
+msgid "Device default"
+msgstr "Apparaatstandaard"
+
+msgid "Restore defaults"
+msgstr "Standaardwaarden herstellen"
+
+msgid "Quick Menu shortcuts"
+msgstr "Snelmenu-opties"
+
+msgid "Frontlight presets"
+msgstr "Verlichtingsvoorinstellingen"
+
+msgid "Could not load frontlight presets."
+msgstr "Kan de verlichtingsvoorinstellingen niet laden."
+
+msgid "Adjust frontlight"
+msgstr "Verlichting aanpassen"
+
+msgid "Save current light as preset"
+msgstr "Huidige verlichting opslaan als voorinstelling"
+
+msgid "$1% brightness"
+msgstr "$1% helderheid"
+
+msgid "$1% warmth"
+msgstr "$1% warmte"
+
+msgid "Could not save frontlight preset."
+msgstr "Kan de verlichtingsvoorinstelling niet opslaan."

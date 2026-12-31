@@ -3119,3 +3119,225 @@ msgstr "Dotyk zablokowany"
 
 msgid "Touch unlocked"
 msgstr "Dotyk odblokowany"
+
+msgid "Back up and restore"
+msgstr "Kopia zapasowa i przywracanie"
+
+msgid "Export backup"
+msgstr "Eksportuj kopię"
+
+msgid "Restore backup"
+msgstr "Przywróć kopię"
+
+msgid "Could not save the backup."
+msgstr "Nie udało się zapisać kopii."
+
+msgid "Backup saved to $1"
+msgstr "Kopię zapisano w $1"
+
+msgid "Could not prepare the restore."
+msgstr "Nie udało się przygotować przywracania."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Skopiuj plik kopii do $1, aby go przywrócić."
+
+msgid "The backup is invalid."
+msgstr "Kopia zapasowa jest nieprawidłowa."
+
+msgid "Books in backup"
+msgstr "Książki w kopii"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Bieżące dane zostaną zastąpione. Otwórz ponownie CoolReader, aby ukończyć przywracanie."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Zastąpić istniejącą kopię CoolReadera?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Nie udało się ukończyć przywracania. Sprawdź pamięć i otwórz ponownie CoolReader."
+
+msgid "Find chapter"
+msgstr "Znajdź rozdział"
+
+msgid "Clear chapter search"
+msgstr "Wyczyść wyszukiwanie rozdziałów"
+
+msgid "No matching chapters."
+msgstr "Brak pasujących rozdziałów."
+
+msgid "Results"
+msgstr "Wyniki"
+
+msgid "Page $1"
+msgstr "Strona $1"
+
+msgid "No matching passages."
+msgstr "Brak pasujących fragmentów."
+
+msgid "Search Settings"
+msgstr "Szukaj w ustawieniach"
+
+msgid "No matching settings."
+msgstr "Brak pasujących ustawień."
+
+msgid "Could not open this book."
+msgstr "Nie można otworzyć tej książki."
+
+msgid "Import progress"
+msgstr "Importuj postęp czytania"
+
+msgid "Use backup"
+msgstr "Użyj kopii"
+
+msgid "Keep local"
+msgstr "Zachowaj lokalną"
+
+msgid "On this device"
+msgstr "Na tym urządzeniu"
+
+msgid "In backup"
+msgstr "W kopii zapasowej"
+
+msgid "Books in import"
+msgstr "Książki do importu"
+
+msgid "New bookmarks"
+msgstr "Nowe zakładki"
+
+msgid "Books to match when opened"
+msgstr "Książki do powiązania przy otwarciu"
+
+msgid "Skipped books"
+msgstr "Pominięte książki"
+
+msgid "Progress imported."
+msgstr "Zaimportowano postęp czytania."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Brak nowego postępu czytania lub zakładek."
+
+msgid "Could not import progress."
+msgstr "Nie udało się zaimportować postępu czytania."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Aby zaimportować postęp czytania, skopiuj kopię zapasową do $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Historia czytania uległa zmianie. Sprawdź import ponownie."
+
+msgid "Recover reading progress"
+msgstr "Odzyskaj postęp czytania"
+
+msgid "Recover progress"
+msgstr "Odzyskaj postęp"
+
+msgid "Recover"
+msgstr "Odzyskaj"
+
+msgid "Last reading position"
+msgstr "Ostatnie miejsce czytania"
+
+msgid "Bookmark"
+msgstr "Zakładka"
+
+msgid "Multiple matches"
+msgstr "Wiele dopasowań"
+
+msgid "No match"
+msgstr "Brak dopasowania"
+
+msgid "Landmarks"
+msgstr "Punkty orientacyjne"
+
+msgid "Screen page"
+msgstr "Strona na ekranie"
+
+msgid "Printed page"
+msgstr "Strona drukowana"
+
+msgid "Printed page not found."
+msgstr "Nie znaleziono strony drukowanej."
+
+msgid "More than one printed page has this label."
+msgstr "Kilka stron drukowanych ma to oznaczenie."
+
+msgid "Reading progress not saved"
+msgstr "Nie zapisano postępu czytania"
+
+msgid "Retry save"
+msgstr "Ponów zapis"
+
+msgid "Reading progress saved."
+msgstr "Zapisano postęp czytania."
+
+msgid "Fit"
+msgstr "Dopasuj"
+
+msgid "View illustration"
+msgstr "Pokaż ilustrację"
+
+msgid "Clear"
+msgstr "Wyczyść"
+
+msgid "Expand"
+msgstr "Rozwiń"
+
+msgid "Collapse"
+msgstr "Zwiń"
+
+msgid "Reading time"
+msgstr "Czas czytania"
+
+msgid "Today"
+msgstr "Dzisiaj"
+
+msgid "Past seven days"
+msgstr "Ostatnie siedem dni"
+
+msgid "Could not load reading time."
+msgstr "Nie udało się wczytać czasu czytania."
+
+msgid "$1 h $2 min"
+msgstr "$1 godz. $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Przycisk spisu treści"
+
+msgid "Dictionary slot"
+msgstr "Przycisk słownika"
+
+msgid "Search slot"
+msgstr "Przycisk wyszukiwania"
+
+msgid "Device default"
+msgstr "Ustawienie domyślne urządzenia"
+
+msgid "Restore defaults"
+msgstr "Przywróć ustawienia domyślne"
+
+msgid "Quick Menu shortcuts"
+msgstr "Skróty szybkiego menu"
+
+msgid "Frontlight presets"
+msgstr "Profile oświetlenia"
+
+msgid "Could not load frontlight presets."
+msgstr "Nie udało się wczytać profili oświetlenia."
+
+msgid "Adjust frontlight"
+msgstr "Dostosuj oświetlenie"
+
+msgid "Save current light as preset"
+msgstr "Zapisz bieżące oświetlenie jako profil"
+
+msgid "$1% brightness"
+msgstr "Jasność $1%"
+
+msgid "$1% warmth"
+msgstr "Ciepło $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Nie udało się zapisać profilu oświetlenia."

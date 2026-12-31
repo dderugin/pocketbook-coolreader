@@ -3136,3 +3136,225 @@ msgstr "Dotyk je uzamčen"
 
 msgid "Touch unlocked"
 msgstr "Dotyk je odemčen"
+
+msgid "Back up and restore"
+msgstr "Záloha a obnova"
+
+msgid "Export backup"
+msgstr "Exportovat zálohu"
+
+msgid "Restore backup"
+msgstr "Obnovit ze zálohy"
+
+msgid "Could not save the backup."
+msgstr "Zálohu se nepodařilo uložit."
+
+msgid "Backup saved to $1"
+msgstr "Záloha uložena do $1"
+
+msgid "Could not prepare the restore."
+msgstr "Obnovu se nepodařilo připravit."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Zkopírujte zálohu do $1 a obnovte ji."
+
+msgid "The backup is invalid."
+msgstr "Záloha je neplatná."
+
+msgid "Books in backup"
+msgstr "Knihy v záloze"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Aktuální data budou nahrazena. Dokončete obnovu opětovným spuštěním CoolReaderu."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Nahradit stávající zálohu CoolReaderu?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Obnovu se nepodařilo dokončit. Zkontrolujte úložiště a znovu spusťte CoolReader."
+
+msgid "Find chapter"
+msgstr "Najít kapitolu"
+
+msgid "Clear chapter search"
+msgstr "Vymazat hledání kapitol"
+
+msgid "No matching chapters."
+msgstr "Žádné odpovídající kapitoly."
+
+msgid "Results"
+msgstr "Výsledky"
+
+msgid "Page $1"
+msgstr "Strana $1"
+
+msgid "No matching passages."
+msgstr "Žádné odpovídající pasáže."
+
+msgid "Search Settings"
+msgstr "Hledat v nastavení"
+
+msgid "No matching settings."
+msgstr "Žádné odpovídající položky nastavení."
+
+msgid "Could not open this book."
+msgstr "Tuto knihu se nepodařilo otevřít."
+
+msgid "Import progress"
+msgstr "Importovat postup čtení"
+
+msgid "Use backup"
+msgstr "Použít zálohu"
+
+msgid "Keep local"
+msgstr "Ponechat místní"
+
+msgid "On this device"
+msgstr "V tomto zařízení"
+
+msgid "In backup"
+msgstr "V záloze"
+
+msgid "Books in import"
+msgstr "Knihy k importu"
+
+msgid "New bookmarks"
+msgstr "Nové záložky"
+
+msgid "Books to match when opened"
+msgstr "Knihy ke spárování při otevření"
+
+msgid "Skipped books"
+msgstr "Přeskočené knihy"
+
+msgid "Progress imported."
+msgstr "Postup čtení byl importován."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Žádný nový postup čtení ani záložky."
+
+msgid "Could not import progress."
+msgstr "Postup čtení se nepodařilo importovat."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Zkopírujte zálohu do $1 a importujte postup čtení."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Historie čtení se změnila. Znovu zkontrolujte import."
+
+msgid "Recover reading progress"
+msgstr "Obnovit průběh čtení"
+
+msgid "Recover progress"
+msgstr "Obnovit průběh"
+
+msgid "Recover"
+msgstr "Obnovit"
+
+msgid "Last reading position"
+msgstr "Poslední místo čtení"
+
+msgid "Bookmark"
+msgstr "Záložka"
+
+msgid "Multiple matches"
+msgstr "Více shod"
+
+msgid "No match"
+msgstr "Žádná shoda"
+
+msgid "Landmarks"
+msgstr "Orientační body"
+
+msgid "Screen page"
+msgstr "Stránka na obrazovce"
+
+msgid "Printed page"
+msgstr "Tištěná stránka"
+
+msgid "Printed page not found."
+msgstr "Tištěná stránka nebyla nalezena."
+
+msgid "More than one printed page has this label."
+msgstr "Toto označení má více tištěných stránek."
+
+msgid "Reading progress not saved"
+msgstr "Průběh čtení nebyl uložen"
+
+msgid "Retry save"
+msgstr "Zkusit uložit znovu"
+
+msgid "Reading progress saved."
+msgstr "Průběh čtení byl uložen."
+
+msgid "Fit"
+msgstr "Přizpůsobit"
+
+msgid "View illustration"
+msgstr "Zobrazit ilustraci"
+
+msgid "Clear"
+msgstr "Vymazat"
+
+msgid "Expand"
+msgstr "Rozbalit"
+
+msgid "Collapse"
+msgstr "Sbalit"
+
+msgid "Reading time"
+msgstr "Doba čtení"
+
+msgid "Today"
+msgstr "Dnes"
+
+msgid "Past seven days"
+msgstr "Posledních sedm dní"
+
+msgid "Could not load reading time."
+msgstr "Dobu čtení se nepodařilo načíst."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Tlačítko obsahu"
+
+msgid "Dictionary slot"
+msgstr "Tlačítko slovníku"
+
+msgid "Search slot"
+msgstr "Tlačítko hledání"
+
+msgid "Device default"
+msgstr "Výchozí nastavení zařízení"
+
+msgid "Restore defaults"
+msgstr "Obnovit výchozí nastavení"
+
+msgid "Quick Menu shortcuts"
+msgstr "Zkratky rychlé nabídky"
+
+msgid "Frontlight presets"
+msgstr "Předvolby osvětlení"
+
+msgid "Could not load frontlight presets."
+msgstr "Předvolby osvětlení se nepodařilo načíst."
+
+msgid "Adjust frontlight"
+msgstr "Upravit osvětlení"
+
+msgid "Save current light as preset"
+msgstr "Uložit aktuální osvětlení jako předvolbu"
+
+msgid "$1% brightness"
+msgstr "Jas $1 %"
+
+msgid "$1% warmth"
+msgstr "Teplota $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Předvolbu se nepodařilo uložit."

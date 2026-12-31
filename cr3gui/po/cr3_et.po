@@ -3108,3 +3108,225 @@ msgstr "Puutetundlikkus lukustatud"
 
 msgid "Touch unlocked"
 msgstr "Puutetundlikkus avatud"
+
+msgid "Back up and restore"
+msgstr "Varundamine ja taastamine"
+
+msgid "Export backup"
+msgstr "Ekspordi varukoopia"
+
+msgid "Restore backup"
+msgstr "Taasta varukoopia"
+
+msgid "Could not save the backup."
+msgstr "Varukoopiat ei saanud salvestada."
+
+msgid "Backup saved to $1"
+msgstr "Varukoopia salvestati asukohta $1"
+
+msgid "Could not prepare the restore."
+msgstr "Taastamist ei saanud ette valmistada."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Taastamiseks kopeeri varukoopia asukohta $1."
+
+msgid "The backup is invalid."
+msgstr "Varukoopia on vigane."
+
+msgid "Books in backup"
+msgstr "Raamatuid varukoopias"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Praegused andmed asendatakse. Taastamise lõpetamiseks ava CoolReader uuesti."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Kas asendada olemasolev CoolReaderi varukoopia?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Taastamist ei saanud lõpetada. Kontrolli salvestusruumi ja ava CoolReader uuesti."
+
+msgid "Find chapter"
+msgstr "Otsi peatükki"
+
+msgid "Clear chapter search"
+msgstr "Tühjenda peatükiotsing"
+
+msgid "No matching chapters."
+msgstr "Sobivaid peatükke ei leitud."
+
+msgid "Results"
+msgstr "Tulemused"
+
+msgid "Page $1"
+msgstr "Lehekülg $1"
+
+msgid "No matching passages."
+msgstr "Sobivaid tekstilõike ei leitud."
+
+msgid "Search Settings"
+msgstr "Otsi seadetest"
+
+msgid "No matching settings."
+msgstr "Sobivaid seadeid ei leitud."
+
+msgid "Could not open this book."
+msgstr "Seda raamatut ei õnnestunud avada."
+
+msgid "Import progress"
+msgstr "Impordi lugemisjärg"
+
+msgid "Use backup"
+msgstr "Kasuta varukoopiat"
+
+msgid "Keep local"
+msgstr "Säilita kohalik"
+
+msgid "On this device"
+msgstr "Selles seadmes"
+
+msgid "In backup"
+msgstr "Varukoopias"
+
+msgid "Books in import"
+msgstr "Imporditavad raamatud"
+
+msgid "New bookmarks"
+msgstr "Uued järjehoidjad"
+
+msgid "Books to match when opened"
+msgstr "Avamisel seostatavad raamatud"
+
+msgid "Skipped books"
+msgstr "Vahele jäetud raamatud"
+
+msgid "Progress imported."
+msgstr "Lugemisjärg imporditud."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Uusi lugemisjärgi ega järjehoidjaid pole."
+
+msgid "Could not import progress."
+msgstr "Lugemisjärge ei saanud importida."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Lugemisjärje importimiseks kopeeri varukoopia asukohta $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Lugemisajalugu muutus. Vaata import uuesti üle."
+
+msgid "Recover reading progress"
+msgstr "Taasta lugemisjärg"
+
+msgid "Recover progress"
+msgstr "Taasta järg"
+
+msgid "Recover"
+msgstr "Taasta"
+
+msgid "Last reading position"
+msgstr "Viimane lugemiskoht"
+
+msgid "Bookmark"
+msgstr "Järjehoidja"
+
+msgid "Multiple matches"
+msgstr "Mitu vastet"
+
+msgid "No match"
+msgstr "Vaste puudub"
+
+msgid "Landmarks"
+msgstr "Tähised"
+
+msgid "Screen page"
+msgstr "Ekraanilehekülg"
+
+msgid "Printed page"
+msgstr "Trükitud lehekülg"
+
+msgid "Printed page not found."
+msgstr "Trükitud lehekülge ei leitud."
+
+msgid "More than one printed page has this label."
+msgstr "Selle tähisega on mitu trükitud lehekülge."
+
+msgid "Reading progress not saved"
+msgstr "Lugemisjärg on salvestamata"
+
+msgid "Retry save"
+msgstr "Proovi uuesti salvestada"
+
+msgid "Reading progress saved."
+msgstr "Lugemisjärg on salvestatud."
+
+msgid "Fit"
+msgstr "Mahuta"
+
+msgid "View illustration"
+msgstr "Vaata illustratsiooni"
+
+msgid "Clear"
+msgstr "Tühjenda"
+
+msgid "Expand"
+msgstr "Laienda"
+
+msgid "Collapse"
+msgstr "Ahenda"
+
+msgid "Reading time"
+msgstr "Lugemisaeg"
+
+msgid "Today"
+msgstr "Täna"
+
+msgid "Past seven days"
+msgstr "Viimased seitse päeva"
+
+msgid "Could not load reading time."
+msgstr "Lugemisaega ei saanud laadida."
+
+msgid "$1 h $2 min"
+msgstr "$1 t $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Sisukorra nupp"
+
+msgid "Dictionary slot"
+msgstr "Sõnastiku nupp"
+
+msgid "Search slot"
+msgstr "Otsingu nupp"
+
+msgid "Device default"
+msgstr "Seadme vaikevalik"
+
+msgid "Restore defaults"
+msgstr "Taasta vaikeseaded"
+
+msgid "Quick Menu shortcuts"
+msgstr "Kiirmenüü otseteed"
+
+msgid "Frontlight presets"
+msgstr "Valgustuse eelseaded"
+
+msgid "Could not load frontlight presets."
+msgstr "Valgustuse eelseadeid ei saanud laadida."
+
+msgid "Adjust frontlight"
+msgstr "Reguleeri valgustust"
+
+msgid "Save current light as preset"
+msgstr "Salvesta praegune valgustus eelseadena"
+
+msgid "$1% brightness"
+msgstr "Heledus $1%"
+
+msgid "$1% warmth"
+msgstr "Soojus $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Eelseadet ei saanud salvestada."

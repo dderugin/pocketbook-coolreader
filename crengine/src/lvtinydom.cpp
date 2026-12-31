@@ -109,7 +109,7 @@
 extern const int gDOMVersionCurrent = DOM_VERSION_CURRENT;
 
 /// change in case of incompatible changes in swap/cache file format to avoid using incompatible swap file
-#define CACHE_FILE_FORMAT_VERSION "3.12.81"
+#define CACHE_FILE_FORMAT_VERSION "3.12.82"
 
 /// increment following value to force re-formatting of old book after load
 #define FORMATTING_VERSION_ID 0x0028
@@ -4200,6 +4200,7 @@ ldomNode * lxmlDocBase::getRootNode()
 ldomDocument::ldomDocument()
 : lxmlDocBase(DEF_DOC_DATA_BUFFER_SIZE),
   m_toc(this)
+, m_landmarks(this)
 , m_pagemap(this)
 #if BUILD_LITE!=1
 , _last_docflags(0)
@@ -4245,6 +4246,7 @@ lxmlDocBase::lxmlDocBase( lxmlDocBase & doc )
 ldomDocument::ldomDocument( ldomDocument & doc )
 : lxmlDocBase(doc)
 , m_toc(this)
+, m_landmarks(this)
 , m_pagemap(this)
 #if BUILD_LITE!=1
 , _def_font(doc._def_font) // default font
@@ -5479,6 +5481,10 @@ bool ldomDocument::render( LVRendPageList * pages, LVDocViewCallback * callback,
         invalidateChapterPaintIndex();
         if ( callback ) {
             callback->OnFormatStart();
+            if (callback->OnLoadCheckpoint()) {
+                invalidateCacheFile();
+                return false;
+            }
         }
         _renderedBlockCache.reduceSize(1); // Reduce size to save some checking and trashing time
         restartCacheSave(); // new rendering: cache file will be updated
@@ -5497,6 +5503,13 @@ bool ldomDocument::render( LVRendPageList * pages, LVDocViewCallback * callback,
         //updateStyles();
         CRLog::trace("rendering...");
         renderBlockElement( context, getRootNode(), 0, y0, width, usable_left_overflow, usable_right_overflow );
+        if (context.isLoadCanceled()) {
+            context.Finalize();
+            pages->clear();
+            _renderedBlockCache.restoreSize();
+            invalidateCacheFile();
+            return false;
+        }
         _rendered = true;
     #if 0 //def _DEBUG
         LVStreamRef ostream = LVOpenFileStream( "test_save_after_init_rend_method.xml", LVOM_WRITE );
@@ -15962,7 +15975,7 @@ bool ldomDocument::loadCacheFileContent(CacheLoadingCallback * formatCallback, L
         if ( !_cacheFile->read( CBT_TOC_DATA, tocbuf ) ) {
             CRLog::error("Error while reading TOC data");
             return false;
-        } else if ( !m_toc.deserialize(this, tocbuf) ) {
+        } else if ( !m_toc.deserialize(this, tocbuf) || !m_landmarks.deserialize(this, tocbuf) ) {
             CRLog::error("TOC data deserialization is failed");
             return false;
         }
@@ -16190,7 +16203,7 @@ ContinuousOperationResult ldomDocument::saveChanges( CRTimerUtil & maxTime, LVDo
         CRLog::trace("ldomDocument::saveChanges() - TOC");
         {
             SerialBuf tocbuf(0,true);
-            if ( !m_toc.serialize(tocbuf) ) {
+            if ( !m_toc.serialize(tocbuf) || !m_landmarks.serialize(tocbuf) ) {
                 CRLog::error("TOC data serialization is failed");
                 return CR_ERROR;
             } else if ( !_cacheFile->write( CBT_TOC_DATA, tocbuf, COMPRESS_TOC_DATA ) ) {
@@ -20547,30 +20560,42 @@ lString32 LVPageMapItem::getPath()
     return _path;
 }
 
+ldomXPointer LVPageMapItem::getNavigationTarget(int *docY)
+{
+    auto target = getXPointer();
+#if BUILD_LITE!=1
+    int y = target.isNull() ? -1 : target.toPoint().y;
+    if (y < 0 && !target.isNull()) {
+        // EPUB pagebreak markers may be styled with display:none.
+        ldomXPointerEx visible(target);
+        if (!visible.isVisible()) {
+            if (visible.nextVisibleText()) {
+                target = visible;
+            } else {
+                visible = ldomXPointerEx(target);
+                if (visible.prevVisibleText())
+                    target = visible;
+            }
+            y = target.toPoint().y;
+        }
+    }
+    if (docY)
+        *docY = y;
+    if (y < 0)
+        return ldomXPointer();
+#else
+    if (docY)
+        *docY = 0;
+#endif
+    return target;
+}
+
 /// returns Y position
 int LVPageMapItem::getDocY(bool refresh)
 {
 #if BUILD_LITE!=1
-    if ( _doc_y < 0 || refresh )
-        _doc_y = getXPointer().toPoint().y;
-    if ( _doc_y < 0 && !_position.isNull() ) {
-        // We got a xpointer, that did not resolve to a point.
-        // It may be because the node it points to is invisible,
-        // which may happen with pagebreak spans (that may not
-        // be empty, and were set to "display: none").
-        ldomXPointerEx xp = _position;
-        if ( !xp.isVisible() ) {
-            if ( xp.nextVisibleText() ) {
-                _doc_y = xp.toPoint().y;
-            }
-            else {
-                xp = _position;
-                if ( xp.prevVisibleText() ) {
-                    _doc_y = xp.toPoint().y;
-                }
-            }
-        }
-    }
+    if (_doc_y < 0 || refresh)
+        getNavigationTarget(&_doc_y);
     return _doc_y;
 #else
     return 0;

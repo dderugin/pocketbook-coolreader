@@ -3126,3 +3126,225 @@ msgstr "Érintés zárolva"
 
 msgid "Touch unlocked"
 msgstr "Érintés feloldva"
+
+msgid "Back up and restore"
+msgstr "Biztonsági mentés és visszaállítás"
+
+msgid "Export backup"
+msgstr "Mentés exportálása"
+
+msgid "Restore backup"
+msgstr "Mentés visszaállítása"
+
+msgid "Could not save the backup."
+msgstr "A biztonsági mentés nem menthető."
+
+msgid "Backup saved to $1"
+msgstr "A mentés helye: $1"
+
+msgid "Could not prepare the restore."
+msgstr "A visszaállítás nem készíthető elő."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "A visszaállításhoz másolja a mentést ide: $1."
+
+msgid "The backup is invalid."
+msgstr "A biztonsági mentés érvénytelen."
+
+msgid "Books in backup"
+msgstr "Könyvek a mentésben"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "A jelenlegi adatok lecserélődnek. Nyissa meg újra a CoolReadert a visszaállítás befejezéséhez."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Lecseréli a meglévő CoolReader-mentést?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "A visszaállítás nem fejeződött be. Ellenőrizze a tárhelyet, majd nyissa meg újra a CoolReadert."
+
+msgid "Find chapter"
+msgstr "Fejezet keresése"
+
+msgid "Clear chapter search"
+msgstr "Fejezetkeresés törlése"
+
+msgid "No matching chapters."
+msgstr "Nincs egyező fejezet."
+
+msgid "Results"
+msgstr "Találatok"
+
+msgid "Page $1"
+msgstr "$1. oldal"
+
+msgid "No matching passages."
+msgstr "Nincs egyező szövegrész."
+
+msgid "Search Settings"
+msgstr "Keresés a beállításokban"
+
+msgid "No matching settings."
+msgstr "Nincs egyező beállítás."
+
+msgid "Could not open this book."
+msgstr "Nem sikerült megnyitni ezt a könyvet."
+
+msgid "Import progress"
+msgstr "Olvasási haladás importálása"
+
+msgid "Use backup"
+msgstr "Mentés használata"
+
+msgid "Keep local"
+msgstr "Helyi megtartása"
+
+msgid "On this device"
+msgstr "Ezen az eszközön"
+
+msgid "In backup"
+msgstr "A biztonsági mentésben"
+
+msgid "Books in import"
+msgstr "Importálandó könyvek"
+
+msgid "New bookmarks"
+msgstr "Új könyvjelzők"
+
+msgid "Books to match when opened"
+msgstr "Megnyitáskor párosítandó könyvek"
+
+msgid "Skipped books"
+msgstr "Kihagyott könyvek"
+
+msgid "Progress imported."
+msgstr "Az olvasási haladás importálva."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nincs új olvasási haladás vagy könyvjelző."
+
+msgid "Could not import progress."
+msgstr "Az olvasási haladás nem importálható."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Az importáláshoz másolja a biztonsági mentést ide: $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Az olvasási előzmények megváltoztak. Ellenőrizze újra az importálást."
+
+msgid "Recover reading progress"
+msgstr "Olvasási haladás visszaállítása"
+
+msgid "Recover progress"
+msgstr "Haladás visszaállítása"
+
+msgid "Recover"
+msgstr "Visszaállítás"
+
+msgid "Last reading position"
+msgstr "Utolsó olvasási hely"
+
+msgid "Bookmark"
+msgstr "Könyvjelző"
+
+msgid "Multiple matches"
+msgstr "Több találat"
+
+msgid "No match"
+msgstr "Nincs találat"
+
+msgid "Landmarks"
+msgstr "Tájékozódási pontok"
+
+msgid "Screen page"
+msgstr "Képernyőoldal"
+
+msgid "Printed page"
+msgstr "Nyomtatott oldal"
+
+msgid "Printed page not found."
+msgstr "A nyomtatott oldal nem található."
+
+msgid "More than one printed page has this label."
+msgstr "Több nyomtatott oldal viseli ezt a jelölést."
+
+msgid "Reading progress not saved"
+msgstr "Az olvasási haladás nincs mentve"
+
+msgid "Retry save"
+msgstr "Mentés újra"
+
+msgid "Reading progress saved."
+msgstr "Az olvasási haladás mentve."
+
+msgid "Fit"
+msgstr "Illesztés"
+
+msgid "View illustration"
+msgstr "Illusztráció megtekintése"
+
+msgid "Clear"
+msgstr "Törlés"
+
+msgid "Expand"
+msgstr "Kibontás"
+
+msgid "Collapse"
+msgstr "Összecsukás"
+
+msgid "Reading time"
+msgstr "Olvasási idő"
+
+msgid "Today"
+msgstr "Ma"
+
+msgid "Past seven days"
+msgstr "Az elmúlt hét nap"
+
+msgid "Could not load reading time."
+msgstr "Az olvasási idő nem tölthető be."
+
+msgid "$1 h $2 min"
+msgstr "$1 ó $2 p"
+
+msgid "$1 min $2 s"
+msgstr "$1 p $2 mp"
+
+msgid "Contents slot"
+msgstr "Tartalomjegyzék gomb"
+
+msgid "Dictionary slot"
+msgstr "Szótár gomb"
+
+msgid "Search slot"
+msgstr "Keresés gomb"
+
+msgid "Device default"
+msgstr "Eszköz alapbeállítása"
+
+msgid "Restore defaults"
+msgstr "Alapbeállítások visszaállítása"
+
+msgid "Quick Menu shortcuts"
+msgstr "Gyorsmenü parancsikonjai"
+
+msgid "Frontlight presets"
+msgstr "Világítási profilok"
+
+msgid "Could not load frontlight presets."
+msgstr "A világítási profilok betöltése nem sikerült."
+
+msgid "Adjust frontlight"
+msgstr "Világítás beállítása"
+
+msgid "Save current light as preset"
+msgstr "Jelenlegi világítás mentése profilként"
+
+msgid "$1% brightness"
+msgstr "Fényerő: $1%"
+
+msgid "$1% warmth"
+msgstr "Meleg árnyalat: $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "A világítási profil mentése nem sikerült."

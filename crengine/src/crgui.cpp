@@ -1003,11 +1003,15 @@ static void settingsText(LVDrawBuf &buf, lvRect rc, lString32 text, LVFontRef fo
 }
 
 class CRSettingsTextButtonSkin : public CRButtonSkin {
+    static constexpr int frameInset = 3;
+    static constexpr int horizontalTextInset = 8;
     LVFontRef _font;
     lString32 _text;
     lUInt32 _ink, _paper;
     bool _chosen, _enabled;
 public:
+    static constexpr int horizontalPadding() { return 2 * (frameInset + horizontalTextInset); }
+
     CRSettingsTextButtonSkin(LVFontRef font, lString32 text, lUInt32 ink, lUInt32 paper,
                              bool chosen = false, bool enabled = true)
         : _font(font), _text(text), _ink(ink), _paper(paper), _chosen(chosen), _enabled(enabled) {}
@@ -1015,10 +1019,10 @@ public:
         bool filled = _chosen || (flags & PRESSED);
         lUInt32 ink = _enabled ? _ink : 0x888888;
         lvRect rc(rect);
-        rc.shrinkBy(lvRect(3,3,3,3));
+        rc.shrinkBy(lvRect(frameInset, frameInset, frameInset, frameInset));
         buf.FillRect(rc, filled ? ink : _paper);
         buf.DrawFrame(rc, ink, 1);
-        rc.shrinkBy(lvRect(8,2,8,2));
+        rc.shrinkBy(lvRect(horizontalTextInset, 2, horizontalTextInset, 2));
         settingsText(buf, rc, _text, _font, filled ? _paper : ink, true);
     }
 };
@@ -1033,6 +1037,34 @@ public:
     virtual bool onTouch(CRGUITouchEventType type) {
         // One action on release, including after a long hold.
         return _enabled && type != CRTOUCH_DOWN_LONG && CRButtonControl::onTouch(type);
+    }
+};
+
+class CRSettingsSearchButtonSkin : public CRButtonSkin {
+    lUInt32 _ink, _paper;
+public:
+    CRSettingsSearchButtonSkin(lUInt32 ink, lUInt32 paper) : _ink(ink), _paper(paper) {}
+    void drawButton(LVDrawBuf &buf, const lvRect &rect, int flags = ENABLED) override {
+        const lUInt32 ink = flags & PRESSED ? _paper : _ink;
+        const lUInt32 paper = flags & PRESSED ? _ink : _paper;
+        lvRect frame(rect);
+        frame.shrinkBy(lvRect(3,3,3,3));
+        buf.FillRect(frame, paper);
+        buf.DrawFrame(frame, _ink, 1);
+        const int radius = std::max(3, std::min(frame.width(), frame.height()) / 5);
+        const int stroke = std::max(2, radius / 5);
+        const int innerRadius = radius - stroke;
+        const int cx = frame.left + frame.width() / 2 - radius / 3;
+        const int cy = frame.top + frame.height() / 2 - radius / 3;
+        for (int dy = -radius; dy <= radius; ++dy) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                const int distance = dx * dx + dy * dy;
+                if (distance <= radius * radius && distance >= innerRadius * innerRadius)
+                    buf.FillRect(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, ink);
+            }
+        }
+        for (int offset = radius * 2 / 3; offset <= radius * 4 / 3; ++offset)
+            buf.FillRect(cx + offset, cy + offset, cx + offset + stroke, cy + offset + stroke, ink);
     }
 };
 
@@ -1101,7 +1133,8 @@ void CRMenu::drawTitleBar() {
 
 void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &context,
                                       LVFontRef titleFont, LVFontRef buttonFont,
-                                      const lString32 &left, const lString32 &right, int rightButton) {
+                                      const lString32 &left, const lString32 &right, int rightButton,
+                                      bool showSettingsSearch) {
     LVDrawBuf &buf = *_wm->getScreen()->getCanvas();
     CRRectSkinRef skin = getSkin()->getTitleSkin();
     lvRect header;
@@ -1112,20 +1145,38 @@ void CRGUIWindowBase::drawReaderHeader(const lString32 &title, const lString32 &
     LVFontRef font = buttonFont;
     const lString32 &done = right;
     int width = std::max(header.height()*3/2, (int)font->getTextWidth(left.c_str(),left.length())+32);
-    width = std::max(width, (int)font->getTextWidth(done.c_str(),done.length())+32);
+    const int rightLabelWidth = font->getTextWidth(done.c_str(), done.length());
+    width = std::max(width, rightLabelWidth + 32);
     width = std::min(width, header.width()/3);
+    constexpr int buttonInset = 8;
+    const int rightPadding = 2 * buttonInset + CRSettingsTextButtonSkin::horizontalPadding();
+    const int rightWidth = std::min(header.width()/3, std::max(width, rightLabelWidth + rightPadding));
     lvRect back(header), apply(header), caption(header);
     back.right = back.left + width;
-    apply.left = apply.right - width;
-    back.shrinkBy(lvRect(8,12,8,12));
-    apply.shrinkBy(lvRect(8,12,8,12));
-    caption.left += width + 8; caption.right -= width + 8;
+    apply.left = apply.right - rightWidth;
+    back.shrinkBy(lvRect(buttonInset, 12, buttonInset, 12));
+    apply.shrinkBy(lvRect(buttonInset, 12, buttonInset, 12));
+    caption.left += width + buttonInset;
+    caption.right -= rightWidth + buttonInset;
     CRButtonSkinRef backSkin(new CRSettingsTextButtonSkin(font,left,ink,paper));
     CRButtonSkinRef doneSkin(new CRSettingsTextButtonSkin(font,done,ink,paper,true));
-    backSkin->drawButton(buf,back); doneSkin->drawButton(buf,apply);
+    backSkin->drawButton(buf,back);
+    if (!done.empty())
+        doneSkin->drawButton(buf,apply);
     if (!_controlsCreated) {
         addControl(new CRSettingsButtonControl(this,back,backSkin,DCMD_BUTTON_PRESSED,BTN_CLOSE));
-        addControl(new CRSettingsButtonControl(this,apply,doneSkin,DCMD_BUTTON_PRESSED,rightButton));
+        if (!done.empty())
+            addControl(new CRSettingsButtonControl(this,apply,doneSkin,DCMD_BUTTON_PRESSED,rightButton));
+    }
+    if (showSettingsSearch) {
+        lvRect search(back);
+        search.left = back.right + 8;
+        search.right = search.left + search.height();
+        caption.left = search.right + 8;
+        CRButtonSkinRef searchSkin(new CRSettingsSearchButtonSkin(ink, paper));
+        searchSkin->drawButton(buf, search);
+        if (!_controlsCreated)
+            addControl(new CRSettingsButtonControl(this, search, searchSkin, DCMD_BUTTON_PRESSED, BTN_SETTINGS_SEARCH));
     }
     lvRect scope(caption);
     scope.bottom = scope.top + font->getHeight() + 8;

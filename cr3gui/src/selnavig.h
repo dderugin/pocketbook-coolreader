@@ -25,6 +25,7 @@ protected:
 #if CR_POCKETBOOK == 1
     bool _searching = false;
     int _pressedCommand = 0;
+    virtual bool hasResultsAction() const { return false; }
     virtual void draw();
 #endif
 public:

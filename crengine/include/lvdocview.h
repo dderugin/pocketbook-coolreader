@@ -50,6 +50,7 @@
 #include "lvthread.h"
 #include "lvdocviewcmd.h"
 #include "lvdocviewprops.h"
+#include <vector>
 
 
 const lChar32 * getDocFormatName( doc_format_t fmt );
@@ -296,6 +297,7 @@ public:
     ldomWordEx * reducePattern();
     // selects word of current page with specified coords;
     void selectWord(int x, int y);
+    bool selectWord(const ldomXPointer &start);
 };
 
 
@@ -356,6 +358,10 @@ class LVDocView : public CacheLoadingCallback
     friend class LVDrawThread;
 public:
     enum class PageSearchStatus { Pending, Found, NotFound, Canceled };
+    struct SearchResult {
+        lString32 chapter, snippet, position;
+        int length, page;
+    };
 private:
     struct PageSearch;
     std::unique_ptr<PageSearch> m_pageSearch;
@@ -432,6 +438,7 @@ protected:
 
 private:
     lString32 m_filename;
+    lString32 m_historyFingerprint;
 #define ORIGINAL_FILENAME_PATCH
 #ifdef ORIGINAL_FILENAME_PATCH
     lString32 m_originalFilename;
@@ -487,6 +494,7 @@ private:
     CRPropRef m_doc_props;
 
     bool m_swapDone;
+    bool m_checkSwitchFormat = false;
 
     /// edit cursor position
     ldomXPointer m_cursorPos;
@@ -529,7 +537,7 @@ protected:
     bool getCursorDocRect( ldomXPointer ptr, lvRect & rc );
     /// load document from stream (internal)
     bool loadDocumentInt( LVStreamRef stream, bool metadataOnly = false );
-    bool loadDocumentWithHistory(LVStreamRef stream, CRFileHistRecord *record, bool metadataOnly);
+    bool loadDocumentWithHistory(LVStreamRef stream, const lString32 &path, bool metadataOnly);
     /// get section bounds for specific root node and specific section depth level, in 1/100 of percent
     void getSectionBoundsInt( LVArray<int>& bounds, ldomNode* node , lUInt16 section_id, int target_level, int level );
 public:
@@ -540,7 +548,10 @@ public:
     /// set status bar and clock mode
     void setStatusMode( int pos, bool showClock, bool showTitle, bool showBattery, bool showChapterMarks, bool showPercent, bool showPageNumber, bool showPageCount, bool showChapterPagesRemain = false );
     /// draw to specified buffer by either Y pos or page number (unused param should be -1)
-    void Draw( LVDrawBuf & drawbuf, int pageTopPosition, int pageNumber, bool rotate, bool autoresize = true);
+    void Draw( LVDrawBuf & drawbuf, int pageTopPosition, int pageNumber, bool rotate,
+               bool autoresize = true, bool drawStatus = true);
+    /// Render a destination in the current layout without navigating or using the page image cache.
+    bool drawPagePreview(LVDrawBuf &drawbuf, int page);
     /// ensure current position is set to current bookmark value
     void checkPos();
     LVFontRef getBatteryFont() const { return m_batteryFont; }
@@ -752,6 +763,10 @@ public:
     bool beginPageSearch(const lString32 &pattern, int origin, int direction, int fromPage = -1);
     PageSearchStatus continuePageSearch(int &foundPage);
     void cancelPageSearch();
+    /// Scan the whole book forward without changing the current page or selection.
+    bool beginSearchResults(const lString32 &pattern);
+    PageSearchStatus continueSearchResults(std::vector<SearchResult> &results);
+    int jumpToSearchResult(const SearchResult &result, lUInt32 renderingHash);
     /// get page text, -1 for current page
     lString32 getPageText( bool wrapWords, int pageIndex=-1 );
     /// returns number of non-space characters on current page
@@ -790,6 +805,7 @@ public:
 #endif
     /// returns true if document is opened
     bool isDocumentOpened();
+    const lString32 &getHistoryFingerprint() const { return m_historyFingerprint; }
     /// returns section bounds, in 1/100 of percent
     LVArray<int> & getSectionBounds( int max_count = 10000, int depth = 32, bool for_external_update=false );
     /// sets battery state
@@ -957,7 +973,8 @@ public:
     LVStreamRef getDocumentFileStream( lString32 filePath );
 
     /// draws page to image buffer
-    void drawPageTo( LVDrawBuf * drawBuf, const LVRendPageInfo & page, lvRect * pageRect, int pageCount, int basePage);
+    void drawPageTo( LVDrawBuf * drawBuf, const LVRendPageInfo & page, lvRect * pageRect,
+                     int pageCount, int basePage, bool drawStatus = true);
     /// draws coverpage to image buffer
     void drawCoverTo( LVDrawBuf * drawBuf, lvRect & rc );
     /// returns cover page image source, if any
@@ -1076,6 +1093,23 @@ public:
     /// restore last file position
     void restorePosition();
 
+    enum class EditionMatch { Missing, Ambiguous, Matched };
+    struct EditionRecoveryEntry {
+        CRBookmark source;
+        EditionMatch status = EditionMatch::Missing;
+        ldomXPointer start;
+        ldomXPointer end;
+    };
+    struct EditionRecovery {
+        ldomDocument *document = nullptr;
+        lString32 title;
+        std::vector<EditionRecoveryEntry> entries;
+    };
+
+    CRFileHistRecord *previousEdition(bool onlyForNewEdition = false);
+    EditionRecovery previewEditionRecovery();
+    bool applyEditionRecovery(const EditionRecovery &preview);
+
 #ifdef ORIGINAL_FILENAME_PATCH
     void setOriginalFilename( const lString32 & fn ) {
         m_originalFilename = fn;
@@ -1100,6 +1134,8 @@ public:
 
     /// Constructor
     LVDocView( int bitsPerPixel=-1, bool noDefaultDocument=false );
+    std::unique_ptr<LVDocView> createBookSwitchView();
+    bool loadBookForSwitch(const lChar32 *filename);
     /// Destructor
     virtual ~LVDocView();
 };

@@ -3099,3 +3099,225 @@ msgstr "המגע נעול"
 
 msgid "Touch unlocked"
 msgstr "המגע שוחרר"
+
+msgid "Back up and restore"
+msgstr "גיבוי ושחזור"
+
+msgid "Export backup"
+msgstr "ייצוא גיבוי"
+
+msgid "Restore backup"
+msgstr "שחזור גיבוי"
+
+msgid "Could not save the backup."
+msgstr "לא ניתן לשמור את הגיבוי."
+
+msgid "Backup saved to $1"
+msgstr "הגיבוי נשמר ב־$1"
+
+msgid "Could not prepare the restore."
+msgstr "לא ניתן להכין את השחזור."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "יש להעתיק גיבוי אל $1 כדי לשחזר אותו."
+
+msgid "The backup is invalid."
+msgstr "הגיבוי אינו תקין."
+
+msgid "Books in backup"
+msgstr "ספרים בגיבוי"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "הנתונים הנוכחיים יוחלפו. יש לפתוח מחדש את CoolReader להשלמת השחזור."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "להחליף את הגיבוי הקיים של CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "השחזור לא הושלם. יש לבדוק את האחסון ולפתוח מחדש את CoolReader."
+
+msgid "Find chapter"
+msgstr "חיפוש פרק"
+
+msgid "Clear chapter search"
+msgstr "ניקוי חיפוש הפרקים"
+
+msgid "No matching chapters."
+msgstr "לא נמצאו פרקים תואמים."
+
+msgid "Results"
+msgstr "תוצאות"
+
+msgid "Page $1"
+msgstr "עמוד $1"
+
+msgid "No matching passages."
+msgstr "לא נמצאו קטעים תואמים."
+
+msgid "Search Settings"
+msgstr "חיפוש בהגדרות"
+
+msgid "No matching settings."
+msgstr "לא נמצאו הגדרות תואמות."
+
+msgid "Could not open this book."
+msgstr "לא ניתן לפתוח את הספר הזה."
+
+msgid "Import progress"
+msgstr "ייבוא התקדמות הקריאה"
+
+msgid "Use backup"
+msgstr "שימוש בגיבוי"
+
+msgid "Keep local"
+msgstr "שמירת המיקום המקומי"
+
+msgid "On this device"
+msgstr "במכשיר זה"
+
+msgid "In backup"
+msgstr "בגיבוי"
+
+msgid "Books in import"
+msgstr "ספרים לייבוא"
+
+msgid "New bookmarks"
+msgstr "סימניות חדשות"
+
+msgid "Books to match when opened"
+msgstr "ספרים לשיוך בעת הפתיחה"
+
+msgid "Skipped books"
+msgstr "ספרים שדולגו"
+
+msgid "Progress imported."
+msgstr "התקדמות הקריאה יובאה."
+
+msgid "No new reading progress or bookmarks."
+msgstr "אין התקדמות או סימניות חדשות."
+
+msgid "Could not import progress."
+msgstr "לא ניתן לייבא את התקדמות הקריאה."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "כדי לייבא התקדמות, יש להעתיק גיבוי אל $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "היסטוריית הקריאה השתנתה. יש לבדוק שוב את הייבוא."
+
+msgid "Recover reading progress"
+msgstr "שחזור התקדמות הקריאה"
+
+msgid "Recover progress"
+msgstr "שחזור התקדמות"
+
+msgid "Recover"
+msgstr "שחזור"
+
+msgid "Last reading position"
+msgstr "מיקום הקריאה האחרון"
+
+msgid "Bookmark"
+msgstr "סימנייה"
+
+msgid "Multiple matches"
+msgstr "כמה התאמות"
+
+msgid "No match"
+msgstr "אין התאמה"
+
+msgid "Landmarks"
+msgstr "נקודות ציון"
+
+msgid "Screen page"
+msgstr "עמוד במסך"
+
+msgid "Printed page"
+msgstr "עמוד מודפס"
+
+msgid "Printed page not found."
+msgstr "העמוד המודפס לא נמצא."
+
+msgid "More than one printed page has this label."
+msgstr "לכמה עמודים מודפסים יש תווית זו."
+
+msgid "Reading progress not saved"
+msgstr "התקדמות הקריאה לא נשמרה"
+
+msgid "Retry save"
+msgstr "לנסות לשמור שוב"
+
+msgid "Reading progress saved."
+msgstr "התקדמות הקריאה נשמרה."
+
+msgid "Fit"
+msgstr "התאמה"
+
+msgid "View illustration"
+msgstr "הצגת האיור"
+
+msgid "Clear"
+msgstr "נקה"
+
+msgid "Expand"
+msgstr "הרחב"
+
+msgid "Collapse"
+msgstr "כווץ"
+
+msgid "Reading time"
+msgstr "זמן קריאה"
+
+msgid "Today"
+msgstr "היום"
+
+msgid "Past seven days"
+msgstr "שבעת הימים האחרונים"
+
+msgid "Could not load reading time."
+msgstr "לא ניתן לטעון את זמן הקריאה."
+
+msgid "$1 h $2 min"
+msgstr "$1 שע׳ $2 דק׳"
+
+msgid "$1 min $2 s"
+msgstr "$1 דק׳ $2 שנ׳"
+
+msgid "Contents slot"
+msgstr "לחצן תוכן עניינים"
+
+msgid "Dictionary slot"
+msgstr "לחצן מילון"
+
+msgid "Search slot"
+msgstr "לחצן חיפוש"
+
+msgid "Device default"
+msgstr "ברירת המחדל של המכשיר"
+
+msgid "Restore defaults"
+msgstr "שחזור ברירות המחדל"
+
+msgid "Quick Menu shortcuts"
+msgstr "קיצורי תפריט מהיר"
+
+msgid "Frontlight presets"
+msgstr "הגדרות תאורה שמורות"
+
+msgid "Could not load frontlight presets."
+msgstr "לא ניתן לטעון את הגדרות התאורה השמורות."
+
+msgid "Adjust frontlight"
+msgstr "כוונון התאורה"
+
+msgid "Save current light as preset"
+msgstr "שמירת התאורה הנוכחית כהגדרה"
+
+msgid "$1% brightness"
+msgstr "בהירות $1%"
+
+msgid "$1% warmth"
+msgstr "גוון חם $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "לא ניתן לשמור את הגדרת התאורה."

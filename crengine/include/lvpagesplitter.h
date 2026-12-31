@@ -429,6 +429,7 @@ public:
         progressTimeout.restart(RENDER_PROGRESS_INTERVAL_MILLIS);
     }
     bool updateRenderProgress( int numFinalBlocksRendered );
+    bool isLoadCanceled() const;
 
     bool wantsLines() { return gather_lines; }
 

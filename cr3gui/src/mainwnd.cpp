@@ -28,6 +28,7 @@
 
 #include <cri18n.h>
 #include <cr3version.h>
+#include "lvrend.h"
 
 #ifdef WITH_DICT
 #include "dictdlg.h"
@@ -362,6 +363,11 @@ void V3DocViewWin::OnLoadFileStart( lString32 filename )
     _loadFileStart = time((time_t)0);
 }
 
+bool V3DocViewWin::shouldShowLoadProgress() const
+{
+    return time(nullptr) - _loadFileStart >= SECONDS_BEFORE_PROGRESS_BAR;
+}
+
 /// format detection finished
 void V3DocViewWin::OnLoadFileFormatDetected( doc_format_t fileFormat )
 {
@@ -560,29 +566,77 @@ void V3DocViewWin::closing()
 
 bool V3DocViewWin::loadDocument( lString32 filename )
 {
-#ifdef POCKETBOOK_FW6
+    _bookLoadCanceled = false;
     const lString32 previousFile = _fileName;
-    if (!_appearanceScope.empty()) {
+    const lString32 previousCssDir = _cssDir;
+    const lString8 previousCss = _css;
+    const time_t previousLoadStart = _loadFileStart;
+    const int previousFontWeight = LVRendGetBaseFontWeight();
+    std::unique_ptr<LVDocView> previousView;
+#ifdef POCKETBOOK_FW6
+    const auto previousAppearance = canCancelBookLoad() ? readingpresets::appearance(_props) : CRPropRef();
+    const auto previousBaseAppearance = _baseAppearance;
+    const auto previousAppliedAppearance = _appliedAppearance;
+    const auto previousAppearanceScope = _appearanceScope;
+    if (!_appearanceScope.empty())
         checkpointState();
+#endif
+    // Load into a separate view while the original document, anchor and page
+    // images are still available. Loading can fail after parsing has started.
+    if (_docview->isDocumentOpened()) {
+        _docview->savePosition();
+        auto candidate = _docview->createBookSwitchView();
+        previousView.reset(_docview);
+        _docview = candidate.release();
+        _docview->setCallback(this);
+        _switchingBook = true;
+    }
+#ifdef POCKETBOOK_FW6
+    if (!_appearanceScope.empty()) {
         _docview->propsApply(_baseAppearance);
         readingpresets::removeMissingAppearance(_baseAppearance, _docview->propsGetCurrent());
-        readingpresets::replaceAppearance(_baseAppearance, _props);
     }
 #endif
     _fileName = filename;
-    if ( !_docview->LoadDocument( filename.c_str() ) ) {
-    	CRLog::error("V3DocViewWin::loadDocument( %s ) - failed!", UnicodeToUtf8(filename).c_str() );
-#ifdef POCKETBOOK_FW6
+    const bool loaded = previousView ? _docview->loadBookForSwitch(filename.c_str())
+                                     : _docview->LoadDocument(filename.c_str());
+    const auto rollback = [&] {
+        _switchingBook = false;
+        if (!_bookLoadCanceled)
+            CRLog::error("V3DocViewWin::loadDocument( %s ) - failed!", UnicodeToUtf8(filename).c_str());
         _fileName = previousFile;
-        if (!_appearanceScope.empty()) {
+        _cssDir = previousCssDir;
+        _css = previousCss;
+        _loadFileStart = previousLoadStart;
+        const bool switching = static_cast<bool>(previousView);
+        if (switching) {
+            std::unique_ptr<LVDocView> failed(_docview);
+            failed->setCallback(nullptr);
+            _docview = previousView.release();
+            LVRendSetBaseFontWeight(previousFontWeight);
+            requestFullRedraw();
+        } else if (_bookLoadCanceled) {
+            _docview->Clear();
+        }
+#ifdef POCKETBOOK_FW6
+        if (!previousAppearance.isNull()) {
+            readingpresets::replaceAppearance(previousAppearance, _props);
+            _baseAppearance = previousBaseAppearance;
+            _appliedAppearance = previousAppliedAppearance;
+            _appearanceScope = previousAppearanceScope;
+        }
+        if (!switching && !_bookLoadCanceled && !_appearanceScope.empty()) {
             _docview->propsApply(_appliedAppearance);
             readingpresets::removeMissingAppearance(_appliedAppearance, _docview->propsGetCurrent());
-            readingpresets::replaceAppearance(_appliedAppearance, _props);
         }
 #endif
         return false;
-    }
+    };
+    if (!loaded || _bookLoadCanceled)
+        return rollback();
 #ifdef POCKETBOOK_FW6
+    if (!_appearanceScope.empty())
+        readingpresets::replaceAppearance(_baseAppearance, _props);
     if (!_readingPresetFile.empty()) {
         CRReadingStateWriter::syncFontSettings(*_docview, _props);
         _baseAppearance = readingpresets::appearance(_props);
@@ -595,8 +649,20 @@ bool V3DocViewWin::loadDocument( lString32 filename )
         }
     }
 #endif
-    //_docview->swapToCache();
+    if (canCancelBookLoad()) {
+        // Keep the original view until the replacement has been laid out.
+        _docview->Render();
+        if (_bookLoadCanceled)
+            return rollback();
+    }
+    _switchingBook = false;
     _docview->restorePosition();
+    if (previousView) {
+        onBookSwitched();
+        previousView->setCallback(nullptr);
+        requestFullRedraw();
+    }
+    onBookOpened();
     return true;
 }
 
@@ -672,17 +738,19 @@ bool V3DocViewWin::loadSettings( lString32 filename )
 void V3DocViewWin::reportSaveResult(bool saved, bool history)
 {
     bool &failed = history ? _historySaveFailed : _settingsSaveFailed;
-    if (!saved && !failed) {
+    if (failed == !saved)
+        return;
+    failed = !saved;
+    if (history && onHistorySaveStateChanged(saved))
+        return;
 #if CR_POCKETBOOK == 1
-        // Show one warning per failure episode, including background/exit saves.
-        // A successful retry permits a warning for a later, independent failure.
+    if (!saved) {
         Message(ICON_WARNING, const_cast<char *>("CoolReader"),
             history ? _("Could not save reading position and bookmarks. Changes may be lost.")
                     : _("Could not save settings. Changes may be lost when CoolReader closes."),
             4000);
-#endif
     }
-    failed = !saved;
+#endif
 }
 
 bool V3DocViewWin::saveSettings( lString32 filename )
@@ -838,14 +906,15 @@ void V3DocViewWin::showSettingsMenu()
 }
 
 #ifdef POCKETBOOK_PRO
-void V3DocViewWin::showTocTouchMenu(tocentry *tocItems, int length, int currentPage)
+void V3DocViewWin::showTocTouchMenu(tocentry *tocItems, int length, int currentPage,
+                                   const std::vector<lString32> &parents)
 {
     _props = _docview->propsGetCurrent() | _props;
     _newProps = LVClonePropsContainer( _props );
     lvRect rc = _wm->getScreen()->getRect();
     CRMenu * mainMenu = new CRTocMenu( _wm, _newProps, MCMD_TOC_TOUCH,
                                       getMenuAccelerators(), rc, tocItems,
-                                      length, currentPage );
+                                      length, currentPage, parents, *this );
     // CRTOCDialog * mainMenu = new CRTOCDialog( _wm,
             // lString32( _("Table of contents") ),
             // MCMD_GO_PAGE_APPLY,  _docview->getPageCount(), _docview );
@@ -899,18 +968,17 @@ lString32 V3DocViewWin::getHelpFile( )
 
 void V3DocViewWin::openRecentBook( int index )
 {
-    _docview->savePosition();
-    LVPtrVector<CRFileHistRecord> & files = _docview->getHistory()->getRecords();
-    if ( index >= 1 && index < files.length() ) {
-        CRFileHistRecord * file = files.get( index );
-        lString32 fn = file->getFilePathName();
-        // TODO: check error
-        if ( LVFileExists(fn) ) {
-            //showWaitIcon();
-            loadDocument( fn );
-        }
-        //_docview->swapToCache();
-    }
+    const auto &files = _docview->getHistory()->getRecords();
+    if (index < 1 || index >= files.length())
+        return;
+    if (files[index]->getFileName().empty())
+        return;
+    const lString32 filename = files[index]->getFilePathName();
+    if (loadDocument(filename) || bookLoadCanceled())
+        return;
+#if CR_POCKETBOOK == 1
+    Message(ICON_WARNING, "CoolReader", _("Could not open this book."), 4000);
+#endif
 }
 
 void V3DocViewWin::showHelpDialog()
@@ -958,7 +1026,8 @@ void V3DocViewWin::showMainMenu()
 {
 #ifdef POCKETBOOK_FW6
     CRMenu *menu=createReaderMenu(_wm,getMenuAccelerators(),
-        _wm->getAccTables().get(lString32("mainMenuItems")),!_helpFile.empty());
+        _wm->getAccTables().get(lString32("mainMenuItems")), !_helpFile.empty(),
+        _docview->previousEdition() != nullptr, _historySaveFailed, pbFrontlightPresetsAvailable());
     _wm->activateWindow(menu);
 #else
     lvRect fullRc = _wm->getScreen()->getRect();
@@ -1290,16 +1359,21 @@ bool V3DocViewWin::onCommand( int command, int params )
         showRecentBooksMenu();
         return true;
     case MCMD_OPEN_RECENT_BOOK:
-        _docview->swapToCache();
-        _docview->updateCache();
-        _docview->getDocument()->updateMap();
-        openRecentBook( params );
-        return true;
     case MCMD_SWITCH_TO_RECENT_BOOK:
-        _docview->swapToCache();
-        _docview->updateCache();
-        _docview->getDocument()->updateMap();
-        openRecentBook( 1 );
+        if (_docview->isDocumentOpened()) {
+            _docview->swapToCache();
+            _docview->updateCache();
+            _docview->getDocument()->updateMap();
+        }
+        if (command == MCMD_OPEN_RECENT_BOOK) {
+            openRecentBook(params);
+        } else {
+            const auto &files = _docview->getHistory()->getRecords();
+            int index = 1;
+            while (index < files.length() && files[index]->getFileName().empty())
+                ++index;
+            openRecentBook(index);
+        }
         return true;
     case MCMD_ABOUT:
         showAboutDialog();
@@ -1406,7 +1480,7 @@ bool V3DocViewWin::onCommand( int command, int params )
 /// first page is loaded from file an can be formatted for preview
 void V3DocViewWin::OnLoadFileFirstPagesReady()
 {
-    if ( DISABLE_FIRST_PAGE_RENDER || !_props->getBoolDef( PROP_PROGRESS_SHOW_FIRST_PAGE, 1 ) ) {
+    if ( _switchingBook || DISABLE_FIRST_PAGE_RENDER || !_props->getBoolDef( PROP_PROGRESS_SHOW_FIRST_PAGE, 1 ) ) {
         CRLog::info( "OnLoadFileFirstPagesReady() - don't paint first page because " PROP_PROGRESS_SHOW_FIRST_PAGE " setting is 0" );
         return;
     }

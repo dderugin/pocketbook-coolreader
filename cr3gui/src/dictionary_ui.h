@@ -26,12 +26,17 @@ inline int titleHeight(const lvRect &window, bool showToolbar) {
 }
 // The same rectangles drive painting and touch input, in every orientation.
 struct Header {
-    lvRect buttons[7];
+    static constexpr int resizeButton = 7;
+    static constexpr int buttonCount = 8;
+    lvRect buttons[buttonCount];
     Header(const lvRect &rc, bool showToolbar, bool showEntries = false) {
         int middle = showToolbar ? rc.top + rc.height()/2 : rc.bottom;
         int closeWidth = std::max(80, rc.width()/7);
         buttons[0] = lvRect(rc.left,rc.top,rc.right-closeWidth,middle);
         buttons[1] = lvRect(rc.right-closeWidth,rc.top,rc.right,middle);
+        const int resizeWidth = std::max(100, rc.width() / 4);
+        buttons[resizeButton] = lvRect(buttons[0].right - resizeWidth, rc.top, buttons[0].right, middle);
+        buttons[0].right -= resizeWidth;
         if (!showToolbar) {
             if (showEntries) {
                 const int width = std::min(buttons[0].width() / 3, std::max(90, rc.width() / 6));
@@ -45,7 +50,7 @@ struct Header {
             buttons[order[i]] = lvRect(rc.left+rc.width()*i/5,middle,rc.left+rc.width()*(i+1)/5,rc.bottom);
     }
     int hit(int x,int y) const {
-        for (int i=0;i<7;++i) if (buttons[i].isPointInside(lvPoint(x,y))) return i;
+        for (int i=0;i<buttonCount;++i) if (buttons[i].isPointInside(lvPoint(x,y))) return i;
         return -1;
     }
 };
@@ -163,12 +168,13 @@ inline void dropdown(LVDrawBuf &buf,const lvRect &rc) {
     for (int row=0;row<8;++row) buf.FillRect(x-8+row,y+row,x+8-row,y+row+1,0);
 }
 inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &caption,int selected,bool active,bool showToolbar,
-                   bool showEntries = false) {
+                   bool showEntries = false, bool expanded = false) {
     skin->draw(buf,rc);
     Header layout(rc,showToolbar,showEntries);
-    const char *labels[]={"",_("Close"),_("Google"),_("Wikipedia"),_("Entries"),_("Pick word"),_("Search")};
+    const char *labels[] = {"", _("Close"), _("Google"), _("Wikipedia"), _("Entries"), _("Pick word"), _("Search"),
+                            expanded ? _("Collapse") : _("Expand")};
     int size=std::max(14,std::min(rc.width()>=1000?30:24,layout.buttons[0].height()/2));
-    for (int i=0;i<7;++i) {
+    for (int i = 0; i < Header::buttonCount; ++i) {
         const lvRect &r=layout.buttons[i];
         if (r.isEmpty()) continue;
         lvRect text(r);

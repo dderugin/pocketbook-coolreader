@@ -2424,3 +2424,225 @@ msgstr ""
 
 msgid "Touch unlocked"
 msgstr ""
+
+msgid "Back up and restore"
+msgstr ""
+
+msgid "Export backup"
+msgstr ""
+
+msgid "Restore backup"
+msgstr ""
+
+msgid "Could not save the backup."
+msgstr ""
+
+msgid "Backup saved to $1"
+msgstr ""
+
+msgid "Could not prepare the restore."
+msgstr ""
+
+msgid "Copy a backup to $1 to restore it."
+msgstr ""
+
+msgid "The backup is invalid."
+msgstr ""
+
+msgid "Books in backup"
+msgstr ""
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr ""
+
+msgid "Replace the existing CoolReader backup?"
+msgstr ""
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr ""
+
+msgid "Find chapter"
+msgstr ""
+
+msgid "Clear chapter search"
+msgstr ""
+
+msgid "No matching chapters."
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "Page $1"
+msgstr ""
+
+msgid "No matching passages."
+msgstr ""
+
+msgid "Search Settings"
+msgstr ""
+
+msgid "No matching settings."
+msgstr ""
+
+msgid "Could not open this book."
+msgstr ""
+
+msgid "Import progress"
+msgstr ""
+
+msgid "Use backup"
+msgstr ""
+
+msgid "Keep local"
+msgstr ""
+
+msgid "On this device"
+msgstr ""
+
+msgid "In backup"
+msgstr ""
+
+msgid "Books in import"
+msgstr ""
+
+msgid "New bookmarks"
+msgstr ""
+
+msgid "Books to match when opened"
+msgstr ""
+
+msgid "Skipped books"
+msgstr ""
+
+msgid "Progress imported."
+msgstr ""
+
+msgid "No new reading progress or bookmarks."
+msgstr ""
+
+msgid "Could not import progress."
+msgstr ""
+
+msgid "Copy a backup to $1 to import progress."
+msgstr ""
+
+msgid "Reading history changed. Review the import again."
+msgstr ""
+
+msgid "Recover reading progress"
+msgstr ""
+
+msgid "Recover progress"
+msgstr ""
+
+msgid "Recover"
+msgstr ""
+
+msgid "Last reading position"
+msgstr ""
+
+msgid "Bookmark"
+msgstr ""
+
+msgid "Multiple matches"
+msgstr ""
+
+msgid "No match"
+msgstr ""
+
+msgid "Landmarks"
+msgstr ""
+
+msgid "Screen page"
+msgstr ""
+
+msgid "Printed page"
+msgstr ""
+
+msgid "Printed page not found."
+msgstr ""
+
+msgid "More than one printed page has this label."
+msgstr ""
+
+msgid "Reading progress not saved"
+msgstr ""
+
+msgid "Retry save"
+msgstr ""
+
+msgid "Reading progress saved."
+msgstr ""
+
+msgid "Fit"
+msgstr ""
+
+msgid "View illustration"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Expand"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""
+
+msgid "Reading time"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Past seven days"
+msgstr ""
+
+msgid "Could not load reading time."
+msgstr ""
+
+msgid "$1 h $2 min"
+msgstr ""
+
+msgid "$1 min $2 s"
+msgstr ""
+
+msgid "Contents slot"
+msgstr ""
+
+msgid "Dictionary slot"
+msgstr ""
+
+msgid "Search slot"
+msgstr ""
+
+msgid "Device default"
+msgstr ""
+
+msgid "Restore defaults"
+msgstr ""
+
+msgid "Quick Menu shortcuts"
+msgstr ""
+
+msgid "Frontlight presets"
+msgstr ""
+
+msgid "Could not load frontlight presets."
+msgstr ""
+
+msgid "Adjust frontlight"
+msgstr ""
+
+msgid "Save current light as preset"
+msgstr ""
+
+msgid "$1% brightness"
+msgstr ""
+
+msgid "$1% warmth"
+msgstr ""
+
+msgid "Could not save frontlight preset."
+msgstr ""

@@ -33,6 +33,7 @@
 #ifdef POCKETBOOK_FW6
 #include "pb_file_associations.h"
 #include "pb_ui_language.h"
+#include "pbquickmenu.h"
 #endif
 
 #include <cri18n.h>
@@ -675,6 +676,12 @@ void CRControlsMenuItem::Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin,
 
 bool CRSettingsMenu::onCommand( int command, int params )
 {
+#ifdef POCKETBOOK_FW6
+    if (command == DCMD_BUTTON_PRESSED && params == BTN_SETTINGS_SEARCH && _searchMenu) {
+        _searchMenu->onSelect();
+        return true;
+    }
+#endif
     switch ( command ) {
     case mm_Controls:
         {
@@ -1207,6 +1214,166 @@ public:
 };
 
 #ifdef POCKETBOOK_FW6
+class CRQuickMenuSlot : public CRMenu {
+    const PBQuickMenuSlot &_slot;
+
+public:
+    CRQuickMenuSlot(CRMenu *parent, int id, const PBQuickMenuSlot &slot, LVFontRef valueFont, CRPropRef props)
+        : CRMenu(parent->getWindowManager(), parent, id, _(slot.label), "", LVFontRef(), valueFont,
+                 props, slot.property), _slot(slot)
+    {
+        setAccelerators(parent->getAccelerators());
+        setSkinName(U"#settings");
+        props->setStringDef(slot.property, "device");
+        // An unknown ID behaves like Device default when the reader opens the slot.
+        if (!pbQuickMenuAction(props, slot))
+            props->setString(slot.property, "device");
+        for (const auto &action : pbQuickMenuActions())
+            addItem(new CRMenuItem(this, _items.length() + 1, lString32(_(action.label)),
+                                   LVImageSourceRef(), LVFontRef(), lString32(action.id).c_str()));
+    }
+
+    void Draw(LVDrawBuf &buf, lvRect &rect, CRRectSkinRef skin, CRRectSkinRef valueSkin, bool selected) override
+    {
+        const int size = std::min(rect.height() / 2, 54);
+        const int inset = size / 3;
+        const int top = rect.top + (rect.height() - size) / 2;
+        lvRect label(rect);
+        label.left += size + inset;
+        CRMenu::Draw(buf, label, skin, valueSkin, selected);
+        const auto *action = pbQuickMenuAction(_props, _slot);
+        pbQuickMenuDrawGlyph(buf, _wm->getSkin(), action ? action->icon : _slot.icon,
+                            lvRect(rect.left + inset, top, rect.left + inset + size, top + size));
+    }
+};
+
+class CRQuickMenuDefaults : public CRMenuItem {
+    CRPropRef _props;
+public:
+    CRQuickMenuDefaults(CRMenu *menu, CRPropRef props)
+        : CRMenuItem(menu, 0, lString32(_("Restore defaults")), LVImageSourceRef(), LVFontRef()), _props(props) {}
+    int onSelect() override
+    {
+        for (const auto &slot : pbQuickMenuSlots())
+            _props->setString(slot.property, "device");
+        _menu->invalidateControls();
+        _menu->setDirty();
+        _menu->getWindowManager()->update(true);
+        return 1;
+    }
+};
+
+class CRSettingsSearchMenu : public CRSettingsGroupMenu {
+    class Row : public CRMenuItem {
+        lString32 _detail;
+    public:
+        Row(CRMenu *menu, const lString32 &title, const lString32 &detail)
+            : CRMenuItem(menu, 0, title, LVImageSourceRef(), LVFontRef()), _detail(detail) {}
+        lString32 getSubmenuValue() override { return _detail; }
+    };
+
+    struct Match {
+        CRMenu *control;
+        std::vector<CRMenu *> parents;
+    };
+    std::vector<Match> _matches;
+    lString32 _query;
+
+    static lString32 searchText(lString32 text)
+    {
+        text.trim().trimDoubleSpaces(false, false);
+        return text.lowercase();
+    }
+
+    void collect(CRMenu *group, const lString32 &path, const lString32 &query,
+                 std::vector<CRMenu *> &parents)
+    {
+        auto &items = group->getItems();
+        for (int i = 0; i < items.length(); ++i) {
+            if (!items[i]->isSubmenu())
+                continue;
+            auto *control = static_cast<CRMenu *>(items[i]);
+            const auto title = control->getLabel();
+            if (!title.empty() && searchText(title).pos(query) >= 0) {
+                _matches.push_back({control, parents});
+                addItem(new Row(this, title, path));
+            }
+            // Option rows and tap-zone actions belong to their original control.
+            if (control->getPropName().empty() && !dynamic_cast<CRTapZoneSettingsMenuItem *>(control)) {
+                parents.push_back(control);
+                collect(control, parents.size() == 1 ? title : path + U" / " + title, query, parents);
+                parents.pop_back();
+            }
+        }
+    }
+
+    void openKeyboard()
+    {
+        pbOpenSettingsSearchKeyboard(_wm, _query, [this](const lString32 &query) {
+            _query = query;
+            _items.clear();
+            _matches.clear();
+            _topItem = 0;
+            _selectedItem = -1;
+            addItem(new Row(this, lString32(_("Search")), _query));
+            std::vector<CRMenu *> parents;
+            collect(_menu, _menu->getLabel(), searchText(query), parents);
+            if (_matches.empty())
+                addItem(new Row(this, lString32(_("No matching settings.")), lString32()));
+            invalidateControls();
+            reconfigure(0);
+            _wm->activateWindow(this);
+            _wm->update(true);
+        });
+    }
+
+protected:
+    bool onItemSelect(int index, int) override
+    {
+        if (index == 0) {
+            openKeyboard();
+        } else if (index > 0 && static_cast<size_t>(index) <= _matches.size()) {
+            const auto &match = _matches[index - 1];
+            for (auto *parent : match.parents)
+                _wm->activateWindow(parent);
+            if (match.control->onSelect() <= 0)
+                _wm->activateWindow(match.control);
+        }
+        return true;
+    }
+
+public:
+    CRSettingsSearchMenu(CRMenu *parent, int id, LVFontRef valueFont)
+        : CRSettingsGroupMenu(parent->getWindowManager(), parent, id, _("Search Settings"), "", valueFont)
+    {
+        setSkinName(U"#settings");
+        setAccelerators(parent->getAccelerators());
+    }
+
+    int onSelect() override
+    {
+        openKeyboard();
+        return 1;
+    }
+};
+
+void CRSettingsMenu::drawTitleBar()
+{
+    if (!_searchMenu || !_wm->getScreen()->isTouchSupported()) {
+        CRMenu::drawTitleBar();
+        return;
+    }
+    drawReaderHeader(_label, _settingsScope, settingsFont(), settingsFont(true),
+                     lString32(_("Cancel")), lString32(_("Done")), BTN_SETTINGS_DONE, true);
+}
+
+void CRSettingsMenu::destroyMenu()
+{
+    if (_searchMenu)
+        _searchMenu->destroyMenu();
+    CRMenu::destroyMenu();
+}
+
 class CRDefaultReaderItem : public CRMenuItem {
     const unsigned &_selection;
     lString32 _formats;
@@ -2226,6 +2393,19 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     controlsMenu->reconfigure( 0 );
     controlSettingsMenu->addItem( controlsMenu );
 #endif
+#ifdef POCKETBOOK_FW6
+    if (pbQuickMenuUsesIconStrip(_wm->getSkinFilePath(), _wm->getScreen())) {
+        auto *quickMenu = new CRSettingsGroupMenu(_wm, controlSettingsMenu, _menuItemId++,
+            _("Quick Menu shortcuts"), "", valueFont);
+        quickMenu->setAccelerators(_menuAccelerators);
+        quickMenu->setSkinName(U"#settings");
+        for (const auto &slot : pbQuickMenuSlots())
+            quickMenu->addItem(new CRQuickMenuSlot(quickMenu, _menuItemId++, slot, valueFont, props));
+        quickMenu->addItem(new CRQuickMenuDefaults(quickMenu, props));
+        quickMenu->reconfigure(0);
+        controlSettingsMenu->addItem(quickMenu);
+    }
+#endif
     if (getWindowManager()->getScreen()->isTouchSupported()) {
         CRTapZoneSettingsMenuItem * touchMenu = new CRTapZoneSettingsMenuItem(controlSettingsMenu, props,
                                                                               _("Tap action"), PROP_TAP_ZONE_ACTION);
@@ -2330,6 +2510,10 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     #endif // legacy OTA channels
     #endif
 
+#ifdef POCKETBOOK_FW6
+    if (isSettingsEditor())
+        _searchMenu = new CRSettingsSearchMenu(mainMenu, _menuItemId++, valueFont);
+#endif
     mainMenu->addItem(fontMenu);
 #ifdef POCKETBOOK_FW6
     if (presets)
@@ -2354,6 +2538,18 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
 #ifdef POCKETBOOK_FW6
     mainMenu->addItem(new CRDefaultReaderMenu(mainMenu, _menuItemId++, valueFont));
     mainMenu->addItem(pbCreateDictionaryDownloadsMenu(mainMenu, _menuItemId++));
+    auto *backupMenu = new CRSettingsGroupMenu(_wm, mainMenu, _menuItemId++,
+        _("Back up and restore"), "", valueFont);
+    backupMenu->setSkinName(U"#settings");
+    backupMenu->setAccelerators(_menuAccelerators);
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_EXPORT_READER_BACKUP,
+        _("Export backup"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_RESTORE_READER_BACKUP,
+        _("Restore backup"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->addItem(new CRMenuItem(backupMenu, PB_CMD_IMPORT_READER_PROGRESS,
+        _("Import progress"), LVImageSourceRef(), LVFontRef()));
+    backupMenu->reconfigure(0);
+    mainMenu->addItem(backupMenu);
 #endif
     mainMenu->addItem(aboutMenu);
     captureSettingsBaseline();

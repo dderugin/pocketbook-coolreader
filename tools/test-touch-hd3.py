@@ -232,6 +232,88 @@ with zipfile.ZipFile(epub) as original, zipfile.ZipFile(search_epub, 'w', zipfil
             body += '<p>Search beacon at the end.</p>'
         book.writestr(f'OPS/search{i}.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml">'
                       f'<head><title>Chapter {i + 1}</title></head><body>{body}</body></html>')
+landmarks_epub = out / 'landmarks.epub'
+landmarks_cache = out / 'landmarks-cache'
+shutil.rmtree(landmarks_cache, ignore_errors=True)
+with zipfile.ZipFile(epub) as original, zipfile.ZipFile(landmarks_epub, 'w') as book:
+    book.writestr('mimetype', original.read('mimetype'))
+    book.writestr('META-INF/container.xml', original.read('META-INF/container.xml'))
+    book.writestr('OPS/content.opf', '''<package version="3.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <dc:title>Landmark regression</dc:title><dc:language>en</dc:language>
+            <dc:identifier id="id">landmark-regression</dc:identifier>
+            <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+        </metadata>
+        <manifest><item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
+            <item id="text" href="text.xhtml" media-type="application/xhtml+xml"/>
+            <item id="reference" href="reference.xhtml" media-type="application/xhtml+xml"/></manifest>
+        <spine><itemref idref="text"/><itemref idref="reference"/></spine></package>''')
+    html = ('<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'
+            '<head><title>Landmark regression</title></head><body>{}</body></html>')
+    book.writestr('OPS/nav.xhtml', html.format('''
+        <nav epub:type="toc"><ol>
+            <li><a href="text.xhtml#one">Chapter One</a></li>
+            <li><a href="text.xhtml#two">Chapter Two</a></li>
+        </ol></nav>
+        <nav epub:type="landmarks" hidden="hidden"><ol>
+            <li><a epub:type="bodymatter" href="text.xhtml#start">Start reading</a></li>
+            <li><a epub:type="glossary" href="reference.xhtml#glossary">Glossary</a></li>
+            <li><a epub:type="index" href="reference.xhtml#index">Index</a></li>
+            <li><a epub:type="appendix" href="reference.xhtml#absent">Broken landmark</a></li>
+        </ol></nav>
+        <nav epub:type="page-list" hidden="hidden"><ol>
+            <li><a href="text.xhtml#start">xii</a></li>
+            <li><a href="reference.xhtml#print-127">127</a></li>
+            <li><a href="reference.xhtml#glossary">128</a></li>
+            <li><a href="reference.xhtml#index">128</a></li>
+        </ol></nav>'''))
+    padding = '<p>Several sentences fill the page so pagination changes with the font size.</p>' * 155
+    book.writestr('OPS/text.xhtml', html.format(
+        '<h1 id="one">Chapter One heading</h1>' + padding + '<h2 id="start">Start of main text</h2>'
+        '<p>The first landmark appears inside Chapter One.</p><h1 id="two">Chapter Two heading</h1>' + padding))
+    book.writestr('OPS/reference.xhtml', html.format(
+        '<h1 id="glossary"><span id="print-127" epub:type="pagebreak" style="display:none">127</span>'
+        'Glossary target heading</h1>' + padding +
+        '<h1 id="index">Index target heading</h1><p>The index is at the end of the book.</p>'))
+map_epub = out / 'illustration-map.epub'
+map_width, map_height = 3600, 2400
+scanlines = []
+for y in range(map_height):
+    row = bytearray([237]) * map_width
+    if y % 120 < 2:
+        row[:] = bytes([180]) * map_width
+    for x in range(0, map_width, 120):
+        row[x:x+2] = bytes([180]) * 2
+    if y < 130 or y >= map_height - 130:
+        left, right = (24, 88) if y < 130 else (152, 216)
+        row[:130] = bytes([left]) * 130
+        row[-130:] = bytes([right]) * 130
+    if abs(y - map_height // 2) < 70:
+        for i in range(-24, 24):
+            row[map_width // 2 + i] = 15 if (i // 2) % 2 == 0 else 248
+    scanlines.append(b'\0' + row)
+def map_chunk(kind, data):
+    return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+map_png = (b'\x89PNG\r\n\x1a\n'
+           + map_chunk(b'IHDR', struct.pack('>IIBBBBB', map_width, map_height, 8, 0, 0, 0, 0))
+           + map_chunk(b'IDAT', zlib.compress(b''.join(scanlines)))
+           + map_chunk(b'IEND', b''))
+with zipfile.ZipFile(epub) as original, zipfile.ZipFile(map_epub, 'w') as book:
+    book.writestr('mimetype', original.read('mimetype'))
+    book.writestr('META-INF/container.xml', original.read('META-INF/container.xml'))
+    book.writestr('OPS/content.opf', '''<package version="2.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Map regression</dc:title>
+            <dc:language>en</dc:language><dc:identifier id="id">map-regression</dc:identifier></metadata>
+        <manifest><item id="text" href="map.xhtml" media-type="application/xhtml+xml"/>
+            <item id="map" href="map.png" media-type="image/png"/></manifest>
+        <spine><itemref idref="text"/></spine></package>''')
+    book.writestr('OPS/map.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml">'
+        '<head><title>Map regression</title></head><body><h1>The harbor map</h1>'
+        '<p>The old quay sits just inside the northern breakwater.</p>'
+        '<p><img src="map.png" alt="Harbor map" style="width: 85%; height: auto;"/></p>'
+        '<p>Follow the river inland to reach the town.</p></body></html>')
+    book.writestr('OPS/map.png', map_png)
+del scanlines
 # Content sniffing and archive member order must agree with the FB2 association.
 fb2_fixtures = out / 'fb2-regressions'
 fb2_fixtures.mkdir(exist_ok=True)
@@ -263,6 +345,47 @@ migration_xml = '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0"
 (out / 'migration.fb2').write_text(migration_xml)
 with zipfile.ZipFile(out / 'migration.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.writestr('migration.fb2', migration_xml)
+# Identical basenames and byte lengths with different book content.
+history_fixtures = out / 'history-identity'
+shutil.rmtree(history_fixtures, ignore_errors=True)
+for shelf, word in [('first', 'River'), ('second', 'Woods'), ('moved', None)]:
+    directory = history_fixtures / shelf
+    directory.mkdir(parents=True, exist_ok=True)
+    if word is None:
+        continue
+    paragraphs = ''.join(f'<p>{word} trail {i}. Several sentences mark this reading position.</p>'
+                         for i in range(180))
+    (directory / 'Book.fb2').write_text(migration_xml.replace(
+        '<p>First paragraph.</p>', paragraphs), encoding='utf-8')
+    with zipfile.ZipFile(epub) as template, zipfile.ZipFile(directory / 'Book.epub', 'w') as archive:
+        for name in template.namelist():
+            contents = template.read(name)
+            if name.endswith('.xhtml') and b'</body>' in contents:
+                contents = contents.replace(b'</body>', paragraphs.encode() + b'</body>')
+            archive.writestr(name, contents)
+edition_fixtures = history_fixtures / 'editions'
+edition_fixtures.mkdir()
+edition_lines = [
+    '<p>The lantern &amp; reading anchor marks an exact intra-paragraph offset.</p>',
+    '<p>The note spans this unique quote, and the rest of the paragraph stays the same.</p>',
+    '<p>This paragraph appears twice in the revised edition.</p>',
+    '<p>This paragraph was removed from the revised edition.</p>',
+]
+for label, lines in (
+        ('original', ['<p>Original opening paragraph.</p>'] + edition_lines),
+        ('revised', ['<p>Opening paragraphs were added in the revised edition.</p>'] * 75
+         + [edition_lines[0], edition_lines[1].replace('spans this', '<strong>spans this</strong>'),
+            edition_lines[2], edition_lines[2]])):
+    body = ''.join(lines)
+    (edition_fixtures / f'{label}.fb2').write_text(migration_xml.replace(
+        '<section><p>First paragraph.</p>', '<section><title><p>Testing recovery</p></title>' + body),
+        encoding='utf-8')
+    with zipfile.ZipFile(epub) as template, zipfile.ZipFile(edition_fixtures / f'{label}.epub', 'w') as archive:
+        for name in template.namelist():
+            contents = template.read(name)
+            if name == 'OPS/chapter.xhtml':
+                contents = contents.replace(b'</body>', body.encode() + b'</body>')
+            archive.writestr(name, contents)
 # A private local CA makes HTTPS checks independent of the public network.
 class TLSHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -349,15 +472,15 @@ for name, sources, engine, arguments in [
     ('performance-caches', ['tests/performance-caches.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out]),
     ('in-book-search', ['tests/in-book-search.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),
     ('reader-checkpoint', ['tests/reader-checkpoint.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', out]),
-    ('settings-editor', ['tests/settings-editor.cpp', 'cr3gui/src/settings.cpp', 'cr3gui/src/fsmenu.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
+    ('settings-editor', ['tests/settings-editor.cpp', 'cr3gui/src/settings.cpp', 'cr3gui/src/fsmenu.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/fr/LC_MESSAGES/cr3.mo']),
     ('file-associations', ['tests/file-associations.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [out]),
     ('reader-screens', ['tests/reader-screens.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', build / 'i18n/ru/LC_MESSAGES/cr3.mo', out]),
-    ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter]),
-    ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin']),
+    ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter, landmarks_epub, landmarks_cache, map_epub]),
+    ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin', firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),
     ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
     ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', linked_styles_epub, root / 'cr3gui/data/epub.css', fb2_fixtures]),
-    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip']),
+    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip', history_fixtures]),
     ('dependency-compatibility', ['tests/dependency-compatibility.cpp'], True, [out]),
     ('web-tls', ['tests/web-tls.cpp', 'cr3gui/src/web.cpp', 'cr3gui/src/web_transfer.cpp'], True, [tls_url, out / 'trusted.crt', out / 'untrusted.crt', out]),
     ('dictionary-browser', ['tests/dictionary-browser.cpp'], True, []),
@@ -409,6 +532,37 @@ for name, sources, engine, arguments in [
         with TemporaryDirectory(prefix='history-retention-', dir=out) as directory:
             for mode in ('save-history', 'reopen-history'):
                 subprocess.run(test_command[:-1] + [directory, mode], check=True, timeout=30)
+    if name == 'reader-input':
+        with TemporaryDirectory(prefix='retry-save-', dir=out) as directory:
+            for mode in ('retry-save', 'reopen-after-retry'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='dictionary-panel-', dir=out) as directory:
+            for mode in ('expand-dictionary', 'collapse-dictionary', 'reopen-dictionary'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='reading-time-', dir=out) as directory:
+            for mode in ('save-reading-time', 'reopen-reading-time'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='quick-shortcuts-', dir=out) as directory:
+            for mode in ('configure-quick-shortcuts', 'reopen-quick-shortcuts', 'reopen-quick-defaults'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='frontlight-presets-', dir=out) as directory:
+            for mode in ('save-frontlight-presets', 'reopen-frontlight-presets'):
+                subprocess.run(test_command + [directory, mode], check=True, timeout=30)
+        with TemporaryDirectory(prefix='book-load-cancel-', dir=out) as directory:
+            fixture = Path(directory)
+            paragraphs = ''.join(
+                f'<p>Paragraph {i}. ' +
+                'Ships crossing the harbor follow a narrow channel between the breakwaters. ' * 4 + '</p>'
+                for i in range(6500))
+            (fixture / 'large.fb2').write_text(
+                '<FictionBook><body><section>' + paragraphs + '</section></body></FictionBook>')
+            with zipfile.ZipFile(epub) as source, zipfile.ZipFile(fixture / 'large.epub', 'w') as archive:
+                for entry in source.namelist():
+                    data = source.read(entry)
+                    if entry == 'OPS/chapter.xhtml':
+                        data = data.replace(b'</body>', paragraphs.encode() + b'</body>')
+                    archive.writestr(entry, data)
+            subprocess.run(test_command + [directory, 'cancel-book-open'], check=True, timeout=120)
     if name == 'atomic-faults':
         preload = out / 'atomic-fsync-failure.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',

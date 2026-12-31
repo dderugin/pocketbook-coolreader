@@ -723,7 +723,8 @@ class CRGUIWindowBase : public CRGUIWindow
         virtual void drawTitleBar();
         void drawReaderHeader(const lString32 &title, const lString32 &context,
                               LVFontRef titleFont, LVFontRef buttonFont,
-                              const lString32 &left, const lString32 &right, int rightButton);
+                              const lString32 &left, const lString32 &right, int rightButton,
+                              bool showSettingsSearch = false);
         /// draw input box, if any
         virtual void drawInputBox();
         /// draw title bar using current skin, with optional scroll/tab/page indicator
@@ -1485,7 +1486,8 @@ enum CRGuiButtons {
     BTN_CLOSE = -1,
     BTN_SCROLL_DOWN = -2,
     BTN_SCROLL_UP = -3,
-    BTN_SETTINGS_DONE = -4
+    BTN_SETTINGS_DONE = -4,
+    BTN_SETTINGS_SEARCH = -5
 };
 
 class CRButtonControl : public CRGUIControl

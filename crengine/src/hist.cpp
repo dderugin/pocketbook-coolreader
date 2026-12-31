@@ -49,6 +49,7 @@ protected:
     CRFileHist *  _hist;
     CRBookmark * _curr_bookmark;
     CRFileHistRecord * _curr_file;
+    bool _finished = false;
     enum state_t {
         in_xml,
         in_fbm,
@@ -58,6 +59,8 @@ protected:
         in_bm,
         in_start_point,
         in_end_point,
+        in_start_context,
+        in_end_context,
         in_header_txt,
         in_selection_txt,
         in_comment_txt,
@@ -67,6 +70,7 @@ protected:
         in_filename,
         in_filepath,
         in_filesize,
+        in_fingerprint,
         in_dom_version
     };
     state_t state;
@@ -77,6 +81,7 @@ public:
     {
         state = in_xml;
     }
+    bool complete() const { return _finished; }
     virtual lUInt32 getFlags() { return TXTFLG_PRE; }
     /// called on parsing start
     virtual void OnStart(LVFileFormatParser * parser)
@@ -122,6 +127,8 @@ public:
             state = in_filepath;
         } else if ( lStr_cmp(tagname, "doc-filesize")==0 && state==in_file_info ) {
             state = in_filesize;
+        } else if ( lStr_cmp(tagname, "doc-fingerprint")==0 && state==in_file_info ) {
+            state = in_fingerprint;
         } else if ( lStr_cmp(tagname, "doc-dom-version")==0 && state==in_file_info ) {
             state = in_dom_version;
         } else if ( lStr_cmp(tagname, "bookmark")==0 && state==in_bm_list ) {
@@ -129,8 +136,12 @@ public:
             _curr_bookmark = new CRBookmark();
         } else if ( lStr_cmp(tagname, "start-point")==0 && state==in_bm ) {
             state = in_start_point;
+        } else if ( lStr_cmp(tagname, "start-context")==0 && state==in_bm ) {
+            state = in_start_context;
         } else if ( lStr_cmp(tagname, "end-point")==0 && state==in_bm ) {
             state = in_end_point;
+        } else if ( lStr_cmp(tagname, "end-context")==0 && state==in_bm ) {
+            state = in_end_context;
         } else if ( lStr_cmp(tagname, "header-text")==0 && state==in_bm ) {
             state = in_header_txt;
         } else if ( lStr_cmp(tagname, "selection-text")==0 && state==in_bm ) {
@@ -143,8 +154,10 @@ public:
     /// called on closing
     virtual void OnTagClose( const lChar32 * nsname, const lChar32 * tagname, bool self_closing_tag=false )
     {
-        if ( lStr_cmp(nsname, "FictionBookMarks")==0 && state==in_fbm ) {
+        CR_UNUSED(nsname);
+        if ( lStr_cmp(tagname, "FictionBookMarks")==0 && state==in_fbm ) {
             state = in_xml;
+            _finished = true;
         } else if ( lStr_cmp(tagname, "file")==0 && state==in_file ) {
             state = in_fbm;
             if ( _curr_file )
@@ -166,6 +179,8 @@ public:
             state = in_file_info;
         } else if ( lStr_cmp(tagname, "doc-filesize")==0 && state==in_filesize ) {
             state = in_file_info;
+        } else if ( lStr_cmp(tagname, "doc-fingerprint")==0 && state==in_fingerprint ) {
+            state = in_file_info;
         } else if ( lStr_cmp(tagname, "doc-dom-version")==0 && state==in_dom_version ) {
             state = in_file_info;
         } else if ( lStr_cmp(tagname, "bookmark")==0 && state==in_bm ) {
@@ -181,7 +196,11 @@ public:
             }
         } else if ( lStr_cmp(tagname, "start-point")==0 && state==in_start_point ) {
             state = in_bm;
+        } else if ( lStr_cmp(tagname, "start-context")==0 && state==in_start_context ) {
+            state = in_bm;
         } else if ( lStr_cmp(tagname, "end-point")==0 && state==in_end_point ) {
+            state = in_bm;
+        } else if ( lStr_cmp(tagname, "end-context")==0 && state==in_end_context ) {
             state = in_bm;
         } else if ( lStr_cmp(tagname, "header-text")==0 && state==in_header_txt ) {
             state = in_bm;
@@ -237,8 +256,14 @@ public:
         CR_UNUSED(flags);
         lString32 txt( text, len );
         switch (state) {
+        case in_start_context:
+            _curr_bookmark->setStartContext( txt );
+            break;
         case in_start_point:
             _curr_bookmark->setStartPos( txt );
+            break;
+        case in_end_context:
+            _curr_bookmark->setEndContext( txt );
             break;
         case in_end_point:
             _curr_bookmark->setEndPos( txt );
@@ -276,6 +301,9 @@ public:
         case in_dom_version:
             _curr_file->setDOMversion( txt.atoi() );
             break;
+        case in_fingerprint:
+            _curr_file->setFingerprint(txt);
+            break;
         default:
             break;
         }
@@ -295,7 +323,7 @@ bool CRFileHist::loadFromStream( LVStreamRef stream )
     LVXMLParser parser( stream, &cb );
     if ( !parser.CheckFormat() )
         return false;
-    if ( !parser.Parse() )
+    if ( !parser.Parse() || !cb.complete() )
         return false;
     return true;
 }
@@ -344,6 +372,10 @@ static void putBookmark( LVStream * stream, CRBookmark * bmk )
     putTagValue( stream, 4, "header-text", bmk->getTitleText() );
     putTagValue( stream, 4, "selection-text", bmk->getPosText() );
     putTagValue( stream, 4, "comment-text", bmk->getCommentText() );
+    if (!bmk->getStartContext().empty())
+        putTagValue(stream, 4, "start-context", bmk->getStartContext());
+    if (!bmk->getEndContext().empty())
+        putTagValue(stream, 4, "end-context", bmk->getEndContext());
     putTag(stream, 3, "/bookmark");
 }
 
@@ -366,6 +398,8 @@ bool CRFileHist::saveToStream( LVStream * targetStream )
         putTagValue( stream, 3, "doc-filename", rec->getFileName() );
         putTagValue( stream, 3, "doc-filepath", rec->getFilePath() );
         putTagValue( stream, 3, "doc-filesize", lString32::itoa(static_cast<lUInt64>(rec->getFileSize())) );
+        if (!rec->getFingerprint().empty())
+            putTagValue(stream, 3, "doc-fingerprint", rec->getFingerprint());
         putTagValue( stream, 3, "doc-dom-version", lString32::itoa( (unsigned int)rec->getDOMversion() ) );
         putTag( stream, 2, "/file-info" );
         putTag( stream, 2, "bookmark-list" );
@@ -406,6 +440,7 @@ CRBookmark * CRFileHistRecord::setShortcutBookmark( int shortcut, ldomXPointer p
         return NULL;
     CRBookmark bookmark(ptr);
     bookmark.setType(bmkt_pos);
+    bookmark.setStartContext(CRBookmark::captureContext(ptr));
     bookmark.setShortcut(shortcut);
     CRBookmark *existing = getShortcutBookmark(shortcut);
     if (existing) {
@@ -456,20 +491,27 @@ int CRFileHistRecord::getFirstFreeShortcutBookmark()
     return -1;
 }
 
-int CRFileHist::findEntry( const lString32 & fname, const lString32 & fpath, lvsize_t sz ) const
+int CRFileHist::findEntry(const lString32 &fname, const lString32 &fpath, lvsize_t sz,
+                          const lString32 &fingerprint) const
 {
-    CR_UNUSED(fpath);
+    int contentMatch = -1;
+    int pathMatch = -1;
     for ( int i=0; i<_records.length(); i++ ) {
         CRFileHistRecord * rec = _records[i];
-        if ( rec->getFileName().compare(fname) )
+        if (rec->getFileSize() != sz)
             continue;
-        if ( rec->getFileSize()!=sz ) {
-            CRLog::warn("CRFileHist::findEntry() Filename matched %s but sizes are different %d!=%d", LCSTR(fname), sz, rec->getFileSize() );
-            continue;
+        const bool samePath = rec->getFileName() == fname && rec->getFilePath() == fpath;
+        if (!fingerprint.empty() && rec->getFingerprint() == fingerprint) {
+            if (samePath)
+                return i;
+            if (contentMatch < 0)
+                contentMatch = i;
+        } else if (samePath && pathMatch < 0 && (fingerprint.empty() || rec->getFingerprint().empty())) {
+            pathMatch = i;
         }
-        return i;
     }
-    return -1;
+    // Older histories can acquire a fingerprint when opened at their saved path.
+    return contentMatch >= 0 ? contentMatch : pathMatch;
 }
 
 void CRFileHist::makeTop( int index )
@@ -482,12 +524,12 @@ void CRFileHist::makeTop( int index )
     _records[0] = rec;
 }
 
-CRFileHistRecord* CRFileHist::getRecord(const lString32 &fileName, size_t fileSize)
+CRFileHistRecord* CRFileHist::getRecord(const lString32 &fileName, size_t fileSize, const lString32 &fingerprint)
 {
     lString32 name;
     lString32 path;
     splitFName( fileName, path, name );
-    int index = findEntry( name, path, (lvsize_t)fileSize );
+    int index = findEntry(name, path, (lvsize_t)fileSize, fingerprint);
     if ( index>=0 ) {
         return _records[index];
     }
@@ -572,18 +614,25 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
                             const lString32 & title,
                             const lString32 & author,
                             const lString32 & series,
-                            ldomXPointer ptr )
+                            ldomXPointer ptr, const lString32 &fingerprint )
 {
     //CRLog::trace("CRFileHist::savePosition");
     lString32 name;
 	lString32 path;
     splitFName( fpathname, path, name );
     CRBookmark bmk( ptr );
-    //CRLog::trace("Bookmark created");
-    int index = findEntry( name, path, (lvsize_t)sz );
-    //CRLog::trace("findEntry exited");
+    int index = findEntry(name, path, (lvsize_t)sz, fingerprint);
+    auto *previous = index >= 0 ? _records[index]->getLastPos() : nullptr;
+    if (previous && previous->getStartPos() == bmk.getStartPos() && !previous->getStartContext().empty())
+        bmk.setStartContext(previous->getStartContext());
+    else
+        bmk.setStartContext(CRBookmark::captureContext(ptr));
     if ( index>=0 ) {
         makeTop( index );
+        _records[0]->setFileName(name);
+        _records[0]->setFilePath(path);
+        if (!fingerprint.empty())
+            _records[0]->setFingerprint(fingerprint);
         _records[0]->setLastPos( &bmk );
         _records[0]->setLastTime( (time_t)time(0) );
         return _records[0];
@@ -595,6 +644,7 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
     rec->setFileName( name );
     rec->setFilePath( path );
     rec->setFileSize( (lvsize_t)sz );
+    rec->setFingerprint(fingerprint);
     rec->setLastPos( &bmk );
     rec->setLastTime( (time_t)time(0) );
     rec->setDOMversion( gDOMVersionCurrent );
@@ -604,14 +654,19 @@ CRFileHistRecord * CRFileHist::savePosition( lString32 fpathname, size_t sz,
     return rec;
 }
 
-ldomXPointer CRFileHist::restorePosition( ldomDocument * doc, lString32 fpathname, size_t sz )
+ldomXPointer CRFileHist::restorePosition(ldomDocument *doc, lString32 fpathname, size_t sz,
+                                        const lString32 &fingerprint)
 {
     lString32 name;
     lString32 path;
     splitFName( fpathname, path, name );
-    int index = findEntry( name, path, (lvsize_t)sz );
+    int index = findEntry(name, path, (lvsize_t)sz, fingerprint);
     if ( index>=0 ) {
         makeTop( index );
+        _records[0]->setFileName(name);
+        _records[0]->setFilePath(path);
+        if (!fingerprint.empty())
+            _records[0]->setFingerprint(fingerprint);
         return doc->createXPointer( _records[0]->getLastPos()->getStartPos() );
     }
     return ldomXPointer();

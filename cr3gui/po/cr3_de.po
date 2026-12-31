@@ -3144,3 +3144,225 @@ msgstr "Touch gesperrt"
 
 msgid "Touch unlocked"
 msgstr "Touch entsperrt"
+
+msgid "Back up and restore"
+msgstr "Sichern und wiederherstellen"
+
+msgid "Export backup"
+msgstr "Sicherung exportieren"
+
+msgid "Restore backup"
+msgstr "Sicherung wiederherstellen"
+
+msgid "Could not save the backup."
+msgstr "Die Sicherung konnte nicht gespeichert werden."
+
+msgid "Backup saved to $1"
+msgstr "Sicherung gespeichert unter $1"
+
+msgid "Could not prepare the restore."
+msgstr "Die Wiederherstellung konnte nicht vorbereitet werden."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Kopieren Sie eine Sicherung nach $1, um sie wiederherzustellen."
+
+msgid "The backup is invalid."
+msgstr "Die Sicherung ist ungültig."
+
+msgid "Books in backup"
+msgstr "Bücher in der Sicherung"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Die aktuellen Daten werden ersetzt. Öffnen Sie CoolReader erneut, um die Wiederherstellung abzuschließen."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Vorhandene CoolReader-Sicherung ersetzen?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Die Wiederherstellung konnte nicht abgeschlossen werden. Prüfen Sie den Speicher und öffnen Sie CoolReader erneut."
+
+msgid "Find chapter"
+msgstr "Kapitel suchen"
+
+msgid "Clear chapter search"
+msgstr "Kapitelsuche zurücksetzen"
+
+msgid "No matching chapters."
+msgstr "Keine passenden Kapitel."
+
+msgid "Results"
+msgstr "Ergebnisse"
+
+msgid "Page $1"
+msgstr "Seite $1"
+
+msgid "No matching passages."
+msgstr "Keine passenden Textstellen."
+
+msgid "Search Settings"
+msgstr "Einstellungen durchsuchen"
+
+msgid "No matching settings."
+msgstr "Keine passenden Einstellungen."
+
+msgid "Could not open this book."
+msgstr "Dieses Buch konnte nicht geöffnet werden."
+
+msgid "Import progress"
+msgstr "Lesefortschritt importieren"
+
+msgid "Use backup"
+msgstr "Sicherung verwenden"
+
+msgid "Keep local"
+msgstr "Lokal behalten"
+
+msgid "On this device"
+msgstr "Auf diesem Gerät"
+
+msgid "In backup"
+msgstr "In der Sicherung"
+
+msgid "Books in import"
+msgstr "Bücher zum Importieren"
+
+msgid "New bookmarks"
+msgstr "Neue Lesezeichen"
+
+msgid "Books to match when opened"
+msgstr "Beim Öffnen zuzuordnende Bücher"
+
+msgid "Skipped books"
+msgstr "Übersprungene Bücher"
+
+msgid "Progress imported."
+msgstr "Lesefortschritt importiert."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Keine neuen Lesepositionen oder Lesezeichen."
+
+msgid "Could not import progress."
+msgstr "Der Lesefortschritt konnte nicht importiert werden."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Kopieren Sie eine Sicherung nach $1, um den Lesefortschritt zu importieren."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Der Leseverlauf hat sich geändert. Prüfen Sie den Import erneut."
+
+msgid "Recover reading progress"
+msgstr "Lesefortschritt wiederherstellen"
+
+msgid "Recover progress"
+msgstr "Fortschritt retten"
+
+msgid "Recover"
+msgstr "Wiederherstellen"
+
+msgid "Last reading position"
+msgstr "Letzte Leseposition"
+
+msgid "Bookmark"
+msgstr "Lesezeichen"
+
+msgid "Multiple matches"
+msgstr "Mehrere Treffer"
+
+msgid "No match"
+msgstr "Kein Treffer"
+
+msgid "Landmarks"
+msgstr "Sprungmarken"
+
+msgid "Screen page"
+msgstr "Bildschirmseite"
+
+msgid "Printed page"
+msgstr "Gedruckte Seite"
+
+msgid "Printed page not found."
+msgstr "Gedruckte Seite nicht gefunden."
+
+msgid "More than one printed page has this label."
+msgstr "Diese Seitenbezeichnung kommt mehrfach vor."
+
+msgid "Reading progress not saved"
+msgstr "Lesefortschritt nicht gespeichert"
+
+msgid "Retry save"
+msgstr "Erneut speichern"
+
+msgid "Reading progress saved."
+msgstr "Lesefortschritt gespeichert."
+
+msgid "Fit"
+msgstr "Einpassen"
+
+msgid "View illustration"
+msgstr "Illustration anzeigen"
+
+msgid "Clear"
+msgstr "Leeren"
+
+msgid "Expand"
+msgstr "Erweitern"
+
+msgid "Collapse"
+msgstr "Verkleinern"
+
+msgid "Reading time"
+msgstr "Lesezeit"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "Past seven days"
+msgstr "Letzte sieben Tage"
+
+msgid "Could not load reading time."
+msgstr "Die Lesezeit konnte nicht geladen werden."
+
+msgid "$1 h $2 min"
+msgstr "$1 Std. $2 Min."
+
+msgid "$1 min $2 s"
+msgstr "$1 Min. $2 Sek."
+
+msgid "Contents slot"
+msgstr "Schaltfläche Inhalt"
+
+msgid "Dictionary slot"
+msgstr "Schaltfläche Wörterbuch"
+
+msgid "Search slot"
+msgstr "Schaltfläche Suche"
+
+msgid "Device default"
+msgstr "Gerätestandard"
+
+msgid "Restore defaults"
+msgstr "Standardeinstellungen wiederherstellen"
+
+msgid "Quick Menu shortcuts"
+msgstr "Schnellmenü-Kürzel"
+
+msgid "Frontlight presets"
+msgstr "Beleuchtungsvoreinstellungen"
+
+msgid "Could not load frontlight presets."
+msgstr "Die Beleuchtungsvoreinstellungen konnten nicht geladen werden."
+
+msgid "Adjust frontlight"
+msgstr "Beleuchtung anpassen"
+
+msgid "Save current light as preset"
+msgstr "Aktuelle Beleuchtung als Voreinstellung speichern"
+
+msgid "$1% brightness"
+msgstr "$1 % Helligkeit"
+
+msgid "$1% warmth"
+msgstr "$1 % Wärme"
+
+msgid "Could not save frontlight preset."
+msgstr "Die Beleuchtungsvoreinstellung konnte nicht gespeichert werden."

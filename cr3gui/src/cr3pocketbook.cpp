@@ -1,6 +1,7 @@
 /*
  *  CR3 for PocketBook, port by pkb
  */
+#include <algorithm>
 #include <ctime>
 #include <cmath>
 #include <cstdlib>
@@ -26,6 +27,8 @@
 #include "dictionary_download.h"
 #include "pb_dictionary_engine.h"
 #include "dictionary_sources.h"
+#include "readerbackup.h"
+#include "readingtime.h"
 #ifdef POCKETBOOK_FW6
 #include "readingpresets.h"
 #endif
@@ -38,11 +41,15 @@
 #include "lvperf.h"
 #include "pb_device_profile.h"
 #include "pb_ui_language.h"
+#include "reader_ui.h"
+#include "reader_menu.h"
+#include "lvdrawstatesaver.h"
 #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
 #include "pbquickmenu.h"
 #endif
 #ifdef POCKETBOOK_FW6
 #include "pbstandbyfrontlight.h"
+#include "frontlightpresets.h"
 #include <signal.h>
 #include <sys/ucontext.h>
 #include <unistd.h>
@@ -62,6 +69,28 @@
 #include <bookstate.h>
 #endif
 
+#ifndef CR3_DICTIONARY_SOURCES_PATH
+#define CR3_DICTIONARY_SOURCES_PATH STATEPATH "/cr3/dictionary-sources.ini"
+#endif
+static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
+
+#ifdef POCKETBOOK_FW6
+static LVFontRef readingSaveStatusFont(CRRectSkinRef skin)
+{
+    return fontMan->GetFont((32 * readerUiDpi() + 150) / 300, 500, false,
+                            css_ff_sans_serif, UnicodeToUtf8(skin->getFontFace()));
+}
+
+static lString32 readerBackupFile() { return lString32(FLASHDIR "/CoolReader-backup.cr3backup"); }
+static lString32 readerRestoreJournal() { return lString32(STATEPATH "/cr3/restore-pending.cr3backup"); }
+
+static readerbackup::Paths readerBackupPaths(const lString32 &settings)
+{
+    return {{lString32(STATEPATH "/cr3/.cr3hist"), settings,
+             lString32(STATEPATH "/cr3/reading-presets.ini"), lString32(dictionarySourcesPath)}};
+}
+#endif
+
 static constexpr unsigned maxWordSuggestions = 8;
 
 #define PB_DICT_SELECT 0
@@ -71,8 +100,8 @@ static constexpr unsigned maxWordSuggestions = 8;
 #define PB_DICT_ARTICLE_LIST 4
 #define PB_DICT_DEACTIVATE 5
 #define PB_DICT_SEARCH 6
-#define PB_DICT_TRY_MISS 7
-#define PB_DICT_EDIT_MISS 8
+#define PB_DICT_TRY_MISS 8
+#define PB_DICT_EDIT_MISS 9
 
 #define PB_LINE_HEIGHT 30
 
@@ -103,6 +132,27 @@ bool gotFrontLightColor = false;
 int (*inkview_GetFrontlightColor)(void);       /* Pointer to GetFrontlightColor() function. */
 void (*inkview_SetFrontlightColor)(int value); /* Pointer to SetFrontlightColor() function. */
 #endif
+#endif
+
+#ifdef POCKETBOOK_FW6
+static PBStandbyFrontlight standbyFrontlight;
+
+static int frontlightWarmth()
+{
+#ifdef POCKETBOOK_PRO_FW5
+    if (gotFrontLightColor) {
+        const int warmth = inkview_GetFrontlightColor();
+        if (frontlightpresets::validLevel(warmth))
+            return warmth;
+    }
+#endif
+    return -1;
+}
+
+bool pbFrontlightPresetsAvailable()
+{
+    return frontlightpresets::validLevel(GetFrontlightState());
+}
 #endif
 
 typedef struct finger_s {
@@ -187,6 +237,9 @@ static void translate_timer();
 static void rotate_timer();
 static void paused_rotate_timer();
 static void touch_feedback_timer();
+#ifdef POCKETBOOK_FW6
+static void save_confirmation_timer();
+#endif
 #ifdef BACKGROUND_CACHE_FILE_CREATION
 static void cache_timer();
 #endif
@@ -456,6 +509,8 @@ static bool exiting = false;
 #ifdef POCKETBOOK_FW6
 #include "pb_browser_ui.h"
 #endif
+
+static constexpr int PB_DICT_RESIZE = dictview::Header::resizeButton;
 
 class CRPocketBookScreen : public CRGUIScreenBase {
 private:
@@ -843,6 +898,23 @@ static void scheduleCoverPreparation();
 static void coverPreparationTimer();
 static void scheduleReaderCheckpoint();
 static void schedulePagePrefetch();
+static void readerCheckpointTimer();
+void stopStandByTimer();
+void restartStandByTimer();
+struct BookLoadEvent { int type, first, second; };
+static std::vector<BookLoadEvent> deferredBookLoadEvents;
+static void dispatchBookLoadEvents()
+{
+    auto events = std::move(deferredBookLoadEvents);
+    deferredBookLoadEvents.clear();
+    for (const auto &event : events) {
+        if (!CRPocketBookWindowManager::instance)
+            break;
+        main_handler(event.type, event.first, event.second);
+        if (event.type == EVT_EXIT)
+            break;
+    }
+}
 static unsigned long long startupPerfStart;
 #endif
 
@@ -1045,7 +1117,7 @@ public:
 class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
 {
 public:
-    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName };
+    enum class Mode { BookSearch, DictionarySearch, PageNumber, PresetName, ChapterSearch, SettingsSearch, PrintedPage };
 private:
     Mode _mode;
     std::function<void(const lString32 &)> _submit;
@@ -1100,10 +1172,13 @@ private:
         const bool dictionary = _mode == Mode::DictionarySearch;
         const bool preset = _mode == Mode::PresetName;
         const char *title = preset ? _("Preset name") : pageNumber ? "@Page" :
-            dictionary ? _("Edit word") : _("Search");
+            dictionary ? _("Edit word") :
+            _mode == Mode::SettingsSearch ? _("Search Settings") :
+            _mode == Mode::ChapterSearch ? _("Find chapter") :
+            _mode == Mode::PrintedPage ? _("Printed page") : _("Search");
         int flags = pageNumber ? KBD_NUMERIC : 0;
 #ifdef POCKETBOOK_FW6
-        if (!pageNumber && !preset && QueryTouchpanel())
+        if (!pageNumber && !preset && _mode != Mode::PrintedPage && QueryTouchpanel())
             flags = KBD_PASSEVENTS;
 #endif
         if (dictionary)
@@ -1160,7 +1235,28 @@ public:
     }
 };
 
+void pbOpenSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                          std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::BookSearch,
+                                                      query, std::move(submit)));
+}
+
+void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                 std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::ChapterSearch,
+                                                      query, std::move(submit)));
+}
+
 #ifdef POCKETBOOK_FW6
+void pbOpenSettingsSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                  std::function<void(const lString32 &)> submit)
+{
+    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::SettingsSearch,
+                                                      query, std::move(submit)));
+}
+
 void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit)
 {
     wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::PresetName,
@@ -1168,11 +1264,304 @@ void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lStri
 }
 #endif
 
+class CRSearchResultItem : public CRMenuItem
+{
+    LVDocView::SearchResult _result;
+
+    static lString32 label(const LVDocView::SearchResult &result)
+    {
+        if (!result.chapter.empty())
+            return result.chapter;
+        lString32 page(_("Page $1"));
+        page.replaceParam(1, lString32::itoa(result.page + 1));
+        return page;
+    }
+
+public:
+    CRSearchResultItem(CRMenu *menu, LVDocView::SearchResult result)
+        : CRMenuItem(menu, 0, label(result), LVImageSourceRef(), LVFontRef()), _result(std::move(result)) {}
+    lString32 getSubmenuValue() override { return _result.snippet; }
+    const LVDocView::SearchResult &result() const { return _result; }
+};
+
+class CRPocketBookSearchResultsWindow : public CRFullScreenMenu
+{
+    using Status = LVDocView::PageSearchStatus;
+    using Clock = std::chrono::steady_clock;
+    LVDocView *_view;
+    ldomDocument *_document;
+    lString32 _query;
+    std::function<void(int)> _finish;
+    lUInt32 _renderingHash = 0;
+    bool _scanning = false;
+    bool _hasResults = false;
+    bool _changed = false;
+    Clock::time_point _lastPaint;
+
+    void setPlaceholder(const char *label)
+    {
+        _items.clear();
+        addItem(new CRMenuItem(this, 0, label, LVImageSourceRef(), LVFontRef()));
+    }
+
+    void scanSlice(bool first)
+    {
+        if (_view->getDocument() != _document) {
+            closeMenu(0);
+            return;
+        }
+        std::vector<LVDocView::SearchResult> matches;
+        const auto status = _view->continueSearchResults(matches);
+        if (status == Status::Canceled && !first) {
+            closeMenu(0);
+            return;
+        }
+        if (!matches.empty()) {
+            if (!_hasResults)
+                _items.clear();
+            for (auto &match : matches)
+                addItem(new CRSearchResultItem(this, std::move(match)));
+            _hasResults = _changed = true;
+        }
+        _scanning = status == Status::Pending;
+        if (!_scanning && !_hasResults)
+            setPlaceholder(_("No matching passages."));
+
+        const auto now = Clock::now();
+        if (first || !_scanning || (_changed && now - _lastPaint >= std::chrono::milliseconds(100))) {
+            _lastPaint = now;
+            _changed = false;
+            invalidateControls();
+            _pageUpdate = true;
+            setDirty();
+            _wm->update(first);
+        }
+        if (_scanning)
+            SetWeakTimer("BookSearchResults", resultsTimer, 1);
+    }
+
+    void drawTitleBar() override
+    {
+        if (!isSettingsEditor()) {
+            CRFullScreenMenu::drawTitleBar();
+            return;
+        }
+        drawReaderHeader(_label, _scanning ? lString32(_("Searching...")) : _query,
+                         settingsFont(), settingsFont(true), lString32(_("Back")),
+                         lString32(_("Read")), BTN_SETTINGS_DONE);
+    }
+
+    bool onItemSelect(int index, int) override
+    {
+        if (index < 0 || index >= _items.length())
+            return true;
+        auto *item = dynamic_cast<CRSearchResultItem *>(_items[index]);
+        if (!item || _view->getDocument() != _document)
+            return true;
+        const int page = _view->jumpToSearchResult(item->result(), _renderingHash);
+        if (page >= 0) {
+            auto *wm = _wm;
+            auto finish = std::move(_finish);
+            closeMenu(0);
+            finish(page);
+            wm->update(true);
+        }
+        return true;
+    }
+
+public:
+    CRPocketBookSearchResultsWindow(CRGUIWindowManager *wm, LVDocView *view, const lString32 &query,
+                                     lvRect rect, std::function<void(int)> finish)
+        : CRFullScreenMenu(wm, 0, lString32(_("Results")), 8, rect),
+          _view(view), _document(view->getDocument()), _query(query), _finish(std::move(finish))
+    {
+        setAccelerators(wm->getAccTables().get("menu"));
+        reconfigure(0);
+        setPlaceholder(_("Searching..."));
+    }
+
+    void start()
+    {
+        _scanning = _view->beginSearchResults(_query);
+        _renderingHash = _view->getDocumentRenderingHash();
+        scanSlice(true);
+    }
+
+    static CRPocketBookSearchResultsWindow *top()
+    {
+        auto *wm = CRPocketBookWindowManager::instance;
+        return wm ? dynamic_cast<CRPocketBookSearchResultsWindow *>(wm->getTopVisibleWindow()) : nullptr;
+    }
+
+    static void resultsTimer()
+    {
+        auto *window = top();
+        if (!window || !window->_scanning)
+            return;
+        if (IsTaskActive() && GetEventHandler() == main_handler && !isStandByMode)
+            window->scanSlice(false);
+        else
+            window->closeMenu(0);
+    }
+
+    static void cancelActive()
+    {
+        auto *window = top();
+        if (window && window->_scanning)
+            window->closeMenu(0);
+    }
+
+    void covered() override { ClearTimer(resultsTimer); }
+    void reactivated() override
+    {
+        if (_scanning)
+            SetWeakTimer("BookSearchResults", resultsTimer, 1);
+    }
+    void closing() override
+    {
+        ClearTimer(resultsTimer);
+        if (_scanning)
+            _view->cancelPageSearch();
+    }
+    bool onKeyPressed(int key, int flags) override
+    {
+        if (key == IV_KEY_BACK) {
+            auto *event = new CRGUICommandEvent(MCMD_CANCEL, 0);
+            event->setTargetWindow(this);
+            _wm->postEvent(event);
+            return true;
+        }
+        return CRFullScreenMenu::onKeyPressed(key, flags);
+    }
+    bool onCommand(int command, int params) override
+    {
+        if (command == DCMD_BUTTON_PRESSED && params == BTN_SETTINGS_DONE) {
+            auto *wm = _wm;
+            auto finish = std::move(_finish);
+            closeMenu(0);
+            finish(-1);
+            wm->update(true);
+            return true;
+        }
+        return CRFullScreenMenu::onCommand(command, params);
+    }
+};
+
+#ifdef POCKETBOOK_FW6
+class CREditionRecoveryItem : public CRMenuItem
+{
+    lString32 _detail;
+
+public:
+    CREditionRecoveryItem(CRMenu *menu, const lString32 &label, const lString32 &detail)
+        : CRMenuItem(menu, 0, label, LVImageSourceRef(), LVFontRef()), _detail(detail) {}
+    lString32 getSubmenuValue() override { return _detail; }
+};
+
+class CREditionRecoveryMenu : public CRFullScreenMenu
+{
+    LVDocView::EditionRecovery _preview;
+    std::function<void(const LVDocView::EditionRecovery &)> _recover;
+    bool _hasMatches = false;
+
+    void drawTitleBar() override
+    {
+        drawReaderHeader(_label, _preview.title, settingsFont(), settingsFont(true), lString32(_("Cancel")),
+                         _hasMatches ? lString32(_("Recover")) : lString32(), BTN_SETTINGS_DONE);
+    }
+
+    bool onItemSelect(int, int) override { return true; }
+
+public:
+    CREditionRecoveryMenu(CRGUIWindowManager *wm, LVDocView &view, LVDocView::EditionRecovery preview,
+                          lvRect rect, std::function<void(const LVDocView::EditionRecovery &)> recover)
+        : CRFullScreenMenu(wm, 0, lString32(_("Recover progress")), 8, rect),
+          _preview(std::move(preview)), _recover(std::move(recover))
+    {
+        setSkinName(lString32("#settings"));
+        enableActionMenu(lString32("CoolReader"), readerUiDpi());
+        setAccelerators(wm->getAccTables().get("menu"));
+        for (auto &entry : _preview.entries) {
+            lString32 label, detail;
+            if (entry.source.getType() == bmkt_lastpos) {
+                label = _("Last reading position");
+            } else {
+                lString32 description = entry.source.getCommentText();
+                if (description.empty())
+                    description = entry.source.getPosText();
+                if (description.empty())
+                    description = entry.source.getTitleText();
+                label = _("Bookmark");
+                if (!description.empty())
+                    label += U" · " + description;
+            }
+            switch (entry.status) {
+            case LVDocView::EditionMatch::Matched: {
+                _hasMatches = true;
+                detail = _("Page $1");
+                detail.replaceParam(1, lString32::itoa(view.getBookmarkPage(entry.start) + 1));
+                const auto chapter = CRBookmark::getChapterName(entry.start);
+                if (!chapter.empty())
+                    detail += U" · " + chapter;
+                break;
+            }
+            case LVDocView::EditionMatch::Ambiguous:
+                detail = _("Multiple matches");
+                break;
+            case LVDocView::EditionMatch::Missing:
+                detail = _("No match");
+                break;
+            }
+            addItem(new CREditionRecoveryItem(this, label, detail));
+        }
+        reconfigure(0);
+    }
+
+    bool onCommand(int command, int params) override
+    {
+        if ((command == DCMD_BUTTON_PRESSED || command == DCMD_BUTTON_PRESSED_LONG) && params == BTN_SETTINGS_DONE) {
+            if (_hasMatches) {
+                auto recover = std::move(_recover);
+                auto preview = std::move(_preview);
+                auto *wm = _wm;
+                closeMenu(0);
+                recover(preview);
+                wm->update(true);
+            }
+            return true;
+        }
+        return CRFullScreenMenu::onCommand(command, params);
+    }
+};
+#endif
+
 class CRPocketBookSearchWindow : public CRSelNavigationDialog
 {
     using Status = LVDocView::PageSearchStatus;
     int _direction = 1;
     bool _wrapped = false;
+
+    bool hasResultsAction() const override { return true; }
+
+    void openResults()
+    {
+        if (_searching) {
+            ClearTimer(searchTimer);
+            _mainwin->getDocView()->cancelPageSearch();
+            setSearching(false);
+        }
+        auto *results = new CRPocketBookSearchResultsWindow(_wm, _mainwin->getDocView(), _pattern,
+            _wm->getScreen()->getRect(), [this](int page) {
+                if (page < 0) {
+                    CRSelNavigationDialog::onCommand(MCMD_OK, 0);
+                    return;
+                }
+                _searchPage = page;
+                _mainwin->setDirty();
+            });
+        _wm->activateWindow(results);
+        results->start();
+    }
 
     bool wrapSearch()
     {
@@ -1235,7 +1624,7 @@ class CRPocketBookSearchWindow : public CRSelNavigationDialog
 
     void moveBy(int direction) override
     {
-        beginSearch(1, direction, false);
+        beginSearch(_searchPage < 0 ? 0 : 1, direction, false);
     }
 
     void cancelSearch(bool redraw)
@@ -1281,6 +1670,7 @@ public:
 
     static void cancelActiveSearch()
     {
+        CRPocketBookSearchResultsWindow::cancelActive();
         if (auto *window = top())
             window->cancelSearch(false);
     }
@@ -1316,6 +1706,10 @@ public:
 
     bool onCommand(int command, int params) override
     {
+        if (command == PB_CMD_SEARCH_RESULTS) {
+            openResults();
+            return true;
+        }
         if (!_searching)
             return CRSelNavigationDialog::onCommand(command, params);
         if (command == MCMD_CANCEL || command == MCMD_OK)
@@ -1330,6 +1724,9 @@ private:
     // 3x3 menu
     ibitmap *_menuBitmap;
     const char **_strings;
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    PBQuickMenuAssignments _assignments{};
+#endif
 
     // Touch top
     int icon_width;
@@ -1349,7 +1746,83 @@ private:
     int textY;
 
     // Track events
-    bool draggingPage;
+    bool draggingPage = false;
+    int previewPage = 0;
+    lvRect previewCancel;
+    lvRect previewJump;
+
+    #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    int ScrubberPageAt(int x) const {
+        auto *doc = main_win->getDocView();
+        const int page = pbQuickMenuPageAt(x, barX1, barW, doc->getPageCount());
+        // Both pages of a spread lead to the same destination.
+        if (page > 0 && doc->getVisiblePageCount() == 2)
+            return ((page - 1) & ~1) + 1;
+        return page;
+    }
+
+    bool DrawPagePreview(int page) {
+        LVPerfScope timing("quick-menu.preview");
+        auto *doc = main_win->getDocView();
+        const int width = ScreenWidth();
+        const int gap = max(6, icon_height / 5);
+        const int previewBottom = bottomY - textH - round(textH / 2);
+        const int controlsHeight = max(icon_height, 2 * textH);
+        const int controlsTop = previewBottom - gap - controlsHeight;
+        const int maxImageWidth = width - 4 * gap;
+        const int maxImageHeight = controlsTop - 2 * gap;
+        if (maxImageWidth <= 0 || maxImageHeight <= 0)
+            return false;
+
+        LVGrayDrawBuf fullPage(0, 0, 8);
+        if (!doc->drawPagePreview(fullPage, page - 1))
+            return false;
+        const int pageWidth = fullPage.GetWidth();
+        const int pageHeight = fullPage.GetHeight();
+        const int imageWidth = max(1, min(maxImageWidth, maxImageHeight * pageWidth / pageHeight));
+        const int imageHeight = max(1, imageWidth * pageHeight / pageWidth);
+        const int imageX = (width - imageWidth) / 2;
+        const int imageY = (controlsTop - imageHeight) / 2;
+        LVGrayDrawBuf image(imageWidth, imageHeight, 8);
+        image.DrawRescaled(&fullPage, 0, 0, imageWidth, imageHeight, 0);
+
+        const bool firstPreview = !hasPagePreview();
+        if (firstPreview) {
+            const int buttonWidth = min(max(width / 4, icon_height * 3), (width - 3 * gap) / 2);
+            const int left = (width - 2 * buttonWidth - gap) / 2;
+            const int jumpLeft = left + buttonWidth + gap;
+            previewCancel = lvRect(left, controlsTop, left + buttonWidth, controlsTop + controlsHeight);
+            previewJump = lvRect(jumpLeft, controlsTop, jumpLeft + buttonWidth, controlsTop + controlsHeight);
+
+            FillArea(0, 0, width, previewBottom, 0xeeeeee);
+            DrawRect(imageX - 1, imageY - 1, imageWidth + 2, imageHeight + 2, BLACK);
+            DrawRect(left, controlsTop, buttonWidth, controlsHeight, BLACK);
+            FillArea(jumpLeft, controlsTop, buttonWidth, controlsHeight, BLACK);
+            const int align = ALIGN_CENTER | VALIGN_MIDDLE | DOTS;
+            SetFont(pbCrFont, BLACK);
+            DrawTextRect(left + gap, controlsTop, buttonWidth - 2 * gap, controlsHeight, _("Cancel"), align);
+            SetFont(pbCrFont, WHITE);
+            DrawTextRect(jumpLeft + gap, controlsTop, buttonWidth - 2 * gap, controlsHeight, _("Go to page"), align);
+        }
+        Stretch(image.GetScanLine(0), IMAGE_GRAY8, imageWidth, imageHeight, image.GetRowSize(),
+                imageX, imageY, imageWidth, imageHeight, 0);
+        if (firstPreview)
+            PartialUpdate(0, 0, width, previewBottom);
+        else
+            PartialUpdate(imageX, imageY, imageWidth, imageHeight);
+        return true;
+    }
+
+    void ConfirmPagePreview() {
+        const int page = previewPage;
+        if (page == main_win->getDocView()->getCurPage() + 1) {
+            SelfClose();
+        } else {
+            SelfCloseNoUpdate();
+            pageSelector(page);
+        }
+    }
+    #endif
 
 public:
     static CRPocketBookQuickMenuWindow* instance;
@@ -1358,6 +1831,17 @@ public:
         : CRPocketBookInkViewWindow( wm ), _menuBitmap(menu_bitmap), _strings(strings) {
             instance = this;
         }
+
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+    void setAssignments(const PBQuickMenuAssignments &assignments) { _assignments = assignments; }
+#endif
+
+    ~CRPocketBookQuickMenuWindow() override {
+        if (instance == this) {
+            instance = nullptr;
+            isTouchMenuVisible = false;
+        }
+    }
 
     virtual void showWindow() {
         CRLog::trace("CRPocketBookQuickMenuWindow::showWindow()");
@@ -1374,6 +1858,23 @@ public:
     }
 
     #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+
+    static void DiscardPagePreview() {
+        if (instance && instance->previewPage > 0)
+            instance->CloseTouchMenu();
+    }
+
+    bool hasPagePreview() const { return previewPage > 0; }
+
+    bool onKeyPressed(int key, int flags) override {
+        if (!hasPagePreview())
+            return CRPocketBookInkViewWindow::onKeyPressed(key, flags);
+        if (key == IV_KEY_BACK)
+            SelfClose();
+        else if (key == IV_KEY_OK && flags == 0)
+            ConfirmPagePreview();
+        return true;
+    }
 
     virtual bool onTouch( int x, int y, CRGUITouchEventType evType ) {
         CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(%d, %d, ?)", x, y);
@@ -1410,6 +1911,12 @@ public:
         else if( evType == CRTOUCH_DOWN_LONG ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): CRTOUCH_DOWN_LONG");
 
+            if (hasPagePreview()) {
+                draggingPage = false;
+                DrawBottom(true, previewPage, -1);
+                return true;
+            }
+
             // TOP
             if( max(finger1.start.y, y) <= icon_height ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): TOP");
@@ -1440,6 +1947,24 @@ public:
         else if( evType == CRTOUCH_UP ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): CRTOUCH_UP");
 
+            if (draggingPage) {
+                draggingPage = false;
+                const int page = ScrubberPageAt(x);
+                if (page > 0 && page != previewPage && DrawPagePreview(page))
+                    previewPage = page;
+                DrawBottom(true, hasPagePreview() ? previewPage : -1, -1);
+                return true;
+            }
+
+            if (hasPagePreview()) {
+                const lvPoint end(x, y);
+                if (previewCancel.isPointInside(finger1.start) && previewCancel.isPointInside(end))
+                    SelfClose();
+                else if (previewJump.isPointInside(finger1.start) && previewJump.isPointInside(end))
+                    ConfirmPagePreview();
+                return true;
+            }
+
             // TOP
             if( max(finger1.start.y, y) <= icon_height ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): TOP");
@@ -1458,22 +1983,6 @@ public:
                     position += icon_width + icon_space;
                 }
 
-                return true;
-            }
-
-            // Dragged page bar
-            if( draggingPage ) {
-                CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): Dragged page bar");
-
-                auto *doc = main_win->getDocView();
-                const int page = pbQuickMenuPageAt(x, barX1, barW, doc->getPageCount());
-                draggingPage = false;
-                if (page > 0 && page != doc->getCurPage() + 1) {
-                    SelfCloseNoUpdate();
-                    pageSelector(page);
-                } else {
-                    DrawBottom(true, -1, -1);
-                }
                 return true;
             }
 
@@ -1520,9 +2029,18 @@ public:
         if (wm->quickMenuIcons().drawPressed(wm->getSkin(), iconLayout(), bookmarked, iconKey))
             PartialUpdateBW(position, 0, icon_width, icon_height);
 
+#ifdef POCKETBOOK_FW6
+        const auto *shortcut = _assignments[iconKey];
+#endif
         // Close current window
         SelfCloseNoUpdate();
 
+#ifdef POCKETBOOK_FW6
+        if (shortcut) {
+            executeCommand(shortcut->command, shortcut->parameter);
+            return;
+        }
+#endif
         // Execute proper command
         if( strcmp(pbQuickMenuIconNames[iconKey], "home") == 0 ) {
             executeCommand(PB_QUICK_MENU_SELECT, 1);
@@ -1558,6 +2076,9 @@ public:
     virtual void DrawTop(bool updateScreen) {
         const bool bookmarked = main_win->getDocView()->currentPageIsBookmarked();
         auto *wm = CRPocketBookWindowManager::instance;
+#ifdef POCKETBOOK_FW6
+        wm->quickMenuIcons().setAssignments(_assignments);
+#endif
         wm->quickMenuIcons().drawTop(wm->getSkin(), iconLayout(), bookmarked);
         if( updateScreen ) {
             CRLog::trace("CRPocketBookQuickMenuWindow::DrawTop(): PartialUpdate(0, 0, %d, %d);", ScreenWidth(), icon_height+1);
@@ -1585,7 +2106,7 @@ public:
         // Draw by X axis
         if( px > -1 ) {
             drawPosition = min(max(px-barX1,0), barW);
-            curPage = pbQuickMenuPageAt(px, barX1, barW, pageCount);
+            curPage = ScrubberPageAt(px);
             dragging = true;
         }
 
@@ -1696,11 +2217,11 @@ public:
 
         // Draw chapter name / authors - title
         int chapterH = 0;
-        if( chapterWidth > 0 ) {
+        if (chapterWidth > 0 || hasPagePreview()) {
             int plusH = round(textH/2);
             chapterH = textH + plusH;
             const int chapterX = (int)((ScreenWidth()-chapterWidth)/2);
-            if( dragging ) {
+            if (dragging || hasPagePreview()) {
                 FillArea(0, bottomY-chapterH, ScreenWidth(), chapterH, 0x00FFFFFF);
                 FillArea(0, bottomY-chapterH+1, ScreenWidth(), 1, 0x00000000);
             }
@@ -1718,7 +2239,7 @@ public:
             if( dragging ) {
                 int upY = bottomY;
                 int upH = bottomH;
-                if( chapterWidth > 0 ) {
+                if (chapterH > 0) {
                     upY -= chapterH;
                     upH += chapterH;
                 }
@@ -1728,9 +2249,10 @@ public:
 
             }
             else {
+                const int upY = hasPagePreview() ? bottomY - chapterH : bottomY;
                 CRLog::trace("CRPocketBookQuickMenuWindow::DrawBottom(): PartialUpdate(0, %d, %d, %d);",
-                    bottomY, ScreenWidth(), PanelHeight()+bottomH);
-                PartialUpdate(0, bottomY, ScreenWidth(), PanelHeight()+bottomH);
+                    upY, ScreenWidth(), ScreenHeight() - upY);
+                PartialUpdate(0, upY, ScreenWidth(), ScreenHeight() - upY);
             }
         }
 
@@ -1790,6 +2312,9 @@ public:
 
     virtual bool TouchMenuCanBeUsed() {
         CRLog::trace("CRPocketBookQuickMenuWindow::TouchMenuCanBeUsed()");
+#ifdef POCKETBOOK_FW6
+        return pbQuickMenuUsesIconStrip(_wm->getSkinFilePath(), _wm->getScreen());
+#else
         return
             (
                 pbSkinFileName == lString32("pb626fw5.cr3skin") ||
@@ -1797,6 +2322,7 @@ public:
                 ) &&
             CRPocketBookScreen::instance->isTouchSupported() && /*touch device*/
             max(ScreenWidth(), ScreenHeight()) > 800; /*resolution greater than 600x800*/
+#endif
     }
 
     virtual void SelfCloseFullUpdate() {
@@ -1817,11 +2343,16 @@ public:
 
     virtual void SelfCloseNoUpdate() {
         CRLog::trace("CRPocketBookQuickMenuWindow::SelfClose()");
-        isTouchMenuVisible = false;
-        _wm->closeWindow( this );
-        hideSystemPanel(false);
+        CloseTouchMenu();
         ClearScreen();
         CRPocketBookScreen::instance->draw(0, 0, ScreenWidth(), ScreenHeight());
+    }
+
+private:
+    void CloseTouchMenu() {
+        isTouchMenuVisible = false;
+        _wm->closeWindow(this);
+        hideSystemPanel(false);
     }
 
     #endif
@@ -1942,6 +2473,7 @@ private:
     int _scrollbarGrabOffset = -1;
     int _scrollbarDragY = 0;
 private:
+    void togglePanelSize();
     void scrollArticle(bool forward);
     void scrollDictionary(bool forward);
     bool canBrowseEntries();
@@ -1998,6 +2530,7 @@ public:
     virtual bool getTitleRect(lvRect &rc);
     virtual bool getStatusRect(lvRect &rc) { rc = _rect; rc.top = rc.bottom; return false; }
     bool showToolbar();
+    bool isExpanded() const;
     virtual void Update();
     bool isArticleListActive();
     void closeDictionary();
@@ -2113,6 +2646,7 @@ protected:
     bool isWordSelection() { return _wordSelector!=NULL; }
     void onWordSelection(bool translate=true);
     bool _docDirty;
+    bool _layoutAfterRotation = false;
     int _curPage;
     int _lastWordX;
     int _lastWordY;
@@ -2153,12 +2687,15 @@ public:
     virtual void startWordSelection(lvPoint &pt);
     void offerBookDictionary() { _dictView->offerBookDictionary(); }
     virtual void Update();
+    void layoutPanel(bool restoreWord = false);
     virtual bool isDocDirty() { return _docDirty; }
     virtual void setDocDirty() { _docDirty = true; }
     virtual void reconfigure( int flags )
     {
         CRGUIWindowBase::reconfigure(flags);
-        _dictView->reconfigure(flags);
+        // The reader is reconfigured after this overlay. Use its new layout at draw time.
+        _layoutAfterRotation = true;
+        setDocDirty();
     }
     virtual bool isSelectingWord()
     {
@@ -2306,6 +2843,197 @@ public:
     }
 };
 
+#ifdef POCKETBOOK_FW6
+class CRPocketBookIllustrationWindow : public CRGUIWindowBase
+{
+    enum class Action { None, Back, Smaller, Fit, Larger, Pan };
+    V3DocViewWin &_reader;
+    ldomDocument *_document;
+    LVImageSourceRef _image;
+    lvRect _viewport;
+    lvRect _imageRect;
+    lvRect _buttons[4];
+    lvPoint _press;
+    Action _pressed = Action::None;
+    double _zoom = 1.0;
+    double _centerX = 0.5;
+    double _centerY = 0.5;
+
+    double fitScale() const
+    {
+        return std::min({1.0, double(_viewport.width()) / _image->GetWidth(),
+                        double(_viewport.height()) / _image->GetHeight()});
+    }
+
+    double maximumZoom() const
+    {
+        // Bound the draw buffer's scale map even for unusually large scans.
+        constexpr int maxScaledSide = 32768;
+        const double maxScale = std::min(2.0, double(maxScaledSide) /
+                                              std::max(_image->GetWidth(), _image->GetHeight()));
+        return std::max(1.0, maxScale / fitScale());
+    }
+
+    static int imageOffset(int image, int viewport, double &center)
+    {
+        if (image <= viewport) {
+            center = 0.5;
+            return (viewport - image) / 2;
+        }
+        const int centered = int(std::lround(image * center - viewport / 2.0));
+        const int offset = std::max(0, std::min(centered, image - viewport));
+        center = (offset + viewport / 2.0) / image;
+        return -offset;
+    }
+
+    void positionImage()
+    {
+        if (_viewport.isEmpty())
+            return;
+        _zoom = std::min(_zoom, maximumZoom());
+        const double scale = _zoom * fitScale();
+        const int width = std::max(1, int(std::lround(_image->GetWidth() * scale)));
+        const int height = std::max(1, int(std::lround(_image->GetHeight() * scale)));
+        const int left = _viewport.left + imageOffset(width, _viewport.width(), _centerX);
+        const int top = _viewport.top + imageOffset(height, _viewport.height(), _centerY);
+        _imageRect = lvRect(left, top, left + width, top + height);
+    }
+
+    void refresh()
+    {
+        const lvRect previous = _imageRect;
+        positionImage();
+        if (previous == _imageRect)
+            return;
+        setDirty();
+        _wm->postEvent(new CRGUIUpdateEvent(false));
+    }
+
+    void pan(int dx, int dy)
+    {
+        _centerX -= double(dx) / _imageRect.width();
+        _centerY -= double(dy) / _imageRect.height();
+        refresh();
+    }
+
+    Action actionAt(const lvPoint &point) const
+    {
+        for (int i = 0; i < 4; ++i)
+            if (_buttons[i].isPointInside(point))
+                return static_cast<Action>(i + 1);
+        return _viewport.isPointInside(point) ? Action::Pan : Action::None;
+    }
+
+    void apply(Action action)
+    {
+        if (action == Action::Back) {
+            auto *wm = _wm;
+            _reader.requestFullRedraw();
+            wm->closeWindow(this);
+            wm->update(true);
+            return;
+        }
+        if (action == Action::Fit) {
+            _zoom = 1.0;
+            _centerX = _centerY = 0.5;
+        } else if (action == Action::Larger) {
+            _zoom = std::min(maximumZoom(), _zoom * 1.5);
+        } else if (action == Action::Smaller) {
+            _zoom = std::max(1.0, _zoom / 1.5);
+        }
+        refresh();
+    }
+
+    void draw() override
+    {
+        LVDrawBuf &canvas = *_wm->getScreen()->getCanvas();
+        const lUInt32 paper = canvas.GetWhiteColor(), ink = canvas.GetBlackColor();
+        canvas.FillRect(_rect, paper);
+        if (_reader.getDocView()->getDocument() == _document && !_imageRect.isEmpty()) {
+            LVDrawStateSaver state(canvas);
+            canvas.SetClipRect(&_viewport);
+            canvas.Draw(_image, _imageRect.left, _imageRect.top, _imageRect.width(), _imageRect.height());
+        }
+
+        auto skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        LVFontRef font = fontMan->GetFont((32 * readerUiDpi() + 150) / 300, 500, false,
+                                        css_ff_sans_serif, UnicodeToUtf8(skin->getFontFace()));
+        if (font.isNull())
+            return;
+        const lString32 labels[] = {lString32(_("Back")), lString32(U"−"), lString32(_("Fit")), lString32(U"+")};
+        for (int i = 0; i < 4; ++i) {
+            canvas.Rect(_buttons[i], ink);
+            skin->drawText(canvas, _buttons[i], labels[i], font, ink, paper,
+                           SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER);
+        }
+    }
+
+public:
+    CRPocketBookIllustrationWindow(CRGUIWindowManager *wm, V3DocViewWin &reader, LVImageSourceRef image)
+        : CRGUIWindowBase(wm), _reader(reader), _document(reader.getDocView()->getDocument()), _image(image)
+    {
+        _fullscreen = true;
+        reconfigure(0);
+    }
+
+    void reconfigure(int flags) override
+    {
+        CRGUIWindowBase::reconfigure(flags);
+        const int padding = std::max(6, readerUiDpi() / 30);
+        const int toolbarHeight = (72 * readerUiDpi() + 150) / 300;
+        _viewport = _rect;
+        _viewport.top += toolbarHeight;
+        for (int i = 0; i < 4; ++i) {
+            _buttons[i] = lvRect(_rect.left + i * _rect.width() / 4 + padding,
+                                 _rect.top + padding,
+                                 _rect.left + (i + 1) * _rect.width() / 4 - padding,
+                                 _viewport.top - padding);
+        }
+        _pressed = Action::None;
+        positionImage();
+    }
+
+    bool getClientRect(lvRect &rect) override
+    {
+        rect = _viewport;
+        return !rect.isEmpty();
+    }
+
+    bool onTouchEvent(int x, int y, CRGUITouchEventType event) override
+    {
+        const lvPoint point(x, y);
+        if (event == CRTOUCH_DOWN) {
+            _press = point;
+            _pressed = actionAt(point);
+        } else if (event == CRTOUCH_MULTI_TOUCH) {
+            _pressed = Action::None;
+        } else if (event == CRTOUCH_UP) {
+            const Action pressed = _pressed;
+            _pressed = Action::None;
+            if (pressed == Action::Pan)
+                pan(point.x - _press.x, point.y - _press.y);
+            else if (pressed != Action::None && pressed == actionAt(point))
+                apply(pressed);
+        }
+        return true;
+    }
+
+    bool onKeyPressed(int key, int) override
+    {
+        switch (key) {
+        case IV_KEY_BACK:  apply(Action::Back); break;
+        case IV_KEY_PLUS:  apply(Action::Larger); break;
+        case IV_KEY_MINUS: apply(Action::Smaller); break;
+        case IV_KEY_LEFT:  pan(_viewport.width() / 2, 0); break;
+        case IV_KEY_RIGHT: pan(-_viewport.width() / 2, 0); break;
+        case IV_KEY_UP:    pan(0, _viewport.height() / 2); break;
+        case IV_KEY_DOWN:  pan(0, -_viewport.height() / 2); break;
+        }
+        return true;
+    }
+};
+#endif
+
 static imenu link_contextMenu[] = {
     {ITEM_ACTIVE, MCMD_GO_LINK, NULL, NULL},
     {ITEM_ACTIVE, PB_CMD_NONE, NULL, NULL},
@@ -2313,6 +3041,200 @@ static imenu link_contextMenu[] = {
 };
 
 class CRPocketBookDocView : public V3DocViewWin {
+#ifdef POCKETBOOK_FW6
+    std::unique_ptr<readerbackup::Bundle> _backupPreview;
+    std::unique_ptr<progressimport::Plan> _progressImport;
+    size_t _progressConflict = 0;
+
+    static lString32 importPositionLabel(CRBookmark position)
+    {
+        const int percent = position.getPercent();
+        lString32 label = lString32::itoa(percent / 100);
+        const int fraction = percent % 100;
+        if (fraction) {
+            label << U".";
+            if (fraction < 10) label << U"0";
+            label << lString32::itoa(fraction);
+        }
+        label << U"%";
+        auto chapter = position.getTitleText();
+        chapter.limit(90);
+        if (!chapter.empty())
+            label << U" · " << chapter;
+        return label;
+    }
+
+    static void confirmProgressImport(int button)
+    {
+        auto *reader = instance;
+        if (!reader)
+            return;
+        auto plan = std::move(reader->_progressImport);
+        if (button != 1 || !plan)
+            return;
+        using progressimport::Result;
+        const auto result = reader->_stateWriter.saveHistory(*reader->_docview, reader->_historyFileName)
+            ? reader->_stateWriter.importProgress(*reader->_docview, reader->_historyFileName, *plan)
+            : Result::Failed;
+        if (result == Result::ReviewAgain &&
+                reader->_stateWriter.reviewProgressImport(reader->_historyFileName, *plan)) {
+            reader->_progressImport = std::move(plan);
+            reader->_progressConflict = 0;
+            reader->showProgressImportStep(true);
+            return;
+        }
+        if (result == Result::Applied) {
+            reader->requestFullRedraw();
+            reader->_wm->update(true);
+            Message(ICON_INFORMATION, _("Import progress"), _("Progress imported."), 4500);
+        } else if (result == Result::NoChanges) {
+            Message(ICON_INFORMATION, _("Import progress"), _("No new reading progress or bookmarks."), 4500);
+        } else {
+            Message(ICON_ERROR, _("Import progress"), _("Could not import progress."), 4500);
+        }
+    }
+
+    static void chooseProgressPosition(int button)
+    {
+        auto *reader = instance;
+        if (!reader || !reader->_progressImport)
+            return;
+        if (button != 1 && button != 2) {
+            reader->_progressImport.reset();
+            return;
+        }
+        reader->_progressImport->choose(reader->_progressConflict++, button == 1);
+        reader->showProgressImportStep();
+    }
+
+    void showProgressImportStep(bool reviewAgain = false)
+    {
+        const auto &preview = _progressImport->preview();
+        lString32 message;
+        if (reviewAgain)
+            message << lString32(_("Reading history changed. Review the import again.")) << U"\n\n";
+        if (_progressConflict < preview.conflicts.size()) {
+            const auto &conflict = preview.conflicts[_progressConflict];
+            auto title = conflict.title;
+            title.limit(90);
+            message << lString32::itoa(static_cast<unsigned>(_progressConflict + 1)) << U" / "
+                    << lString32::itoa(static_cast<unsigned>(preview.conflicts.size())) << U"\n"
+                    << title << U"\n\n"
+                    << lString32(_("On this device")) << U": " << importPositionLabel(conflict.local) << U"\n"
+                    << lString32(_("In backup")) << U": " << importPositionLabel(conflict.backup);
+            Dialog(ICON_QUESTION, _("Import progress"), UnicodeToUtf8(message).c_str(),
+                   _("Use backup"), _("Keep local"), chooseProgressPosition);
+            return;
+        }
+        const auto appendCount = [&](const char *label, int count) {
+            message << lString32(label) << U": " << lString32::itoa(count) << U"\n";
+        };
+        if (!preview.books) {
+            message << lString32(_("No new reading progress or bookmarks.")) << U"\n";
+            if (preview.skipped) appendCount(_("Skipped books"), preview.skipped);
+            _progressImport.reset();
+            Message(ICON_INFORMATION, _("Import progress"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        appendCount(_("Books in import"), preview.books);
+        appendCount(_("New bookmarks"), preview.bookmarks);
+        if (preview.unlinked) appendCount(_("Books to match when opened"), preview.unlinked);
+        if (preview.skipped) appendCount(_("Skipped books"), preview.skipped);
+        Dialog(ICON_QUESTION, _("Import progress"), UnicodeToUtf8(message).c_str(),
+               _("Import progress"), _("Cancel"), confirmProgressImport);
+    }
+
+    void previewReaderProgressImport()
+    {
+        _progressImport.reset();
+        const auto file = readerBackupFile();
+        if (!LVFileExists(file)) {
+            lString32 message(_("Copy a backup to $1 to import progress."));
+            message.replaceParam(1, file);
+            Message(ICON_INFORMATION, _("Import progress"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        readerbackup::Bundle backup;
+        auto plan = std::make_unique<progressimport::Plan>();
+        if (!backup.load(file) || !plan->load(backup)) {
+            Message(ICON_ERROR, _("Import progress"), _("The backup is invalid."), 4500);
+            return;
+        }
+        if (!_stateWriter.saveHistory(*_docview, _historyFileName) ||
+                !_stateWriter.reviewProgressImport(_historyFileName, *plan)) {
+            Message(ICON_ERROR, _("Import progress"), _("Could not import progress."), 4500);
+            return;
+        }
+        _progressConflict = 0;
+        _progressImport = std::move(plan);
+        showProgressImportStep();
+    }
+
+    static void exportReaderBackup(int button)
+    {
+        auto *reader = instance;
+        if (button != 1 || !reader)
+            return;
+        auto paths = readerBackupPaths(reader->_settingsFileName);
+        paths[readerbackup::History] = reader->_historyFileName;
+        paths[readerbackup::Presets] = reader->_readingPresetFile;
+        readerbackup::Bundle backup;
+        const auto file = readerBackupFile();
+        if (!reader->checkpointState() || !backup.capture(paths) || !backup.save(file)) {
+            Message(ICON_ERROR, _("Export backup"), _("Could not save the backup."), 4500);
+            return;
+        }
+        lString32 message(_("Backup saved to $1"));
+        message.replaceParam(1, file);
+        Message(ICON_INFORMATION, _("Export backup"), UnicodeToUtf8(message).c_str(), 5000);
+    }
+
+    static void confirmReaderRestore(int button)
+    {
+        auto *reader = instance;
+        if (!reader)
+            return;
+        auto backup = std::move(reader->_backupPreview);
+        if (button != 1 || !backup)
+            return;
+        if (!backup->save(readerRestoreJournal())) {
+            Message(ICON_ERROR, _("Restore backup"), _("Could not prepare the restore."), 4500);
+            return;
+        }
+        exitApp();
+    }
+
+    void previewReaderRestore()
+    {
+        _backupPreview.reset();
+        const auto file = readerBackupFile();
+        if (!LVFileExists(file)) {
+            lString32 message(_("Copy a backup to $1 to restore it."));
+            message.replaceParam(1, file);
+            Message(ICON_INFORMATION, _("Restore backup"), UnicodeToUtf8(message).c_str(), 5000);
+            return;
+        }
+        std::unique_ptr<readerbackup::Bundle> backup(new readerbackup::Bundle());
+        if (!backup->load(file)) {
+            Message(ICON_ERROR, _("Restore backup"), _("The backup is invalid."), 4500);
+            return;
+        }
+        const auto &summary = backup->summary();
+        lString32 message;
+        const auto appendCount = [&](const char *label, int count) {
+            message << lString32(label) << U": " << lString32::itoa(count) << U"\n";
+        };
+        appendCount(_("Books in backup"), summary.books);
+        appendCount(_("Bookmarks"), summary.bookmarks);
+        appendCount(_("Settings"), summary.settings);
+        appendCount(_("Reading presets"), summary.presets);
+        appendCount(_("Dictionary sources"), summary.dictionaries);
+        message << U"\n" << lString32(_("This replaces the current data. Reopen CoolReader to finish restoring."));
+        _backupPreview = std::move(backup);
+        Dialog(ICON_QUESTION, _("Restore backup"), UnicodeToUtf8(message).c_str(),
+               _("Restore backup"), _("Cancel"), confirmReaderRestore);
+    }
+#endif
 private:
     ibitmap *_bm3x3;
     const char *_strings3x3[9];
@@ -2324,6 +3246,11 @@ private:
     bool _lastturn;
     bool _readingTouchEnabled = true;
     bool _touchFeedbackVisible = false;
+#ifdef POCKETBOOK_FW6
+    bool _showSaveConfirmation = false;
+    bool _retrySavePressed = false;
+    lvRect _retrySaveButton;
+#endif
     int _pausedRotation = -1;
     int  m_goToPage;
     bool _restore_globOrientation;
@@ -2332,6 +3259,48 @@ private:
     bool m_bmFromSkin;
     lString32 m_link;
 #ifdef POCKETBOOK_FW6
+    LVImageSourceRef _linkedIllustration;
+    ldomDocument *_illustrationDocument = nullptr;
+
+    void openIllustration(LVImageSourceRef image)
+    {
+        _wm->activateWindow(new CRPocketBookIllustrationWindow(_wm, *this, image));
+    }
+
+    bool viewIllustration(lvPoint point, int command, int param)
+    {
+        auto hit = _docview->getNodeByPoint(point, true);
+        if (hit.isNull())
+            return false;
+        auto image = hit.getNode()->getObjectImageSource();
+        if (image.isNull() || image->GetWidth() <= 0 || image->GetHeight() <= 0)
+            return false;
+        m_link = hit.getHRef();
+        if (m_link.empty()) {
+            openIllustration(image);
+            return true;
+        }
+        _linkedIllustration = image;
+        _illustrationDocument = _docview->getDocument();
+        static imenu actions[] = {
+            {ITEM_ACTIVE, PB_CMD_VIEW_ILLUSTRATION, nullptr, nullptr},
+            {ITEM_ACTIVE, MCMD_GO_LINK, nullptr, nullptr},
+            {0, 0, nullptr, nullptr},
+            {0, 0, nullptr, nullptr}
+        };
+        actions[0].text = const_cast<char *>(_("View illustration"));
+        actions[1].text = const_cast<char *>(getCommandName(MCMD_GO_LINK, 0));
+        actions[2] = {};
+        if (command && command != MCMD_GO_LINK) {
+            actions[2].type = ITEM_ACTIVE;
+            actions[2].index = command;
+            actions[2].text = const_cast<char *>(getCommandName(command, param));
+        }
+        link_altParm = param;
+        OpenMenu(actions, PB_CMD_VIEW_ILLUSTRATION, point.x, point.y, handle_LinksContextMenu);
+        return true;
+    }
+
     void applyInterfaceLanguage()
     {
         lString32 choice;
@@ -2378,20 +3347,262 @@ private:
         free(_toc);
         _toc = NULL;
     }
-    void switchToRecentBook(int index)
+#ifdef POCKETBOOK_FW6
+    std::vector<frontlightpresets::Preset> _frontlightPresets;
+    lvRect _cancelBookLoadButton;
+    CRTimerUtil _bookLoadInputPoll;
+    CRTimerUtil _bookLoadPaint;
+    bool _cancelBookLoadPressed = false;
+    bool _bookLoadCanCancel = false;
+    bool _bookLoadStarted = false;
+    int _bookLoadPercent = -1;
+
+    lString32 frontlightPresetsFile() const
     {
-        LVPtrVector<CRFileHistRecord> & files = _docview->getHistory()->getRecords();
-        if ( index >= 1 && index < files.length() ) {
-            CRFileHistRecord * file = files.get( index );
-            lString32 fn = file->getFilePathName();
-            if ( LVFileExists(fn) ) {
-                // Actually book opened in openRecentBook() we are in truble if it will fail
-                pbGlobals->saveState(getDocView()->getCurPage(), getDocView()->getPageCount());
-                pbGlobals->setFileName(fn);
+        return _historyFileName.empty() ? lString32(STATEPATH "/cr3/frontlight-presets.ini")
+                                        : LVExtractPath(_historyFileName) + U"frontlight-presets.ini";
+    }
+
+    void showFrontlightPresets()
+    {
+        if (!pbFrontlightPresetsAvailable())
+            return;
+        if (!frontlightpresets::load(frontlightPresetsFile(), _frontlightPresets)) {
+            Message(ICON_WARNING, _("Frontlight presets"), _("Could not load frontlight presets."), 4000);
+            return;
+        }
+        auto *menu = new CRReaderMenu(_wm, nullptr, _("Frontlight presets"), "", getMenuAccelerators());
+        if (isFrontLightSupported())
+            menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONT_LIGHT, 0, _("Adjust frontlight"), ""));
+        menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONTLIGHT_PRESET_SAVE, 0,
+                                               _("Save current light as preset"), ""));
+        const bool hasWarmth = frontlightWarmth() >= 0;
+        for (size_t i = 0; i < _frontlightPresets.size(); ++i) {
+            const auto &preset = _frontlightPresets[i];
+            lString32 detail(_("$1% brightness"));
+            detail.replaceParam(1, lString32::itoa(preset.levels.brightness));
+            if (hasWarmth && preset.levels.warmth >= 0) {
+                lString32 warmth(_("$1% warmth"));
+                warmth.replaceParam(1, lString32::itoa(preset.levels.warmth));
+                detail << U" · " << warmth;
             }
+            menu->addItem(new CRReaderCommandItem(menu, PB_CMD_FRONTLIGHT_PRESET_APPLY, static_cast<int>(i),
+                                                   UnicodeToUtf8(preset.name).c_str(), UnicodeToUtf8(detail).c_str()));
+        }
+        menu->reconfigure(0);
+        _wm->activateWindow(menu);
+    }
+
+    void saveFrontlightPreset()
+    {
+        const int brightness = GetFrontlightState();
+        if (!frontlightpresets::validLevel(brightness))
+            return;
+        const frontlightpresets::Levels levels{GetFrontlightEnabled() > 0 ? brightness : 0, frontlightWarmth()};
+        pbOpenPresetKeyboard(_wm, [this, levels](const lString32 &name) {
+            if (!frontlightpresets::save(frontlightPresetsFile(), name, levels)) {
+                Message(ICON_WARNING, _("Frontlight presets"), _("Could not save frontlight preset."), 4000);
+                return;
+            }
+            showFrontlightPresets();
+            _wm->update(true);
+        });
+    }
+
+    void applyFrontlightPreset(int index)
+    {
+        if (index < 0 || static_cast<size_t>(index) >= _frontlightPresets.size() || !pbFrontlightPresetsAvailable())
+            return;
+        const auto levels = _frontlightPresets[index].levels;
+        int warmth = -1;
+#ifdef POCKETBOOK_PRO_FW5
+        const int previousWarmth = frontlightWarmth();
+        if (previousWarmth >= 0 && levels.warmth >= 0) {
+            warmth = levels.warmth;
+            if (previousWarmth != warmth)
+                inkview_SetFrontlightColor(warmth);
+        }
+#endif
+        if (levels.brightness == 0) {
+            if (GetFrontlightEnabled() > 0)
+                SetFrontlightEnabled(0);
+        } else {
+            if (GetFrontlightState() != levels.brightness)
+                SetFrontlightState(levels.brightness);
+            if (GetFrontlightEnabled() <= 0)
+                SetFrontlightEnabled(1);
+        }
+        standbyFrontlight.rememberPreset(levels.brightness, warmth);
+        syncFrontlightStatus();
+        setDirty();
+        _wm->update(false);
+    }
+
+    readingtime::Tracker _readingTime;
+    bool _readingForeground = false;
+    bool _readingOpeningBook = false;
+    bool _readingTimeTimerArmed = false;
+
+    lString32 readingTimeFile() const
+    {
+        return _historyFileName.empty() ? lString32() : LVExtractPath(_historyFileName) + U"reading-time.ini";
+    }
+
+    static void readingTimeCheckpoint()
+    {
+        if (auto *reader = instance) {
+            reader->_readingTimeTimerArmed = false;
+            reader->updateReadingTime();
+            reader->_readingTime.save(reader->readingTimeFile());
         }
     }
+
+    void updateReadingTime(bool input = false)
+    {
+        if (!_readingTime.hasBook() || readingTimeFile().empty())
+            return;
+        const auto current = readingTimeNow();
+        const bool visible = _readingForeground && !_readingOpeningBook && !isStandByMode && !exiting && IsTaskActive() &&
+            GetEventHandler() == main_handler && _wm->getTopVisibleWindow() == this;
+        _readingTime.observe(current, visible, input);
+        if (!_readingTimeTimerArmed && _readingTime.counting(current)) {
+            _readingTimeTimerArmed = true;
+            SetWeakTimer("ReadingTime", readingTimeCheckpoint, readingtime::checkpointInterval);
+        }
+    }
+
+    static lString32 formatReadingTime(readingtime::Millis milliseconds)
+    {
+        const auto seconds = milliseconds / 1000;
+        lString32 text(seconds >= 3600 ? _("$1 h $2 min") : _("$1 min $2 s"));
+        text.replaceParam(1, lString32::itoa(seconds >= 3600 ? seconds / 3600 : seconds / 60));
+        text.replaceParam(2, lString32::itoa(seconds >= 3600 ? seconds / 60 % 60 : seconds % 60));
+        return text;
+    }
+
+    void showReadingTime()
+    {
+        updateReadingTime();
+        readingtime::Totals totals;
+        if (!_readingTime.summary(readingTimeFile(), readingTimeNow(), totals)) {
+            Message(ICON_WARNING, _("Reading time"), _("Could not load reading time."), 4000);
+            return;
+        }
+
+        lString8 body;
+        addPropLine(body, _("Today"), formatReadingTime(totals.today));
+        addPropLine(body, _("Past seven days"), formatReadingTime(totals.week));
+        auto title = _docview->getTitle();
+        if (title.empty())
+            title = LVExtractFilename(_fileName);
+        lString32 book = title.empty() ? lString32(_("This book")) : lString32(_("This book")) + U" · " + title;
+        addPropLine(body, UnicodeToUtf8(book).c_str(), formatReadingTime(totals.book));
+        auto *dialog = new CRViewDialog(_wm, lString32(_("Reading time")),
+            CRViewDialog::makeFb2Xml(body), lvRect(), true, true);
+        _wm->activateWindow(dialog);
+    }
+
+    ldomDocument *_editionRecoveryOffer = nullptr;
+
+    void onBookOpened() override
+    {
+        _editionRecoveryOffer = _docview->previousEdition(true) ? _docview->getDocument() : nullptr;
+        if (_editionRecoveryOffer)
+            _wm->postCommand(PB_CMD_RECOVER_EDITION, 1);
+    }
+
+    void showEditionRecovery(bool automatic)
+    {
+        if (automatic) {
+            if (_editionRecoveryOffer != _docview->getDocument())
+                return;
+            _editionRecoveryOffer = nullptr;
+        }
+        auto preview = _docview->previewEditionRecovery();
+        if (preview.entries.empty())
+            return;
+        auto *menu = new CREditionRecoveryMenu(_wm, *_docview, std::move(preview), _wm->getScreen()->getRect(),
+            [this](const LVDocView::EditionRecovery &plan) {
+                if (_docview->applyEditionRecovery(plan)) {
+                    saveHistory(lString32(), false);
+                    requestFullRedraw();
+                }
+            });
+        _wm->activateWindow(menu);
+    }
+#endif
+    LVPageMap *printedPageMap()
+    {
+        auto *document = _docview->getDocument();
+        return document && _docview->getDocFormat() == doc_format_epub ? document->getPageMap() : nullptr;
+    }
+
+    void openPrintedPageKeyboard()
+    {
+        auto *pages = printedPageMap();
+        if (!pages || !pages->getChildCount())
+            return;
+        auto *document = _docview->getDocument();
+        _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::PrintedPage,
+            lString32(), [this, document](const lString32 &label) {
+                if (_docview->getDocument() == document)
+                    jumpToPrintedPage(label);
+            }));
+    }
+
+    void jumpToPrintedPage(lString32 label)
+    {
+        auto *pages = printedPageMap();
+        if (!pages)
+            return;
+        _docview->checkRender();
+        ldomXPointer target;
+        bool ambiguous = false;
+        label.trimDoubleSpaces(false, false);
+        label.lowercase();
+        for (int i = 0; i < pages->getChildCount(); ++i) {
+            auto *page = pages->getChild(i);
+            auto text = page->getLabel();
+            text.trimDoubleSpaces(false, false);
+            if (text.lowercase() != label)
+                continue;
+            const auto candidate = page->getNavigationTarget();
+            if (candidate.isNull())
+                continue;
+            if (!target.isNull() && target != candidate) {
+                ambiguous = true;
+                break;
+            }
+            target = candidate;
+        }
+        if (ambiguous || target.isNull()) {
+            _wm->update(true);
+            Message(ICON_WARNING, _("Printed page"), ambiguous ? _("More than one printed page has this label.")
+                                                               : _("Printed page not found."), 3500);
+            return;
+        }
+        _docview->savePosToNavigationHistory();
+        _docview->goToBookmark(target);
+        _docview->updateBookMarksRanges();
+        requestFullRedraw();
+        _wm->update(true);
+    }
+
+    void onBookSwitched() override
+    {
+#ifdef POCKETBOOK_FW6
+        _linkedIllustration.Clear();
+#endif
+        delete _dictDlg;
+        _dictDlg = nullptr;
+        if (_toc)
+            freeContents();
+        pbGlobals->setFileName(_fileName);
+    }
 protected:
+#ifdef POCKETBOOK_FW6
+    virtual readingtime::Instant readingTimeNow() const { return readingtime::now(); }
+#endif
     LVImageSourceRef getQuickMenuImage()
     {
         const char *lang = pbGlobals->getLang();
@@ -2544,6 +3755,83 @@ private:
             SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER);
     }
 
+#ifdef POCKETBOOK_FW6
+    bool onHistorySaveStateChanged(bool saved) override
+    {
+        const bool visible = !exiting && !isStandByMode && IsTaskActive() &&
+                             GetEventHandler() == main_handler && _wm->getTopVisibleWindow() == this;
+        ClearTimer(save_confirmation_timer);
+        _showSaveConfirmation = saved && visible;
+        if (_showSaveConfirmation)
+            SetWeakTimer("SaveConfirmation", save_confirmation_timer, 2500);
+        setDirty();
+        if (visible)
+            _wm->postEvent(new CRGUIUpdateEvent(false));
+        return visible;
+    }
+
+    void drawHistorySaveStatus()
+    {
+        _retrySaveButton.clear();
+        if (!_historySaveFailed && !_showSaveConfirmation)
+            return;
+        CRRectSkinRef skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+        LVFontRef font = readingSaveStatusFont(skin);
+        if (font.isNull())
+            return;
+
+        const lString32 label(_historySaveFailed ? _("Reading progress not saved") : _("Reading progress saved."));
+        const lString32 retry(_("Retry save"));
+        LVDrawBuf &canvas = *_wm->getScreen()->getCanvas().get();
+        const int lineHeight = font->getHeight();
+        const int padding = std::max(8, lineHeight / 2);
+        const int labelWidth = font->getTextWidth(label.c_str(), label.length());
+        const int retryWidth = font->getTextWidth(retry.c_str(), retry.length());
+        const int width = std::min(canvas.GetWidth() - 2 * padding,
+                                   std::max(labelWidth, retryWidth) + 4 * padding);
+        const int left = (canvas.GetWidth() - width) / 2;
+        const int labelHeight = labelWidth > width - 2 * padding ? 2 * lineHeight : lineHeight;
+        const int buttonHeight = lineHeight + 2 * padding;
+        const int bottom = canvas.GetHeight() - padding;
+        const int top = bottom - labelHeight - 2 * padding - (_historySaveFailed ? buttonHeight + padding : 0);
+        const lvRect box(left, top, left + width, bottom);
+        const lUInt32 background = _docview->getBackgroundColor();
+        const lUInt32 foreground = _docview->getTextColor();
+        canvas.FillRect(box, background);
+        canvas.Rect(box, foreground);
+
+        const lvRect text(left + padding, top + padding, left + width - padding, top + padding + labelHeight);
+        const int alignment = SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER;
+        skin->drawText(canvas, text, label, font, foreground, background, alignment | SKIN_WORD_WRAP);
+        if (_historySaveFailed) {
+            const int buttonWidth = std::min(width - 2 * padding, retryWidth + 4 * padding);
+            const int buttonLeft = (canvas.GetWidth() - buttonWidth) / 2;
+            _retrySaveButton = lvRect(buttonLeft, text.bottom + padding,
+                                      buttonLeft + buttonWidth, bottom - padding);
+            canvas.FillRect(_retrySaveButton, foreground);
+            skin->drawText(canvas, _retrySaveButton, retry, font, background, foreground, alignment);
+        }
+    }
+
+    bool handleRetrySaveTouch(const lvPoint &point, CRGUITouchEventType event)
+    {
+        if (event == CRTOUCH_DOWN) {
+            _retrySavePressed = _readingTouchEnabled && _historySaveFailed && _retrySaveButton.isPointInside(point);
+            if (_retrySavePressed)
+                touchPointing = 0;
+            return _retrySavePressed;
+        }
+        if (!_retrySavePressed)
+            return false;
+        if (event == CRTOUCH_UP) {
+            _retrySavePressed = false;
+            if (_readingTouchEnabled && _historySaveFailed && _retrySaveButton.isPointInside(point))
+                _wm->postCommand(PB_CMD_RETRY_HISTORY_SAVE, 0);
+        }
+        return true;
+    }
+#endif
+
     void draw()
     {
         if (m_goToPage != -1) {
@@ -2565,6 +3853,9 @@ private:
             V3DocViewWin::draw();
             if (_touchFeedbackVisible)
                 drawTouchFeedback();
+#ifdef POCKETBOOK_FW6
+            drawHistorySaveStatus();
+#endif
         }
     }
 
@@ -2599,6 +3890,10 @@ private:
 
     virtual bool onClientTouch(lvPoint &pt, CRGUITouchEventType evType)
     {
+#ifdef POCKETBOOK_FW6
+        if (handleRetrySaveTouch(pt, evType))
+            return true;
+#endif
         const bool longTap = evType == CRTOUCH_DOWN_LONG;
         const bool finishingTap = evType == CRTOUCH_UP || longTap;
         if (evType == CRTOUCH_DOWN) {
@@ -2686,6 +3981,10 @@ private:
                     return true;
                 }
 
+#ifdef POCKETBOOK_FW6
+                if (longTap && canToggleTouch && viewIllustration(pt, command, param))
+                    return true;
+#endif
                 if (command == MCMD_DICT || command == MCMD_GO_LINK || longTap) {
                     ldomXPointer p = _docview->getNodeByPoint(pt);
                     if (!p.isNull()) {
@@ -2890,6 +4189,131 @@ private:
     }
 public:
 #ifdef POCKETBOOK_FW6
+    bool loadDocument(lString32 filename) override
+    {
+        pauseReadingTime(true);
+        _readingOpeningBook = true;
+        _bookLoadCanCancel = _docview->isDocumentOpened();
+        _bookLoadStarted = false;
+        _cancelBookLoadButton.clear();
+        _cancelBookLoadPressed = false;
+        _bookLoadPercent = -1;
+        if (_bookLoadCanCancel) {
+            ClearTimer(prefetchPageTimer);
+            ClearTimer(coverPreparationTimer);
+            ClearTimer(readerCheckpointTimer);
+            ClearTimer(rotate_timer);
+            cancelPausedRotation();
+            dismissTouchFeedback();
+            dismissSaveConfirmation();
+            stopStandByTimer();
+#ifdef BACKGROUND_CACHE_FILE_CREATION
+            CRPocketBookWindowManager::instance->cancelCacheSwap();
+#endif
+        }
+        const bool loaded = V3DocViewWin::loadDocument(filename);
+        _readingOpeningBook = false;
+        if (!deferredBookLoadEvents.empty())
+            SetWeakTimer("BookLoadEvents", dispatchBookLoadEvents, 1);
+        if (_bookLoadCanCancel && IsTaskActive()) {
+            restartStandByTimer();
+            scheduleReaderCheckpoint();
+        }
+        if (loaded) {
+            const auto &fingerprint = _docview->getHistoryFingerprint();
+            lString8 key = fingerprint.empty() ? lString8("path.") + readingpresets::keyForText(_fileName)
+                                               : lString8("content.") + UnicodeToUtf8(fingerprint);
+            _readingTime.openBook(key, readingTimeNow());
+        }
+        updateReadingTime();
+        return loaded;
+    }
+
+    bool canCancelBookLoad() const override { return _readingOpeningBook && _bookLoadCanCancel; }
+    bool IsLoadCanceled() const override { return canCancelBookLoad() && _bookLoadCanceled; }
+
+    void OnLoadFileStart(lString32 filename) override
+    {
+        _bookLoadStarted = canCancelBookLoad();
+        V3DocViewWin::OnLoadFileStart(filename);
+    }
+
+    bool OnLoadCheckpoint() override
+    {
+        if (!canCancelBookLoad() || !_bookLoadStarted || _bookLoadCanceled)
+            return IsLoadCanceled();
+        if (_cancelBookLoadButton.isEmpty() &&
+                shouldShowLoadProgress())
+            showProgress(lString32(), 10);
+        if (!_bookLoadCanceled && !_cancelBookLoadButton.isEmpty() &&
+                _bookLoadInputPoll.expired()) {
+            _bookLoadInputPoll.restart(50);
+            ProcessEventLoopQuick();
+        }
+        return IsLoadCanceled();
+    }
+
+    bool handleBookLoadEvent(int type, int first, int second)
+    {
+        if (!canCancelBookLoad())
+            return false;
+        // InkView is pumped inside the loader. Replay lifecycle events after the
+        // book switch completes so they cannot reenter the document view.
+        switch (type) {
+        case EVT_POINTERDOWN:
+            _cancelBookLoadPressed = _cancelBookLoadButton.isPointInside(lvPoint(first, second));
+            break;
+        case EVT_POINTERUP:
+            if (_cancelBookLoadPressed && _cancelBookLoadButton.isPointInside(lvPoint(first, second)))
+                _bookLoadCanceled = true;
+            _cancelBookLoadPressed = false;
+            break;
+        case EVT_POINTERCANCEL:
+            _cancelBookLoadPressed = false;
+            break;
+        case EVT_KEYRELEASE:
+            if (first == IV_KEY_BACK)
+                _bookLoadCanceled = true;
+            break;
+        case EVT_EXIT:
+        case EVT_BACKGROUND:
+        case EVT_HIDE:
+            _bookLoadCanceled = true;
+            deferredBookLoadEvents.push_back({type, first, second});
+            break;
+        case EVT_FOREGROUND:
+        case EVT_SHOW:
+        case EVT_ORIENTATION:
+            deferredBookLoadEvents.push_back({type, first, second});
+            break;
+        }
+        return true;
+    }
+
+    void pauseReadingTime(bool save)
+    {
+        if (_readingTime.hasBook())
+            _readingTime.observe(readingTimeNow(), false);
+        if (_readingTimeTimerArmed) {
+            ClearTimer(readingTimeCheckpoint);
+            _readingTimeTimerArmed = false;
+        }
+        if (save)
+            _readingTime.save(readingTimeFile());
+    }
+
+    void readingTimeForeground(bool foreground)
+    {
+        _readingForeground = foreground;
+        if (foreground)
+            updateReadingTime();
+        else
+            pauseReadingTime(true);
+    }
+
+    void readingTimeInput() { updateReadingTime(true); }
+    void resumeReadingTime() { updateReadingTime(); }
+
     bool onMultitouchFrame(int frame, int contacts) {
         lvPoint point(frame, contacts);
         return onClientTouch(point, CRTOUCH_MULTI_TOUCH);
@@ -2907,6 +4331,9 @@ public:
     virtual void closing()
     {
         CRLog::trace("V3DocViewWin::closing();");
+#ifdef POCKETBOOK_FW6
+        pauseReadingTime(true);
+#endif
         readingOff();
         if (_restore_globOrientation) {
             SetGlobalOrientation(-1);
@@ -2935,6 +4362,51 @@ public:
 
     void showProgress( lString32 filename, int progressPercent )
     {
+#ifdef POCKETBOOK_FW6
+        if (canCancelBookLoad() && _bookLoadStarted) {
+            if (_bookLoadCanceled)
+                return;
+            const bool firstPaint = _cancelBookLoadButton.isEmpty();
+            if (firstPaint || (progressPercent != _bookLoadPercent && _bookLoadPaint.expired())) {
+                auto *screen = _wm->getScreen();
+                auto &canvas = *screen->getCanvas();
+                auto skin = _wm->getSkin()->getWindowSkin(U"#dialog")->getClientSkin();
+                auto font = skin->getFont();
+                const lString32 title(_("Loading: please wait...")), cancel(_("Cancel"));
+                const int line = font->getHeight();
+                const int titleWidth = font->getTextWidth(title.c_str(), title.length());
+                const int cancelWidth = font->getTextWidth(cancel.c_str(), cancel.length());
+                const int width = std::min(canvas.GetWidth() - 2 * line,
+                    std::max(line * 8, titleWidth + 2 * line));
+                const int left = (canvas.GetWidth() - width) / 2;
+                const int top = (canvas.GetHeight() - 6 * line) / 2;
+                const lvRect panel(left, top, left + width, top + 6 * line);
+                const lvRect text(left + line / 2, top + line / 2, panel.right - line / 2, top + 2 * line);
+                const lvRect gauge(text.left, text.bottom + line / 2, text.right, text.bottom + line);
+                const int buttonWidth = std::min(width - line,
+                    std::max(4 * line, cancelWidth + 2 * line));
+                _cancelBookLoadButton = lvRect((canvas.GetWidth() - buttonWidth) / 2, gauge.bottom + line,
+                    (canvas.GetWidth() + buttonWidth) / 2, panel.bottom - line / 2);
+                const int align = SKIN_HALIGN_CENTER | SKIN_VALIGN_CENTER;
+                canvas.FillRect(panel, 0xFFFFFF);
+                canvas.Rect(panel, 0);
+                skin->drawText(canvas, text, title, font, 0, 0xFFFFFF, align | SKIN_WORD_WRAP);
+                canvas.Rect(gauge, 0);
+                canvas.FillRect(gauge.left + 1, gauge.top + 1,
+                    gauge.left + 1 + (gauge.width() - 2) * progressPercent / 100, gauge.bottom - 1, 0);
+                canvas.FillRect(_cancelBookLoadButton, 0);
+                skin->drawText(canvas, _cancelBookLoadButton, cancel, font, 0xFFFFFF, 0, align);
+                screen->invalidateRect(panel);
+                screen->flush(firstPaint);
+                _bookLoadPercent = progressPercent;
+                _bookLoadPaint.restart(500);
+                if (firstPaint)
+                    _bookLoadInputPoll.restart(0);
+            }
+            OnLoadCheckpoint();
+            return;
+        }
+#endif
         CRGUIWindowBase *wnd = new CRGUIWindowBase(_wm);
         // this is to avoid flashing when updating progressbar
         _wm->activateWindow(wnd);
@@ -2960,6 +4432,24 @@ public:
         case PB_CMD_MAIN_MENU:
             OpenMainMenu();
             return true;
+#ifdef POCKETBOOK_FW6
+        case PB_CMD_EXPORT_READER_BACKUP:
+            if (LVFileExists(readerBackupFile()))
+                Dialog(ICON_QUESTION, _("Export backup"), _("Replace the existing CoolReader backup?"),
+                       _("Export backup"), _("Cancel"), exportReaderBackup);
+            else
+                exportReaderBackup(1);
+            return true;
+        case PB_CMD_RESTORE_READER_BACKUP:
+            previewReaderRestore();
+            return true;
+        case PB_CMD_IMPORT_READER_PROGRESS:
+            previewReaderProgressImport();
+            return true;
+        case PB_CMD_RECOVER_EDITION:
+            showEditionRecovery(params != 0);
+            return true;
+#endif
         case PB_CMD_UPDATE_WINDOW:
             {
                 bool save = CRPocketBookScreen::instance->setForceSoftUpdate(true);
@@ -2971,6 +4461,9 @@ public:
             {
                 CRPocketBookQuickMenuWindow *wnd = new CRPocketBookQuickMenuWindow(_wm,
                                                                                    getQuickMenuBitmap(), (const char **)_strings3x3);
+#if defined(POCKETBOOK_FW6) && defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+                wnd->setAssignments(pbQuickMenuAssignments(_props));
+#endif
                 _wm->activateWindow(wnd);
             }
             return true;
@@ -2992,18 +4485,29 @@ public:
         case PB_CMD_ROTATE_ANGLE_SET:
             return rotateApply(params);
         case MCMD_SEARCH:
-            _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::BookSearch,
-                lString32(), [this](const lString32 &query) {
-                    auto *window = new CRPocketBookSearchWindow(_wm, this, query);
-                    _wm->activateWindow(window);
-                    window->start();
-                }));
+            pbOpenSearchKeyboard(_wm, lString32(), [this](const lString32 &query) {
+                auto *window = new CRPocketBookSearchWindow(_wm, this, query);
+                _wm->activateWindow(window);
+                window->start();
+            });
             return true;
         case MCMD_GO_PAGE:
-            {
-                CRPocketBookPageSelectorWindow *wnd = new CRPocketBookPageSelectorWindow(_wm);
-                _wm->activateWindow(wnd);
+            if (auto *pages = printedPageMap()) {
+                if (pages->getChildCount()) {
+                    auto *menu = new CRReaderMenu(_wm, nullptr, _("Go to page"), "", getMenuAccelerators());
+                    menu->addItem(new CRReaderCommandItem(menu, PB_CMD_GO_SCREEN_PAGE, 0, _("Screen page"), ""));
+                    menu->addItem(new CRReaderCommandItem(menu, PB_CMD_GO_PRINTED_PAGE, 0, _("Printed page"), ""));
+                    menu->reconfigure(0);
+                    _wm->activateWindow(menu);
+                    return true;
+                }
             }
+            // fall through
+        case PB_CMD_GO_SCREEN_PAGE:
+            _wm->activateWindow(new CRPocketBookPageSelectorWindow(_wm));
+            return true;
+        case PB_CMD_GO_PRINTED_PAGE:
+            openPrintedPageKeyboard();
             return true;
         case MCMD_GO_PAGE_APPLY:
             if (params <= 0)
@@ -3075,6 +4579,32 @@ public:
             else
                 _docview->saveCurrentPageShortcutBookmark(0);
             return true;
+
+#ifdef POCKETBOOK_FW6
+        case PB_CMD_VIEW_ILLUSTRATION:
+            if (!_linkedIllustration.isNull() && _illustrationDocument == _docview->getDocument())
+                openIllustration(_linkedIllustration);
+            _linkedIllustration.Clear();
+            return true;
+
+        case PB_CMD_READING_TIME:
+            showReadingTime();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESETS:
+            showFrontlightPresets();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESET_SAVE:
+            saveFrontlightPreset();
+            return true;
+        case PB_CMD_FRONTLIGHT_PRESET_APPLY:
+            applyFrontlightPreset(params);
+            return true;
+
+        case PB_CMD_RETRY_HISTORY_SAVE:
+            if (_historySaveFailed)
+                saveHistory(lString32(), false);
+            return true;
+#endif
 
         case PB_CMD_TOGGLE_TOUCH_INPUT:
             _readingTouchEnabled = !_readingTouchEnabled;
@@ -3150,17 +4680,18 @@ public:
         case PB_CMD_VOLUME:
             SetVolume(GetVolume() + params);
             return true;
-        case MCMD_SWITCH_TO_RECENT_BOOK:
         case DCMD_SAVE_TO_CACHE:
 #ifdef BACKGROUND_CACHE_FILE_CREATION
             CRPocketBookWindowManager::instance->cancelCacheSwap();
 #endif
             break;
+        case MCMD_SWITCH_TO_RECENT_BOOK:
         case MCMD_OPEN_RECENT_BOOK:
 #ifdef BACKGROUND_CACHE_FILE_CREATION
             CRPocketBookWindowManager::instance->cancelCacheSwap();
 #endif
-            switchToRecentBook(params);
+            if (getDocView()->isDocumentOpened())
+                pbGlobals->saveState(getDocView()->getCurPage(), getDocView()->getPageCount());
             break;
         case PB_CMD_PAGEUP_REPEAT:
         case PB_CMD_PAGEDOWN_REPEAT:
@@ -3235,6 +4766,7 @@ public:
             freeContents();
         LVPtrVector<LVTocItem, false> tocItems;
         _docview->getFlatToc(tocItems);
+        std::vector<lString32> chapterParents;
         _tocLength = tocItems.length();
 
         int tocSize;
@@ -3250,6 +4782,13 @@ public:
                 _toc[j].level = item->getLevel();
                 _toc[j].position = item->getPage() + 1;
                 _toc[j].page = _toc[j].position;
+                lString32 parents;
+                for (auto *parent = item->getParent(); parent; parent = parent->getParent()) {
+                    if (!parent->getName().empty())
+                        parents = parents.empty() ? parent->getName() : parent->getName() + U" / " + parents;
+                }
+                parents.trimDoubleSpaces(false, false);
+                chapterParents.push_back(parents);
                 _toc[j].text = strdup(UnicodeToUtf8(item->getName()).c_str());
                 char *p = _toc[j++].text;
                 while (*p) {
@@ -3319,7 +4858,8 @@ public:
             }
         }
 
-        if ( _tocLength == 0 ) {
+        const bool hasLandmarks = _docview->getDocument()->getLandmarks()->getChildCount() > 0;
+        if ( _tocLength == 0 && !hasLandmarks ) {
             Message(ICON_INFORMATION, const_cast<char*>("CoolReader"),
                     const_cast<char*>("@No_contents"), 2000);
             return;
@@ -3327,14 +4867,14 @@ public:
 
         #ifdef POCKETBOOK_FW6
         // OpenContents was removed; use CoolReader's own contents window.
-        showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1);
+        showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1, chapterParents);
         return;
         #else
         #ifdef POCKETBOOK_PRO
 
         // If device supports touch, resolution is greater than 800x600 and a FW5 skin is used
-        if( canUseNewTouchToc() && main_win->getProps()->getIntDef(PROP_USE_NEW_TOUCH_TOC, 1) == 1 ) {
-            showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1);
+        if( hasLandmarks || (canUseNewTouchToc() && main_win->getProps()->getIntDef(PROP_USE_NEW_TOUCH_TOC, 1) == 1) ) {
+            showTocTouchMenu(_toc, _tocLength, _docview->getCurPage() + 1, chapterParents);
             return;
         }
 
@@ -3394,23 +4934,36 @@ public:
     {
         V3DocViewWin::activated();
         readingOn();
+#ifdef POCKETBOOK_FW6
+        updateReadingTime();
+#endif
     }
 
     virtual void covered()
     {
         V3DocViewWin::covered();
         readingOff();
+#ifdef POCKETBOOK_FW6
+        pauseReadingTime(false);
+#endif
     }
 
     virtual void reactivated()
     {
         V3DocViewWin::reactivated();
         readingOn();
+#ifdef POCKETBOOK_FW6
+        updateReadingTime();
+#endif
     }
 
     virtual ~CRPocketBookDocView()
     {
         ClearTimer(touch_feedback_timer);
+#ifdef POCKETBOOK_FW6
+        ClearTimer(save_confirmation_timer);
+        ClearTimer(readingTimeCheckpoint);
+#endif
         instance = NULL;
         if (main_win==this) main_win=NULL;
         if (_dictDlg != NULL)
@@ -3499,6 +5052,14 @@ public:
         ClearTimer(paused_rotate_timer);
     }
 
+#ifdef POCKETBOOK_FW6
+    void dismissSaveConfirmation()
+    {
+        _showSaveConfirmation = false;
+        setDirty();
+    }
+#endif
+
     void dismissTouchFeedback()
     {
         if (!_touchFeedbackVisible)
@@ -3511,6 +5072,9 @@ public:
 private:
     void refreshAfterRotation(cr_rotate_angle_t orientation)
     {
+#if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
+        CRPocketBookQuickMenuWindow::DiscardPagePreview();
+#endif
         int width = _wm->getScreen()->getWidth();
         int height = _wm->getScreen()->getHeight();
         if ((_wm->getScreenOrientation() ^ orientation) & 1)
@@ -3682,10 +5246,24 @@ static void touch_feedback_timer()
         wm->update(false);
 }
 
+#ifdef POCKETBOOK_FW6
+static void save_confirmation_timer()
+{
+    auto *reader = CRPocketBookDocView::instance;
+    if (!reader)
+        return;
+    reader->dismissSaveConfirmation();
+    auto *wm = CRPocketBookWindowManager::instance;
+    if (!exiting && !isStandByMode && IsTaskActive() && GetEventHandler() == main_handler &&
+            wm->getTopVisibleWindow() == reader)
+        wm->update(false);
+}
+#endif
+
 CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDialog *parent)
     : CRViewDialog(wm, lString32::empty_str, lString8::empty_str, lvRect(), false, true), _parent(parent),
     _dictsTable(16), _dictNames(NULL), _dictIndex(-1), _dictCount(0),
-    _active(false), _selectedIndex(PB_DICT_DEACTIVATE), _itemsCount(7), _translateResult(0)
+    _active(false), _selectedIndex(PB_DICT_DEACTIVATE), _itemsCount(dictview::Header::buttonCount), _translateResult(0)
 {
     setSkinName(lString32("#dict"));
     _fullscreen = false;
@@ -3807,11 +5385,6 @@ void CRPbDictionaryView::offerBookDictionary()
 #endif
     if (recommendedBookDictionary() >= 0) selectDictionary();
 }
-
-#ifndef CR3_DICTIONARY_SOURCES_PATH
-#define CR3_DICTIONARY_SOURCES_PATH STATEPATH "/cr3/dictionary-sources.ini"
-#endif
-static const char dictionarySourcesPath[] = CR3_DICTIONARY_SOURCES_PATH;
 
 lString32 CRPbDictionaryView::sourceId(int index) const
 {
@@ -3970,6 +5543,11 @@ bool CRPbDictionaryView::showToolbar()
     return CRPocketBookDocView::instance->getProps()->getBoolDef(PROP_POCKETBOOK_DICT_TOOLBAR, false);
 }
 
+bool CRPbDictionaryView::isExpanded() const
+{
+    return CRPocketBookDocView::instance->getProps()->getBoolDef(PROP_POCKETBOOK_DICT_EXPANDED, false);
+}
+
 bool CRPbDictionaryView::getTitleRect(lvRect &rc)
 {
     if (!CRViewDialog::getTitleRect(rc)) return false;
@@ -3988,7 +5566,7 @@ void CRPbDictionaryView::drawTitleBar()
         title = _lookup->matches.empty() ? _lookup->preferredName : _lookup->matches.front().name;
 #endif
     dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc, dictview::name(title),
-        _selectedIndex,_active,showToolbar(),canBrowseEntries());
+        _selectedIndex,_active,showToolbar(),canBrowseEntries(),isExpanded());
 }
 
 void CRPbDictionaryView::draw()
@@ -4406,6 +5984,15 @@ void CRPbDictionaryView::closeDictionary()
     _wm->postCommand(MCMD_CANCEL, 0);
 }
 
+void CRPbDictionaryView::togglePanelSize()
+{
+    auto *reader = CRPocketBookDocView::instance;
+    reader->getProps()->setBool(PROP_POCKETBOOK_DICT_EXPANDED, !isExpanded());
+    _parent->layoutPanel();
+    reader->saveSettings(lString32());
+    Update();
+}
+
 bool CRPbDictionaryView::onItemSelect()
 {
     CRLog::trace("onItemSelect() : %d", _selectedIndex);
@@ -4417,6 +6004,9 @@ bool CRPbDictionaryView::onItemSelect()
         closeDictionary();
         return true;
     case PB_DICT_ARTICLE_LIST:
+        return true;
+    case PB_DICT_RESIZE:
+        togglePanelSize();
         return true;
     case PB_DICT_DEACTIVATE:
         doDeactivate();
@@ -4462,14 +6052,15 @@ bool CRPbDictionaryView::onCommand( int command, int params )
         if (_missedWord.empty() && showToolbar()) {
             setCurItem(current + (right ? 1 : -1));
         } else {
-            int actions[] = {PB_DICT_SELECT, PB_DICT_EXIT, PB_DICT_EDIT_MISS, PB_DICT_TRY_MISS};
-            int count = 2;
+            int actions[] = {PB_DICT_SELECT, PB_DICT_RESIZE, PB_DICT_EXIT, PB_DICT_EDIT_MISS, PB_DICT_TRY_MISS};
+            int count = 3;
             if (!_missedWord.empty())
-                count = hasMissSuggestion() ? 4 : 3;
+                count = hasMissSuggestion() ? 5 : 4;
             else if (canBrowseEntries()) {
                 actions[1] = PB_DICT_ARTICLE_LIST;
-                actions[2] = PB_DICT_EXIT;
-                count = 3;
+                actions[2] = PB_DICT_RESIZE;
+                actions[3] = PB_DICT_EXIT;
+                count = 4;
             }
             const int *found = std::find(actions, actions + count, current);
             int item = found == actions + count ? (right ? 0 : count - 1) :
@@ -4604,6 +6195,8 @@ bool CRPbDictionaryView::onTouchEvent(int x,int y,CRGUITouchEventType evType)
         if (item >= 0) {
             if (item==PB_DICT_GOOGLE || item==PB_DICT_WIKIPEDIA) {
                 launchDictBrowser(item==PB_DICT_GOOGLE ? PB_BROWSER_QUERY_GOOGLE : PB_BROWSER_QUERY_WIKIPEDIA);
+            } else if (item == PB_DICT_RESIZE) {
+                togglePanelSize();
             } else {
                 setCurItem(item);
                 onItemSelect();
@@ -4961,12 +6554,14 @@ void CRPbDictionaryView::doDeactivate()
 
 int CRPbDictionaryView::getDesiredHeight()
 {
+    const lvRect screenRect = _wm->getScreen()->getRect();
+    if (isExpanded())
+        return screenRect.height() * 7 / 10;
     int dh = (_wm->getScreenOrientation() & 0x1) ? 200 : 300;
 
     CRWindowSkinRef skin = getSkin();
     if (skin.isNull())
         return dh;
-    lvRect screenRect = _wm->getScreen()->getRect();
     lvRect skinRect;
     skin->getRect(skinRect, screenRect);
     int sh = (screenRect.height() >> 1) - PB_LINE_HEIGHT;
@@ -5317,6 +6912,55 @@ void CRPbDictionaryDialog::endWordSelection()
     }
 }
 
+void CRPbDictionaryDialog::layoutPanel(bool restoreWord)
+{
+    const lvRect screen = _wm->getScreen()->getRect();
+    lvRect panel(screen);
+    const int desired = _dictView->getDesiredHeight();
+    panel.top = panel.bottom - desired;
+    auto *selected = _wordSelector ? _wordSelector->getSelectedWord() : nullptr;
+    if (selected) {
+        const auto &selectedWord = selected->getWord();
+        const auto start = selectedWord.getStartXPointer();
+        const ldomXPointer end(selectedWord.getNode(), selectedWord.getEnd() - 1);
+        _docview->setCursorPos(start);
+        lvRect word;
+        if (_docview->getCursorRect(word, restoreWord)) {
+            lvRect last;
+            if (_docview->getCursorRect(end, last)) {
+                word.top = std::min(word.top, last.top);
+                word.bottom = std::max(word.bottom, last.bottom);
+            }
+            if (restoreWord) {
+                delete _wordSelector;
+                _wordSelector = new LVPageWordSelector(_docview);
+                _wordSelector->selectWord(start);
+                if (auto *word = _wordSelector->getSelectedWord()) {
+                    const auto middle = word->getMark().getMiddlePoint();
+                    _lastWordX = middle.x;
+                    _lastWordY = middle.y;
+                }
+                _curPage = _docview->getCurPage();
+            }
+            const int above = word.top - screen.top;
+            const int below = screen.bottom - word.bottom;
+            constexpr int gap = 12;
+            if (above > below) {
+                panel.top = screen.top;
+                panel.bottom = panel.top + std::min(desired, above - gap);
+            } else {
+                panel.bottom = screen.bottom;
+                panel.top = panel.bottom - std::min(desired, below - gap);
+            }
+        }
+    }
+    if (panel != _dictView->getRect() || restoreWord) {
+        _dictView->setRect(panel);
+        _dictView->reconfigure(0);
+        setDocDirty();
+    }
+}
+
 void CRPbDictionaryDialog::onWordSelection(bool translate)
 {
     CRLog::trace("CRPbDictionaryDialog::onWordSelection()");
@@ -5327,22 +6971,7 @@ void CRPbDictionaryDialog::onWordSelection(bool translate)
         _wordTranslated = false;
         return;
     }
-    lvRect dictRc = _dictView->getRect();
-    lvRect rc(dictRc);
-    lvRect wRc;
-    _docview->setCursorPos(word->getWord().getStartXPointer());
-    _docview->getCursorRect(wRc);
-    lvRect docRect;
-    _docwin->getClientRect(docRect);
-    if (wRc.bottom > docRect.height() / 2) {
-        rc.top = 0;
-        rc.bottom = _dictView->getDesiredHeight();
-        _dictView->setRect(rc);
-    } else if (wRc.bottom < docRect.height() / 2) {
-        rc.bottom = _wm->getScreen()->getHeight();
-        rc.top = rc.bottom - _dictView->getDesiredHeight();
-        _dictView->setRect(rc);
-    }
+    layoutPanel();
     lvPoint middle = word->getMark().getMiddlePoint();
     _lastWordX = middle.x;
     _lastWordY = middle.y;
@@ -5454,6 +7083,10 @@ bool CRPbDictionaryDialog::onCommand( int command, int params )
 
 void CRPbDictionaryDialog::draw()
 {
+    if (_layoutAfterRotation) {
+        _layoutAfterRotation = false;
+        layoutPanel(true);
+    }
     if (_docDirty) {
         LVDocImageRef page = _docview->getPageImage(0);
         LVDrawBuf & canvas = *_wm->getScreen()->getCanvas();
@@ -6012,6 +7645,25 @@ int InitDoc(const char *exename, char *fileName)
                 }
             }
         }
+#ifdef POCKETBOOK_FW6
+        const lString32 restoredSettings(CONFIGPATH "/cr3/cr3.ini");
+        const auto restore = readerbackup::restorePending(readerRestoreJournal(), readerBackupPaths(restoredSettings));
+        if (restore == readerbackup::RestoreResult::Invalid || restore == readerbackup::RestoreResult::WriteFailed) {
+            Message(ICON_ERROR, _("Restore backup"),
+                    _("The restore could not finish. Check storage and reopen CoolReader to retry."), 5000);
+            ShutdownCREngine();
+            return 0;
+        }
+        if (restore == readerbackup::RestoreResult::Restored) {
+            ini = restoredSettings;
+            props = LVClonePropsContainer(defaults);
+            auto restored = LVOpenFileStream(ini.c_str(), LVOM_READ);
+            if (!restored.isNull())
+                props->loadFromStream(restored.get());
+            pbGlobals->setInterfaceLanguage(
+                UnicodeToUtf8(props->getStringDef(pbuilanguage::property, pbuilanguage::system)), true);
+        }
+#endif
         int bppOption = props->getIntDef(PROP_POCKETBOOK_GRAYBUFFER_BPP, 0);
         if( bppOption == 0 || (bppOption != 2 && bppOption != 3 && bppOption != 4 && bppOption != 8) ) {
             bpp = GetHardwareDepth();
@@ -6294,9 +7946,9 @@ lString32 getPbModelNumber() {
 #ifdef POCKETBOOK_PRO
 #ifdef POCKETBOOK_FW6
 static PBCheckpointPolicy checkpointPolicy;
-static void readerCheckpointTimer();
 static void scheduleReaderCheckpoint() {
-    if (!main_win || exiting || isStandByMode || !IsTaskActive()) return;
+    if (!main_win || exiting || isStandByMode || !IsTaskActive() ||
+            (CRPocketBookDocView::instance && CRPocketBookDocView::instance->canCancelBookLoad())) return;
     LVDocView *view = main_win->getDocView();
     if (!view || !view->IsDrawed()) return; // Saving must not start a cold layout from idle.
     lInt64 now = CRTimerUtil::getSystemTimeMillis();
@@ -6308,6 +7960,9 @@ static void scheduleReaderCheckpoint() {
 #endif
 void SetSaveStateTimer() {
     if (exiting || !CRPocketBookDocView::instance) return;
+#ifdef POCKETBOOK_FW6
+    if (CRPocketBookDocView::instance->canCancelBookLoad()) return;
+#endif
     LVPerfScope timing("state.checkpoint");
     if (CRPocketBookDocView::instance->checkpointState()) {
 #ifdef POCKETBOOK_FW6
@@ -6327,14 +7982,13 @@ static void readerCheckpointTimer() {
     // Failed writes are retried without waiting for the next input.
     if (main_win && main_win->needsStateRetry())
         SetWeakTimer("ReaderCheckpoint", readerCheckpointTimer, 5000);
+    CRPocketBookWindowManager::instance->processPostedEvents();
 }
 #endif
 
 #ifdef POCKETBOOK_PRO_FW5
 
-#ifdef POCKETBOOK_FW6
-static PBStandbyFrontlight standbyFrontlight;
-#else
+#ifndef POCKETBOOK_FW6
 bool restoringFrontLightRequired = false;
 #endif
 
@@ -6343,7 +7997,7 @@ void toggleFrontLight() {
 }
 void turnOffFrontLightIfNeeded() {
 #ifdef POCKETBOOK_FW6
-    standbyFrontlight.suspend();
+    standbyFrontlight.suspend(frontlightWarmth);
 #else
     restoringFrontLightRequired = GetFrontlightState() >= 0;
     if( restoringFrontLightRequired )
@@ -6352,7 +8006,7 @@ void turnOffFrontLightIfNeeded() {
 }
 void restoreFrontLightIfNeeded() {
 #ifdef POCKETBOOK_FW6
-    standbyFrontlight.resume();
+    standbyFrontlight.resume(frontlightWarmth, gotFrontLightColor ? inkview_SetFrontlightColor : nullptr);
 #else
     if( restoringFrontLightRequired ) {
         SwitchFrontlightState();
@@ -6438,7 +8092,8 @@ bool pbAutoUpdateEnabled() {
     return CRPocketBookDocView::instance && CRPocketBookDocView::instance->getProps()->getIntDef(PROP_OTA_AUTO_CHECK, 1) != 0;
 }
 bool pbCanRunBackgroundUpdate() {
-    return !exiting && !isStandByMode && IsTaskActive() && !pbDictionaryDownloadBusy();
+    return !exiting && !isStandByMode && IsTaskActive() && !pbDictionaryDownloadBusy() &&
+        (!CRPocketBookDocView::instance || !CRPocketBookDocView::instance->canCancelBookLoad());
 }
 bool pbCanShowUpdatePrompt() {
     return pbCanRunBackgroundUpdate() && GetEventHandler() == main_handler &&
@@ -6547,6 +8202,8 @@ void enterStandByMode() {
         CRPocketBookDocView::instance->dismissTouchFeedback();
     }
 #ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->pauseReadingTime(true);
     ClearTimer(readerCheckpointTimer);
     SetSaveStateTimer();
 #endif
@@ -6590,6 +8247,10 @@ void enterStandByMode() {
     turnOffFrontLightIfNeeded();
     #endif
     isStandByMode = true;
+#ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->pauseReadingTime(false);
+#endif
     stopStandByTimer();
 }
 void exitStandByMode() {
@@ -6606,6 +8267,8 @@ void exitStandByMode() {
 
     isStandByMode = false;
 #ifdef POCKETBOOK_FW6
+    if (auto *reader = CRPocketBookDocView::instance)
+        reader->resumeReadingTime();
     OTA_backgroundActive(true);
     setFrontlightStatusActive(true);
     scheduleCoverPreparation();
@@ -6826,6 +8489,10 @@ static void prepareStandbyCover() {
 
 int main_handler(int type, int par1, int par2)
 {
+#ifdef POCKETBOOK_FW6
+    if (CRPocketBookDocView::instance && CRPocketBookDocView::instance->handleBookLoadEvent(type, par1, par2))
+        return 0;
+#endif
     LVPerfScope timing(LVPerfScope::enabled() ? getEventName(type) : "input.event");
 #ifdef POCKETBOOK_FW6
     // Any input postpones speculative work until after the next screen paint.
@@ -6874,6 +8541,13 @@ int main_handler(int type, int par1, int par2)
             break;
     }
 
+#ifdef POCKETBOOK_FW6
+    if (type == EVT_POINTERDOWN || type == EVT_PREVPAGE || type == EVT_NEXTPAGE ||
+            (type == EVT_KEYPRESS && par1 != KEY_POWER)) {
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeInput();
+    }
+#endif
     bool process_events = false;
     int ret = 0;
     if (CRLog::LL_TRACE == CRLog::getLogLevel()) {
@@ -6882,6 +8556,8 @@ int main_handler(int type, int par1, int par2)
     switch (type) {
     case EVT_SHOW:
 #ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(true);
         OTA_backgroundActive(true);
         setFrontlightStatusActive(true);
 #ifdef BACKGROUND_CACHE_FILE_CREATION
@@ -6933,6 +8609,8 @@ int main_handler(int type, int par1, int par2)
 #ifdef POCKETBOOK_PRO
 #ifdef POCKETBOOK_FW6
     case EVT_FOREGROUND:
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(true);
         if (!isStandByMode) {
             OTA_backgroundActive(true); setFrontlightStatusActive(true);
 #ifdef BACKGROUND_CACHE_FILE_CREATION
@@ -6943,6 +8621,13 @@ int main_handler(int type, int par1, int par2)
     case EVT_HIDE:
 #endif
     case EVT_BACKGROUND:
+#ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(false);
+#endif
+#if !defined(POCKETBOOK_PRO_PRO2)
+        CRPocketBookQuickMenuWindow::DiscardPagePreview();
+#endif
         CRPocketBookSearchWindow::cancelActiveSearch();
         if (CRPocketBookDocView::instance) {
             CRPocketBookDocView::instance->cancelPausedRotation();
@@ -6968,6 +8653,8 @@ int main_handler(int type, int par1, int par2)
 #endif
     case EVT_EXIT:
 #ifdef POCKETBOOK_FW6
+        if (auto *reader = CRPocketBookDocView::instance)
+            reader->readingTimeForeground(false);
         pbCancelBrowser();
         pbCancelDictionaryDownload();
         ClearTimer(readerCheckpointTimer);

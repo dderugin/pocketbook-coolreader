@@ -3236,3 +3236,225 @@ msgstr "Сенсор заблокирован"
 
 msgid "Touch unlocked"
 msgstr "Сенсор разблокирован"
+
+msgid "Back up and restore"
+msgstr "Резервное копирование и восстановление"
+
+msgid "Export backup"
+msgstr "Экспорт копии"
+
+msgid "Restore backup"
+msgstr "Восстановление из копии"
+
+msgid "Could not save the backup."
+msgstr "Не удалось сохранить резервную копию."
+
+msgid "Backup saved to $1"
+msgstr "Копия сохранена в $1"
+
+msgid "Could not prepare the restore."
+msgstr "Не удалось подготовить восстановление."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Скопируйте резервную копию в $1 для восстановления."
+
+msgid "The backup is invalid."
+msgstr "Резервная копия недействительна."
+
+msgid "Books in backup"
+msgstr "Книги в копии"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Текущие данные будут заменены. Снова откройте CoolReader, чтобы завершить восстановление."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Заменить существующую копию CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Не удалось завершить восстановление. Проверьте хранилище и снова откройте CoolReader."
+
+msgid "Find chapter"
+msgstr "Найти главу"
+
+msgid "Clear chapter search"
+msgstr "Очистить поиск глав"
+
+msgid "No matching chapters."
+msgstr "Подходящие главы не найдены."
+
+msgid "Results"
+msgstr "Результаты"
+
+msgid "Page $1"
+msgstr "Страница $1"
+
+msgid "No matching passages."
+msgstr "Подходящие отрывки не найдены."
+
+msgid "Search Settings"
+msgstr "Поиск в настройках"
+
+msgid "No matching settings."
+msgstr "Подходящие настройки не найдены."
+
+msgid "Could not open this book."
+msgstr "Не удалось открыть эту книгу."
+
+msgid "Import progress"
+msgstr "Импорт прогресса чтения"
+
+msgid "Use backup"
+msgstr "Из резервной копии"
+
+msgid "Keep local"
+msgstr "Оставить местную позицию"
+
+msgid "On this device"
+msgstr "На этом устройстве"
+
+msgid "In backup"
+msgstr "В резервной копии"
+
+msgid "Books in import"
+msgstr "Книги для импорта"
+
+msgid "New bookmarks"
+msgstr "Новые закладки"
+
+msgid "Books to match when opened"
+msgstr "Книги для привязки при открытии"
+
+msgid "Skipped books"
+msgstr "Пропущенные книги"
+
+msgid "Progress imported."
+msgstr "Прогресс чтения импортирован."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Нет новых позиций чтения или закладок."
+
+msgid "Could not import progress."
+msgstr "Не удалось импортировать прогресс чтения."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Скопируйте резервную копию в $1, чтобы импортировать прогресс."
+
+msgid "Reading history changed. Review the import again."
+msgstr "История чтения изменилась. Проверьте импорт ещё раз."
+
+msgid "Recover reading progress"
+msgstr "Восстановить прогресс чтения"
+
+msgid "Recover progress"
+msgstr "Восстановить прогресс"
+
+msgid "Recover"
+msgstr "Восстановить"
+
+msgid "Last reading position"
+msgstr "Последнее место чтения"
+
+msgid "Bookmark"
+msgstr "Закладка"
+
+msgid "Multiple matches"
+msgstr "Несколько совпадений"
+
+msgid "No match"
+msgstr "Нет совпадения"
+
+msgid "Landmarks"
+msgstr "Ориентиры"
+
+msgid "Screen page"
+msgstr "Страница на экране"
+
+msgid "Printed page"
+msgstr "Печатная страница"
+
+msgid "Printed page not found."
+msgstr "Печатная страница не найдена."
+
+msgid "More than one printed page has this label."
+msgstr "Несколько печатных страниц имеют это обозначение."
+
+msgid "Reading progress not saved"
+msgstr "Прогресс чтения не сохранён"
+
+msgid "Retry save"
+msgstr "Повторить сохранение"
+
+msgid "Reading progress saved."
+msgstr "Прогресс чтения сохранён."
+
+msgid "Fit"
+msgstr "Вписать"
+
+msgid "View illustration"
+msgstr "Посмотреть иллюстрацию"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Expand"
+msgstr "Развернуть"
+
+msgid "Collapse"
+msgstr "Свернуть"
+
+msgid "Reading time"
+msgstr "Время чтения"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Past seven days"
+msgstr "Последние семь дней"
+
+msgid "Could not load reading time."
+msgstr "Не удалось загрузить время чтения."
+
+msgid "$1 h $2 min"
+msgstr "$1 ч $2 мин"
+
+msgid "$1 min $2 s"
+msgstr "$1 мин $2 с"
+
+msgid "Contents slot"
+msgstr "Кнопка оглавления"
+
+msgid "Dictionary slot"
+msgstr "Кнопка словаря"
+
+msgid "Search slot"
+msgstr "Кнопка поиска"
+
+msgid "Device default"
+msgstr "По умолчанию для устройства"
+
+msgid "Restore defaults"
+msgstr "Восстановить настройки по умолчанию"
+
+msgid "Quick Menu shortcuts"
+msgstr "Действия быстрого меню"
+
+msgid "Frontlight presets"
+msgstr "Профили подсветки"
+
+msgid "Could not load frontlight presets."
+msgstr "Не удалось загрузить профили подсветки."
+
+msgid "Adjust frontlight"
+msgstr "Настроить подсветку"
+
+msgid "Save current light as preset"
+msgstr "Сохранить текущую подсветку как профиль"
+
+msgid "$1% brightness"
+msgstr "Яркость $1 %"
+
+msgid "$1% warmth"
+msgstr "Теплота $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Не удалось сохранить профиль подсветки."

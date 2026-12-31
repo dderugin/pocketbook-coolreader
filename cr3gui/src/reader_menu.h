@@ -30,7 +30,8 @@ public:
     virtual lString32 getSubmenuValue() { return _hint; }
 };
 inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef accelerators,
-                               CRGUIAcceleratorTableRef configured,bool hasHelp) {
+                               CRGUIAcceleratorTableRef configured,bool hasHelp,bool hasPreviousEdition = false,
+                               bool hasUnsavedProgress = false, bool hasFrontlight = false) {
     CRReaderMenu *root=new CRReaderMenu(wm,NULL,_("Reader menu"),"",accelerators);
     std::set<std::pair<int,int> > used;
     auto add=[&](CRMenu *menu,int command,int parameter,const char *label,const char *hint) {
@@ -42,10 +43,19 @@ inline CRMenu *createReaderMenu(CRGUIWindowManager *wm,CRGUIAcceleratorTableRef 
     add(root,MCMD_BOOKMARK_LIST_GO_MODE,0,_("Bookmarks"),_("Return to a saved place"));
     add(root,MCMD_DICT,0,_("Dictionary"),_("Look up a word"));
     add(root,MCMD_SEARCH,0,_("Search"),_("Find text in this book"));
+    if (hasUnsavedProgress)
+        add(root,PB_CMD_RETRY_HISTORY_SAVE,0,_("Retry save"),_("Reading progress not saved"));
     CRReaderMenu *more=new CRReaderMenu(wm,root,_("More tools"),_("Pages, notes, recent books and help"),accelerators);
     root->addItem(more);
     add(more,MCMD_GO_PAGE,0,_("Go to page"),_("Enter a page number"));
     add(more,MCMD_RECENT_BOOK_LIST,0,_("Recent books"),_("Switch to a recently opened book"));
+#ifdef POCKETBOOK_FW6
+    add(more,PB_CMD_READING_TIME,0,_("Reading time"),"");
+    if (hasFrontlight)
+        add(more,PB_CMD_FRONTLIGHT_PRESETS,0,_("Frontlight presets"),"");
+#endif
+    if (hasPreviousEdition)
+        add(more,PB_CMD_RECOVER_EDITION,0,_("Recover reading progress"),"");
     add(more,MCMD_CITES_LIST,0,_("Notes and highlights"),_("Review saved passages"));
     add(more,MCMD_CITE,0,_("Select text"),_("Save a passage from this page"));
     add(more,PB_CMD_MAIN_MENU,0,_("PocketBook home"),_("Return to the device library"));

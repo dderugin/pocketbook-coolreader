@@ -3158,3 +3158,225 @@ msgstr "Control tàctil bloquejat"
 
 msgid "Touch unlocked"
 msgstr "Control tàctil desbloquejat"
+
+msgid "Back up and restore"
+msgstr "Còpia de seguretat i restauració"
+
+msgid "Export backup"
+msgstr "Exporta la còpia"
+
+msgid "Restore backup"
+msgstr "Restaura la còpia"
+
+msgid "Could not save the backup."
+msgstr "No s’ha pogut desar la còpia."
+
+msgid "Backup saved to $1"
+msgstr "Còpia desada a $1"
+
+msgid "Could not prepare the restore."
+msgstr "No s’ha pogut preparar la restauració."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copia una còpia de seguretat a $1 per restaurar-la."
+
+msgid "The backup is invalid."
+msgstr "La còpia no és vàlida."
+
+msgid "Books in backup"
+msgstr "Llibres a la còpia"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Es reemplaçaran les dades actuals. Torna a obrir el CoolReader per completar la restauració."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Vols reemplaçar la còpia existent del CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "La restauració no s’ha pogut completar. Comprova l’emmagatzematge i torna a obrir el CoolReader."
+
+msgid "Find chapter"
+msgstr "Cerca un capítol"
+
+msgid "Clear chapter search"
+msgstr "Neteja la cerca de capítols"
+
+msgid "No matching chapters."
+msgstr "No hi ha cap capítol coincident."
+
+msgid "Results"
+msgstr "Resultats"
+
+msgid "Page $1"
+msgstr "Pàgina $1"
+
+msgid "No matching passages."
+msgstr "No hi ha cap passatge coincident."
+
+msgid "Search Settings"
+msgstr "Cerca a la configuració"
+
+msgid "No matching settings."
+msgstr "No hi ha cap ajust coincident."
+
+msgid "Could not open this book."
+msgstr "No s'ha pogut obrir aquest llibre."
+
+msgid "Import progress"
+msgstr "Importa el progrés"
+
+msgid "Use backup"
+msgstr "Usa la còpia"
+
+msgid "Keep local"
+msgstr "Conserva el local"
+
+msgid "On this device"
+msgstr "En aquest dispositiu"
+
+msgid "In backup"
+msgstr "A la còpia"
+
+msgid "Books in import"
+msgstr "Llibres per importar"
+
+msgid "New bookmarks"
+msgstr "Marcadors nous"
+
+msgid "Books to match when opened"
+msgstr "Llibres per vincular en obrir-los"
+
+msgid "Skipped books"
+msgstr "Llibres omesos"
+
+msgid "Progress imported."
+msgstr "S’ha importat el progrés."
+
+msgid "No new reading progress or bookmarks."
+msgstr "No hi ha progrés ni marcadors nous."
+
+msgid "Could not import progress."
+msgstr "No s’ha pogut importar el progrés."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copia una còpia de seguretat a $1 per importar el progrés."
+
+msgid "Reading history changed. Review the import again."
+msgstr "L’historial de lectura ha canviat. Torna a revisar la importació."
+
+msgid "Recover reading progress"
+msgstr "Recupera el progrés de lectura"
+
+msgid "Recover progress"
+msgstr "Recupera el progrés"
+
+msgid "Recover"
+msgstr "Recupera"
+
+msgid "Last reading position"
+msgstr "Última posició de lectura"
+
+msgid "Bookmark"
+msgstr "Marcador"
+
+msgid "Multiple matches"
+msgstr "Diverses coincidències"
+
+msgid "No match"
+msgstr "Cap coincidència"
+
+msgid "Landmarks"
+msgstr "Punts de referència"
+
+msgid "Screen page"
+msgstr "Pàgina en pantalla"
+
+msgid "Printed page"
+msgstr "Pàgina impresa"
+
+msgid "Printed page not found."
+msgstr "No s’ha trobat la pàgina impresa."
+
+msgid "More than one printed page has this label."
+msgstr "Més d’una pàgina impresa té aquesta etiqueta."
+
+msgid "Reading progress not saved"
+msgstr "Progrés de lectura sense desar"
+
+msgid "Retry save"
+msgstr "Torna a desar"
+
+msgid "Reading progress saved."
+msgstr "Progrés de lectura desat."
+
+msgid "Fit"
+msgstr "Ajusta"
+
+msgid "View illustration"
+msgstr "Mostra la il·lustració"
+
+msgid "Clear"
+msgstr "Neteja"
+
+msgid "Expand"
+msgstr "Amplia"
+
+msgid "Collapse"
+msgstr "Redueix"
+
+msgid "Reading time"
+msgstr "Temps de lectura"
+
+msgid "Today"
+msgstr "Avui"
+
+msgid "Past seven days"
+msgstr "Darrers set dies"
+
+msgid "Could not load reading time."
+msgstr "No s’ha pogut carregar el temps de lectura."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Botó de continguts"
+
+msgid "Dictionary slot"
+msgstr "Botó de diccionari"
+
+msgid "Search slot"
+msgstr "Botó de cerca"
+
+msgid "Device default"
+msgstr "Per defecte del dispositiu"
+
+msgid "Restore defaults"
+msgstr "Restaura els valors per defecte"
+
+msgid "Quick Menu shortcuts"
+msgstr "Dreceres del menú ràpid"
+
+msgid "Frontlight presets"
+msgstr "Predefinicions de llum frontal"
+
+msgid "Could not load frontlight presets."
+msgstr "No s’han pogut carregar les predefinicions."
+
+msgid "Adjust frontlight"
+msgstr "Ajusta la llum frontal"
+
+msgid "Save current light as preset"
+msgstr "Desa la llum actual com a predefinició"
+
+msgid "$1% brightness"
+msgstr "Brillantor del $1%"
+
+msgid "$1% warmth"
+msgstr "Calidesa del $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "No s’ha pogut desar la predefinició."

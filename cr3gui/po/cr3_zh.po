@@ -3069,3 +3069,225 @@ msgstr "触控已锁定"
 
 msgid "Touch unlocked"
 msgstr "触控已解锁"
+
+msgid "Back up and restore"
+msgstr "备份与恢复"
+
+msgid "Export backup"
+msgstr "导出备份"
+
+msgid "Restore backup"
+msgstr "恢复备份"
+
+msgid "Could not save the backup."
+msgstr "无法保存备份。"
+
+msgid "Backup saved to $1"
+msgstr "备份已保存至 $1"
+
+msgid "Could not prepare the restore."
+msgstr "无法准备恢复。"
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "将备份复制到 $1 后即可恢复。"
+
+msgid "The backup is invalid."
+msgstr "备份无效。"
+
+msgid "Books in backup"
+msgstr "备份中的书籍"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "当前数据将被替换。重新打开 CoolReader 以完成恢复。"
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "是否替换现有的 CoolReader 备份？"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "无法完成恢复。请检查存储空间并重新打开 CoolReader 重试。"
+
+msgid "Find chapter"
+msgstr "查找章节"
+
+msgid "Clear chapter search"
+msgstr "清除章节搜索"
+
+msgid "No matching chapters."
+msgstr "没有匹配的章节。"
+
+msgid "Results"
+msgstr "结果"
+
+msgid "Page $1"
+msgstr "第 $1 页"
+
+msgid "No matching passages."
+msgstr "没有匹配的段落。"
+
+msgid "Search Settings"
+msgstr "搜索设置"
+
+msgid "No matching settings."
+msgstr "没有匹配的设置。"
+
+msgid "Could not open this book."
+msgstr "无法打开这本书。"
+
+msgid "Import progress"
+msgstr "导入阅读进度"
+
+msgid "Use backup"
+msgstr "使用备份"
+
+msgid "Keep local"
+msgstr "保留本机位置"
+
+msgid "On this device"
+msgstr "此设备"
+
+msgid "In backup"
+msgstr "备份中"
+
+msgid "Books in import"
+msgstr "要导入的书籍"
+
+msgid "New bookmarks"
+msgstr "新书签"
+
+msgid "Books to match when opened"
+msgstr "打开时匹配的书籍"
+
+msgid "Skipped books"
+msgstr "已跳过的书籍"
+
+msgid "Progress imported."
+msgstr "已导入阅读进度。"
+
+msgid "No new reading progress or bookmarks."
+msgstr "没有新的阅读进度或书签。"
+
+msgid "Could not import progress."
+msgstr "无法导入阅读进度。"
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "请将备份复制到 $1 以导入阅读进度。"
+
+msgid "Reading history changed. Review the import again."
+msgstr "阅读历史已更改，请重新核对导入内容。"
+
+msgid "Recover reading progress"
+msgstr "恢复阅读进度"
+
+msgid "Recover progress"
+msgstr "恢复进度"
+
+msgid "Recover"
+msgstr "恢复"
+
+msgid "Last reading position"
+msgstr "上次阅读位置"
+
+msgid "Bookmark"
+msgstr "书签"
+
+msgid "Multiple matches"
+msgstr "多处匹配"
+
+msgid "No match"
+msgstr "未找到匹配"
+
+msgid "Landmarks"
+msgstr "导航标志"
+
+msgid "Screen page"
+msgstr "屏幕页码"
+
+msgid "Printed page"
+msgstr "印刷页码"
+
+msgid "Printed page not found."
+msgstr "找不到该印刷页码。"
+
+msgid "More than one printed page has this label."
+msgstr "多个印刷页使用同一个页码。"
+
+msgid "Reading progress not saved"
+msgstr "阅读进度未保存"
+
+msgid "Retry save"
+msgstr "重试保存"
+
+msgid "Reading progress saved."
+msgstr "阅读进度已保存。"
+
+msgid "Fit"
+msgstr "适应屏幕"
+
+msgid "View illustration"
+msgstr "查看插图"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Expand"
+msgstr "展开"
+
+msgid "Collapse"
+msgstr "收起"
+
+msgid "Reading time"
+msgstr "阅读时长"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Past seven days"
+msgstr "最近七天"
+
+msgid "Could not load reading time."
+msgstr "无法加载阅读时长。"
+
+msgid "$1 h $2 min"
+msgstr "$1 小时 $2 分钟"
+
+msgid "$1 min $2 s"
+msgstr "$1 分钟 $2 秒"
+
+msgid "Contents slot"
+msgstr "目录按钮"
+
+msgid "Dictionary slot"
+msgstr "词典按钮"
+
+msgid "Search slot"
+msgstr "搜索按钮"
+
+msgid "Device default"
+msgstr "设备默认"
+
+msgid "Restore defaults"
+msgstr "恢复默认设置"
+
+msgid "Quick Menu shortcuts"
+msgstr "快捷菜单操作"
+
+msgid "Frontlight presets"
+msgstr "前光预设"
+
+msgid "Could not load frontlight presets."
+msgstr "无法加载前光预设。"
+
+msgid "Adjust frontlight"
+msgstr "调节前光"
+
+msgid "Save current light as preset"
+msgstr "将当前前光保存为预设"
+
+msgid "$1% brightness"
+msgstr "亮度 $1%"
+
+msgid "$1% warmth"
+msgstr "暖光 $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "无法保存前光预设。"

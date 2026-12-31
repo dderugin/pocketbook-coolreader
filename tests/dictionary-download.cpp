@@ -302,8 +302,11 @@ static int check(const char *font, const char *skin, const char *out) {
         dictview::Header compact(lvRect(0,top,width,top+titleHeight/2),false);
         for (int i=2;i<7;++i) CHECK(compact.buttons[i].isEmpty());
         CHECK(compact.hit(width/2,top+titleHeight/2)==-1);
+        const auto resize = compact.buttons[dictview::Header::resizeButton];
+        CHECK(compact.hit((resize.left + resize.right) / 2, (resize.top + resize.bottom) / 2) ==
+              dictview::Header::resizeButton);
         dictview::Entries entries(body);
-        for (int i=0;i<7;++i) {
+        for (int i = 0; i < dictview::Header::buttonCount; ++i) {
             const lvRect &button=header.buttons[i];
             CHECK(button.width()>0 && button.height()>=(width>=1000?72:56));
             CHECK(header.hit((button.left+button.right)/2,(button.top+button.bottom)/2)==i);

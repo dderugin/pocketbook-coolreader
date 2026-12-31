@@ -9,16 +9,21 @@
 #define EnumFonts PB_EnumFonts
 #endif
 
-#ifdef POCKETBOOK_FW6
 #include <functional>
 class CRGUIWindowManager;
 class lString32;
+void pbOpenSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                          std::function<void(const lString32 &)> submit);
+#ifdef POCKETBOOK_FW6
 #define PROP_OTA_AUTO_CHECK "cr3.ota.auto.check"
 bool pbAutoUpdateEnabled();
+bool pbFrontlightPresetsAvailable();
 bool pbCanRunBackgroundUpdate();
 bool pbCanShowUpdatePrompt();
 void pbRestoreUpdateScreen();
 void pbOpenPresetKeyboard(CRGUIWindowManager *wm, std::function<void(const lString32 &)> submit);
+void pbOpenSettingsSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                  std::function<void(const lString32 &)> submit);
 #endif
 
 #define PB_COMMANDS_START 6200
@@ -70,7 +75,20 @@ enum CRPbCommands {
 
     PB_CMD_NONE,
     PB_CMD_TOGGLE_BOOKMARK,
-    PB_CMD_TOGGLE_TOUCH_INPUT
+    PB_CMD_TOGGLE_TOUCH_INPUT,
+    PB_CMD_EXPORT_READER_BACKUP,
+    PB_CMD_RESTORE_READER_BACKUP,
+    PB_CMD_SEARCH_RESULTS,
+    PB_CMD_IMPORT_READER_PROGRESS,
+    PB_CMD_RECOVER_EDITION,
+    PB_CMD_GO_SCREEN_PAGE,
+    PB_CMD_GO_PRINTED_PAGE,
+    PB_CMD_RETRY_HISTORY_SAVE,
+    PB_CMD_VIEW_ILLUSTRATION,
+    PB_CMD_READING_TIME,
+    PB_CMD_FRONTLIGHT_PRESETS,
+    PB_CMD_FRONTLIGHT_PRESET_SAVE,
+    PB_CMD_FRONTLIGHT_PRESET_APPLY
 };
 
 #define PB_QUICK_MENU_BMP_ID "fbreader_menu"
@@ -86,6 +104,7 @@ enum CRPbCommands {
 #define PROP_POCKETBOOK_DICT "cr3.pocketbook.dictionary"
 #define PROP_POCKETBOOK_DICT_PAGES "cr3.pocketbook.dict.pages"
 #define PROP_POCKETBOOK_DICT_AUTO_TRANSLATE "cr3.pocketbook.dict.auto"
+#define PROP_POCKETBOOK_DICT_EXPANDED "cr3.pocketbook.dict.expanded"
 #define PROP_POCKETBOOK_DICT_TOOLBAR "cr3.pocketbook.dict.toolbar"
 #define PROP_POCKETBOOK_ROTATE_MODE "cr3.pocketbook.rotate_mode"
 #define PROP_POCKETBOOK_ROTATE_ANGLE "cr3.pocketbook.rotate_angle"
@@ -192,6 +211,8 @@ void toggleStatusLine();
 void launchBrowser(lString32 url);
 void drawTemporaryZoom();
 void exitApp();
+void pbOpenChapterSearchKeyboard(CRGUIWindowManager *wm, const lString32 &query,
+                                 std::function<void(const lString32 &)> submit);
 bool showPagesTilChapterEnd();
 bool showChapterMarks();
 bool fontAntiAliasingActivated();

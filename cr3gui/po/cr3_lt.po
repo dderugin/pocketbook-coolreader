@@ -3134,3 +3134,225 @@ msgstr "Lietimas užrakintas"
 
 msgid "Touch unlocked"
 msgstr "Lietimas atrakintas"
+
+msgid "Back up and restore"
+msgstr "Atsarginės kopijos ir atkūrimas"
+
+msgid "Export backup"
+msgstr "Eksportuoti kopiją"
+
+msgid "Restore backup"
+msgstr "Atkurti iš kopijos"
+
+msgid "Could not save the backup."
+msgstr "Nepavyko išsaugoti kopijos."
+
+msgid "Backup saved to $1"
+msgstr "Kopija išsaugota čia: $1"
+
+msgid "Could not prepare the restore."
+msgstr "Nepavyko paruošti atkūrimo."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Norėdami atkurti kopiją, nukopijuokite ją į $1."
+
+msgid "The backup is invalid."
+msgstr "Atsarginė kopija netinkama."
+
+msgid "Books in backup"
+msgstr "Knygos kopijoje"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Dabartiniai duomenys bus pakeisti. Atverkite „CoolReader“ iš naujo, kad baigtumėte atkūrimą."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Pakeisti esamą „CoolReader“ kopiją?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Nepavyko baigti atkūrimo. Patikrinkite saugyklą ir atverkite „CoolReader“ iš naujo."
+
+msgid "Find chapter"
+msgstr "Rasti skyrių"
+
+msgid "Clear chapter search"
+msgstr "Išvalyti skyrių paiešką"
+
+msgid "No matching chapters."
+msgstr "Atitinkančių skyrių nėra."
+
+msgid "Results"
+msgstr "Rezultatai"
+
+msgid "Page $1"
+msgstr "$1 puslapis"
+
+msgid "No matching passages."
+msgstr "Atitinkančių ištraukų nėra."
+
+msgid "Search Settings"
+msgstr "Ieškoti nustatymuose"
+
+msgid "No matching settings."
+msgstr "Atitinkančių nustatymų nerasta."
+
+msgid "Could not open this book."
+msgstr "Nepavyko atidaryti šios knygos."
+
+msgid "Import progress"
+msgstr "Importuoti skaitymo eigą"
+
+msgid "Use backup"
+msgstr "Naudoti kopiją"
+
+msgid "Keep local"
+msgstr "Palikti vietinę"
+
+msgid "On this device"
+msgstr "Šiame įrenginyje"
+
+msgid "In backup"
+msgstr "Atsarginėje kopijoje"
+
+msgid "Books in import"
+msgstr "Importuojamos knygos"
+
+msgid "New bookmarks"
+msgstr "Naujos žymelės"
+
+msgid "Books to match when opened"
+msgstr "Knygos, susiejamos jas atidarius"
+
+msgid "Skipped books"
+msgstr "Praleistos knygos"
+
+msgid "Progress imported."
+msgstr "Skaitymo eiga importuota."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nėra naujos skaitymo eigos ar žymelių."
+
+msgid "Could not import progress."
+msgstr "Nepavyko importuoti skaitymo eigos."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Norėdami importuoti skaitymo eigą, nukopijuokite atsarginę kopiją į $1."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Skaitymo istorija pasikeitė. Dar kartą peržiūrėkite importavimą."
+
+msgid "Recover reading progress"
+msgstr "Atkurti skaitymo eigą"
+
+msgid "Recover progress"
+msgstr "Atkurti eigą"
+
+msgid "Recover"
+msgstr "Atkurti"
+
+msgid "Last reading position"
+msgstr "Paskutinė skaitymo vieta"
+
+msgid "Bookmark"
+msgstr "Žymė"
+
+msgid "Multiple matches"
+msgstr "Keli atitikmenys"
+
+msgid "No match"
+msgstr "Atitikmens nėra"
+
+msgid "Landmarks"
+msgstr "Orientyrai"
+
+msgid "Screen page"
+msgstr "Ekrano puslapis"
+
+msgid "Printed page"
+msgstr "Spausdintas puslapis"
+
+msgid "Printed page not found."
+msgstr "Spausdintas puslapis nerastas."
+
+msgid "More than one printed page has this label."
+msgstr "Šią žymą turi keli spausdinti puslapiai."
+
+msgid "Reading progress not saved"
+msgstr "Skaitymo eiga neišsaugota"
+
+msgid "Retry save"
+msgstr "Bandyti išsaugoti dar kartą"
+
+msgid "Reading progress saved."
+msgstr "Skaitymo eiga išsaugota."
+
+msgid "Fit"
+msgstr "Talpinti"
+
+msgid "View illustration"
+msgstr "Rodyti iliustraciją"
+
+msgid "Clear"
+msgstr "Išvalyti"
+
+msgid "Expand"
+msgstr "Išskleisti"
+
+msgid "Collapse"
+msgstr "Suskleisti"
+
+msgid "Reading time"
+msgstr "Skaitymo laikas"
+
+msgid "Today"
+msgstr "Šiandien"
+
+msgid "Past seven days"
+msgstr "Pastarosios septynios dienos"
+
+msgid "Could not load reading time."
+msgstr "Nepavyko įkelti skaitymo laiko."
+
+msgid "$1 h $2 min"
+msgstr "$1 val. $2 min."
+
+msgid "$1 min $2 s"
+msgstr "$1 min. $2 sek."
+
+msgid "Contents slot"
+msgstr "Turinio mygtukas"
+
+msgid "Dictionary slot"
+msgstr "Žodyno mygtukas"
+
+msgid "Search slot"
+msgstr "Paieškos mygtukas"
+
+msgid "Device default"
+msgstr "Įrenginio numatytoji parinktis"
+
+msgid "Restore defaults"
+msgstr "Atkurti numatytąsias parinktis"
+
+msgid "Quick Menu shortcuts"
+msgstr "Sparčiojo meniu nuorodos"
+
+msgid "Frontlight presets"
+msgstr "Apšvietimo profiliai"
+
+msgid "Could not load frontlight presets."
+msgstr "Nepavyko įkelti apšvietimo profilių."
+
+msgid "Adjust frontlight"
+msgstr "Reguliuoti apšvietimą"
+
+msgid "Save current light as preset"
+msgstr "Išsaugoti dabartinį apšvietimą kaip profilį"
+
+msgid "$1% brightness"
+msgstr "Šviesumas $1 %"
+
+msgid "$1% warmth"
+msgstr "Šiltumas $1 %"
+
+msgid "Could not save frontlight preset."
+msgstr "Nepavyko išsaugoti apšvietimo profilio."

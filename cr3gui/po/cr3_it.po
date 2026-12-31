@@ -3125,3 +3125,225 @@ msgstr "Comandi tattili bloccati"
 
 msgid "Touch unlocked"
 msgstr "Comandi tattili sbloccati"
+
+msgid "Back up and restore"
+msgstr "Backup e ripristino"
+
+msgid "Export backup"
+msgstr "Esporta backup"
+
+msgid "Restore backup"
+msgstr "Ripristina backup"
+
+msgid "Could not save the backup."
+msgstr "Impossibile salvare il backup."
+
+msgid "Backup saved to $1"
+msgstr "Backup salvato in $1"
+
+msgid "Could not prepare the restore."
+msgstr "Impossibile preparare il ripristino."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copia un backup in $1 per ripristinarlo."
+
+msgid "The backup is invalid."
+msgstr "Il backup non è valido."
+
+msgid "Books in backup"
+msgstr "Libri nel backup"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "I dati attuali verranno sostituiti. Riapri CoolReader per completare il ripristino."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Sostituire il backup esistente di CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Ripristino non completato. Controlla la memoria e riapri CoolReader per riprovare."
+
+msgid "Find chapter"
+msgstr "Cerca capitolo"
+
+msgid "Clear chapter search"
+msgstr "Cancella ricerca capitoli"
+
+msgid "No matching chapters."
+msgstr "Nessun capitolo corrispondente."
+
+msgid "Results"
+msgstr "Risultati"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Nessun passaggio corrispondente."
+
+msgid "Search Settings"
+msgstr "Cerca nelle impostazioni"
+
+msgid "No matching settings."
+msgstr "Nessuna impostazione corrispondente."
+
+msgid "Could not open this book."
+msgstr "Impossibile aprire questo libro."
+
+msgid "Import progress"
+msgstr "Importa i progressi"
+
+msgid "Use backup"
+msgstr "Usa il backup"
+
+msgid "Keep local"
+msgstr "Mantieni la posizione locale"
+
+msgid "On this device"
+msgstr "Su questo dispositivo"
+
+msgid "In backup"
+msgstr "Nel backup"
+
+msgid "Books in import"
+msgstr "Libri da importare"
+
+msgid "New bookmarks"
+msgstr "Nuovi segnalibri"
+
+msgid "Books to match when opened"
+msgstr "Libri da abbinare all’apertura"
+
+msgid "Skipped books"
+msgstr "Libri ignorati"
+
+msgid "Progress imported."
+msgstr "Progressi importati."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nessun nuovo progresso o segnalibro."
+
+msgid "Could not import progress."
+msgstr "Impossibile importare i progressi."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copia un backup in $1 per importare i progressi."
+
+msgid "Reading history changed. Review the import again."
+msgstr "La cronologia di lettura è cambiata. Controlla di nuovo l’importazione."
+
+msgid "Recover reading progress"
+msgstr "Recupera i progressi di lettura"
+
+msgid "Recover progress"
+msgstr "Recupera i progressi"
+
+msgid "Recover"
+msgstr "Recupera"
+
+msgid "Last reading position"
+msgstr "Ultima posizione di lettura"
+
+msgid "Bookmark"
+msgstr "Segnalibro"
+
+msgid "Multiple matches"
+msgstr "Più corrispondenze"
+
+msgid "No match"
+msgstr "Nessuna corrispondenza"
+
+msgid "Landmarks"
+msgstr "Punti di riferimento"
+
+msgid "Screen page"
+msgstr "Pagina a schermo"
+
+msgid "Printed page"
+msgstr "Pagina stampata"
+
+msgid "Printed page not found."
+msgstr "Pagina stampata non trovata."
+
+msgid "More than one printed page has this label."
+msgstr "Più pagine stampate hanno questa etichetta."
+
+msgid "Reading progress not saved"
+msgstr "Posizione di lettura non salvata"
+
+msgid "Retry save"
+msgstr "Riprova a salvare"
+
+msgid "Reading progress saved."
+msgstr "Posizione di lettura salvata."
+
+msgid "Fit"
+msgstr "Adatta"
+
+msgid "View illustration"
+msgstr "Mostra illustrazione"
+
+msgid "Clear"
+msgstr "Cancella"
+
+msgid "Expand"
+msgstr "Espandi"
+
+msgid "Collapse"
+msgstr "Riduci"
+
+msgid "Reading time"
+msgstr "Tempo di lettura"
+
+msgid "Today"
+msgstr "Oggi"
+
+msgid "Past seven days"
+msgstr "Ultimi sette giorni"
+
+msgid "Could not load reading time."
+msgstr "Impossibile caricare il tempo di lettura."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Pulsante Indice"
+
+msgid "Dictionary slot"
+msgstr "Pulsante Dizionario"
+
+msgid "Search slot"
+msgstr "Pulsante Cerca"
+
+msgid "Device default"
+msgstr "Predefinito del dispositivo"
+
+msgid "Restore defaults"
+msgstr "Ripristina impostazioni predefinite"
+
+msgid "Quick Menu shortcuts"
+msgstr "Scorciatoie del menu rapido"
+
+msgid "Frontlight presets"
+msgstr "Preimpostazioni di illuminazione"
+
+msgid "Could not load frontlight presets."
+msgstr "Impossibile caricare le preimpostazioni di illuminazione."
+
+msgid "Adjust frontlight"
+msgstr "Regola l’illuminazione"
+
+msgid "Save current light as preset"
+msgstr "Salva l’illuminazione attuale come preimpostazione"
+
+msgid "$1% brightness"
+msgstr "Luminosità $1%"
+
+msgid "$1% warmth"
+msgstr "Tonalità calda $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Impossibile salvare la preimpostazione."

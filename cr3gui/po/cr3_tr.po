@@ -3104,3 +3104,225 @@ msgstr "Dokunmatik kilitlendi"
 
 msgid "Touch unlocked"
 msgstr "Dokunmatik kilidi açıldı"
+
+msgid "Back up and restore"
+msgstr "Yedekleme ve geri yükleme"
+
+msgid "Export backup"
+msgstr "Yedeği dışa aktar"
+
+msgid "Restore backup"
+msgstr "Yedeği geri yükle"
+
+msgid "Could not save the backup."
+msgstr "Yedek kaydedilemedi."
+
+msgid "Backup saved to $1"
+msgstr "Yedek $1 konumuna kaydedildi"
+
+msgid "Could not prepare the restore."
+msgstr "Geri yükleme hazırlanamadı."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Geri yüklemek için yedeği $1 konumuna kopyalayın."
+
+msgid "The backup is invalid."
+msgstr "Yedek geçersiz."
+
+msgid "Books in backup"
+msgstr "Yedekteki kitaplar"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Mevcut veriler değiştirilecek. Geri yüklemeyi tamamlamak için CoolReader’ı yeniden açın."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Mevcut CoolReader yedeği değiştirilsin mi?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Geri yükleme tamamlanamadı. Depolama alanını kontrol edip CoolReader’ı yeniden açın."
+
+msgid "Find chapter"
+msgstr "Bölüm bul"
+
+msgid "Clear chapter search"
+msgstr "Bölüm aramasını temizle"
+
+msgid "No matching chapters."
+msgstr "Eşleşen bölüm yok."
+
+msgid "Results"
+msgstr "Sonuçlar"
+
+msgid "Page $1"
+msgstr "Sayfa $1"
+
+msgid "No matching passages."
+msgstr "Eşleşen metin bulunamadı."
+
+msgid "Search Settings"
+msgstr "Ayarlarda ara"
+
+msgid "No matching settings."
+msgstr "Eşleşen ayar bulunamadı."
+
+msgid "Could not open this book."
+msgstr "Bu kitap açılamadı."
+
+msgid "Import progress"
+msgstr "Okuma ilerlemesini içe aktar"
+
+msgid "Use backup"
+msgstr "Yedeği kullan"
+
+msgid "Keep local"
+msgstr "Yerel konumu koru"
+
+msgid "On this device"
+msgstr "Bu cihazda"
+
+msgid "In backup"
+msgstr "Yedekte"
+
+msgid "Books in import"
+msgstr "İçe aktarılacak kitaplar"
+
+msgid "New bookmarks"
+msgstr "Yeni yer imleri"
+
+msgid "Books to match when opened"
+msgstr "Açıldığında eşleştirilecek kitaplar"
+
+msgid "Skipped books"
+msgstr "Atlanan kitaplar"
+
+msgid "Progress imported."
+msgstr "Okuma ilerlemesi içe aktarıldı."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Yeni okuma ilerlemesi veya yer imi yok."
+
+msgid "Could not import progress."
+msgstr "Okuma ilerlemesi içe aktarılamadı."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "İlerlemeyi içe aktarmak için bir yedeği $1 konumuna kopyalayın."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Okuma geçmişi değişti. İçe aktarmayı yeniden gözden geçirin."
+
+msgid "Recover reading progress"
+msgstr "Okuma ilerlemesini kurtar"
+
+msgid "Recover progress"
+msgstr "İlerlemeyi kurtar"
+
+msgid "Recover"
+msgstr "Kurtar"
+
+msgid "Last reading position"
+msgstr "Son okuma konumu"
+
+msgid "Bookmark"
+msgstr "Yer imi"
+
+msgid "Multiple matches"
+msgstr "Birden çok eşleşme"
+
+msgid "No match"
+msgstr "Eşleşme yok"
+
+msgid "Landmarks"
+msgstr "Başvuru noktaları"
+
+msgid "Screen page"
+msgstr "Ekrandaki sayfa"
+
+msgid "Printed page"
+msgstr "Basılı sayfa"
+
+msgid "Printed page not found."
+msgstr "Basılı sayfa bulunamadı."
+
+msgid "More than one printed page has this label."
+msgstr "Birden fazla basılı sayfada bu etiket var."
+
+msgid "Reading progress not saved"
+msgstr "Okuma ilerlemesi kaydedilmedi"
+
+msgid "Retry save"
+msgstr "Yeniden kaydet"
+
+msgid "Reading progress saved."
+msgstr "Okuma ilerlemesi kaydedildi."
+
+msgid "Fit"
+msgstr "Sığdır"
+
+msgid "View illustration"
+msgstr "Görseli aç"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Expand"
+msgstr "Genişlet"
+
+msgid "Collapse"
+msgstr "Daralt"
+
+msgid "Reading time"
+msgstr "Okuma süresi"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "Past seven days"
+msgstr "Son yedi gün"
+
+msgid "Could not load reading time."
+msgstr "Okuma süresi yüklenemedi."
+
+msgid "$1 h $2 min"
+msgstr "$1 sa $2 dk"
+
+msgid "$1 min $2 s"
+msgstr "$1 dk $2 sn"
+
+msgid "Contents slot"
+msgstr "İçindekiler düğmesi"
+
+msgid "Dictionary slot"
+msgstr "Sözlük düğmesi"
+
+msgid "Search slot"
+msgstr "Arama düğmesi"
+
+msgid "Device default"
+msgstr "Cihaz varsayılanı"
+
+msgid "Restore defaults"
+msgstr "Varsayılanları geri yükle"
+
+msgid "Quick Menu shortcuts"
+msgstr "Hızlı menü kısayolları"
+
+msgid "Frontlight presets"
+msgstr "Ön aydınlatma ön ayarları"
+
+msgid "Could not load frontlight presets."
+msgstr "Ön aydınlatma ön ayarları yüklenemedi."
+
+msgid "Adjust frontlight"
+msgstr "Ön aydınlatmayı ayarla"
+
+msgid "Save current light as preset"
+msgstr "Geçerli aydınlatmayı ön ayar olarak kaydet"
+
+msgid "$1% brightness"
+msgstr "%$1 parlaklık"
+
+msgid "$1% warmth"
+msgstr "%$1 sıcaklık"
+
+msgid "Could not save frontlight preset."
+msgstr "Ön aydınlatma ön ayarı kaydedilemedi."

@@ -107,6 +107,8 @@ enum CRMainMenuCmd
 namespace readingpresets { struct Context; struct Edit; }
 #endif
 
+void addPropLine(lString8 &buf, const char *description, const lString32 &value);
+
 class V3DocViewWin : public CRViewDialog, public LVDocViewCallback
 {
 protected:
@@ -124,8 +126,15 @@ protected:
     bool _historySaveFailed;
     CRReadingStateWriter _stateWriter;
     void reportSaveResult(bool saved, bool history);
+    virtual bool onHistorySaveStateChanged(bool) { return false; }
     time_t _loadFileStart;
     lString32 _fileName;
+    bool _switchingBook = false;
+    bool _bookLoadCanceled = false;
+    virtual bool canCancelBookLoad() const { return false; }
+    bool shouldShowLoadProgress() const;
+    virtual void onBookSwitched() {}
+    virtual void onBookOpened() {}
 #ifdef POCKETBOOK_FW6
     lString32 _readingPresetFile;
     CRPropRef _baseAppearance, _appliedAppearance;
@@ -136,6 +145,7 @@ protected:
     bool commitReadingPresetEdit();
 #endif
 public:
+    bool bookLoadCanceled() const { return _bookLoadCanceled; }
 #ifdef POCKETBOOK_FW6
     void setReadingPresetFile(const lString32 &path) { _readingPresetFile = path; }
 #endif
@@ -143,7 +153,7 @@ public:
     lString32 getBookLanguage();
     void setBookmarkDir( lString32 dir ) { _bookmarkDir = dir; }
     virtual void flush(); // override
-    bool loadDocument( lString32 filename );
+    virtual bool loadDocument( lString32 filename );
     bool loadDefaultCover( lString32 filename );
     bool loadCSS( lString32 filename );
     bool loadSettings( lString32 filename );
@@ -195,7 +205,8 @@ public:
     void showSettingsMenu();
 
 #ifdef POCKETBOOK_PRO
-    void showTocTouchMenu(tocentry *toc, int length, int currentPage);
+    void showTocTouchMenu(tocentry *toc, int length, int currentPage,
+                          const std::vector<lString32> &parents);
 #endif
 
 #if CR_INTERNAL_PAGE_ORIENTATION==1 || defined(CR_POCKETBOOK)

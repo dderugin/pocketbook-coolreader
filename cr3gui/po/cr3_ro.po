@@ -3129,3 +3129,225 @@ msgstr "Comenzi tactile blocate"
 
 msgid "Touch unlocked"
 msgstr "Comenzi tactile deblocate"
+
+msgid "Back up and restore"
+msgstr "Copie de rezervă și restaurare"
+
+msgid "Export backup"
+msgstr "Exportă copia"
+
+msgid "Restore backup"
+msgstr "Restaurează copia"
+
+msgid "Could not save the backup."
+msgstr "Copia nu a putut fi salvată."
+
+msgid "Backup saved to $1"
+msgstr "Copia a fost salvată în $1"
+
+msgid "Could not prepare the restore."
+msgstr "Restaurarea nu a putut fi pregătită."
+
+msgid "Copy a backup to $1 to restore it."
+msgstr "Copiază o copie de rezervă în $1 pentru a o restaura."
+
+msgid "The backup is invalid."
+msgstr "Copia de rezervă nu este validă."
+
+msgid "Books in backup"
+msgstr "Cărți în copie"
+
+msgid "This replaces the current data. Reopen CoolReader to finish restoring."
+msgstr "Datele actuale vor fi înlocuite. Redeschide CoolReader pentru a finaliza restaurarea."
+
+msgid "Replace the existing CoolReader backup?"
+msgstr "Înlocuiești copia existentă a CoolReader?"
+
+msgid "The restore could not finish. Check storage and reopen CoolReader to retry."
+msgstr "Restaurarea nu s-a putut finaliza. Verifică spațiul de stocare și redeschide CoolReader."
+
+msgid "Find chapter"
+msgstr "Găsește un capitol"
+
+msgid "Clear chapter search"
+msgstr "Șterge căutarea capitolelor"
+
+msgid "No matching chapters."
+msgstr "Niciun capitol corespunzător."
+
+msgid "Results"
+msgstr "Rezultate"
+
+msgid "Page $1"
+msgstr "Pagina $1"
+
+msgid "No matching passages."
+msgstr "Niciun fragment corespunzător."
+
+msgid "Search Settings"
+msgstr "Caută în setări"
+
+msgid "No matching settings."
+msgstr "Nu s-au găsit setări corespunzătoare."
+
+msgid "Could not open this book."
+msgstr "Această carte nu a putut fi deschisă."
+
+msgid "Import progress"
+msgstr "Importă progresul"
+
+msgid "Use backup"
+msgstr "Folosește copia"
+
+msgid "Keep local"
+msgstr "Păstrează poziția locală"
+
+msgid "On this device"
+msgstr "Pe acest dispozitiv"
+
+msgid "In backup"
+msgstr "În copia de rezervă"
+
+msgid "Books in import"
+msgstr "Cărți de importat"
+
+msgid "New bookmarks"
+msgstr "Marcaje noi"
+
+msgid "Books to match when opened"
+msgstr "Cărți de asociat la deschidere"
+
+msgid "Skipped books"
+msgstr "Cărți omise"
+
+msgid "Progress imported."
+msgstr "Progresul a fost importat."
+
+msgid "No new reading progress or bookmarks."
+msgstr "Nu există progres de lectură sau marcaje noi."
+
+msgid "Could not import progress."
+msgstr "Progresul nu a putut fi importat."
+
+msgid "Copy a backup to $1 to import progress."
+msgstr "Copiază o copie de rezervă în $1 pentru a importa progresul."
+
+msgid "Reading history changed. Review the import again."
+msgstr "Istoricul de lectură s-a schimbat. Verifică din nou importul."
+
+msgid "Recover reading progress"
+msgstr "Recuperează progresul de lectură"
+
+msgid "Recover progress"
+msgstr "Recuperează progresul"
+
+msgid "Recover"
+msgstr "Recuperează"
+
+msgid "Last reading position"
+msgstr "Ultima poziție de lectură"
+
+msgid "Bookmark"
+msgstr "Semn de carte"
+
+msgid "Multiple matches"
+msgstr "Mai multe potriviri"
+
+msgid "No match"
+msgstr "Nicio potrivire"
+
+msgid "Landmarks"
+msgstr "Repere"
+
+msgid "Screen page"
+msgstr "Pagină pe ecran"
+
+msgid "Printed page"
+msgstr "Pagină tipărită"
+
+msgid "Printed page not found."
+msgstr "Pagina tipărită nu a fost găsită."
+
+msgid "More than one printed page has this label."
+msgstr "Mai multe pagini tipărite au această etichetă."
+
+msgid "Reading progress not saved"
+msgstr "Progresul lecturii nu a fost salvat"
+
+msgid "Retry save"
+msgstr "Reîncearcă salvarea"
+
+msgid "Reading progress saved."
+msgstr "Progresul lecturii a fost salvat."
+
+msgid "Fit"
+msgstr "Potrivește"
+
+msgid "View illustration"
+msgstr "Vezi ilustrația"
+
+msgid "Clear"
+msgstr "Șterge"
+
+msgid "Expand"
+msgstr "Extinde"
+
+msgid "Collapse"
+msgstr "Restrânge"
+
+msgid "Reading time"
+msgstr "Timp de lectură"
+
+msgid "Today"
+msgstr "Astăzi"
+
+msgid "Past seven days"
+msgstr "Ultimele șapte zile"
+
+msgid "Could not load reading time."
+msgstr "Timpul de lectură nu a putut fi încărcat."
+
+msgid "$1 h $2 min"
+msgstr "$1 h $2 min"
+
+msgid "$1 min $2 s"
+msgstr "$1 min $2 s"
+
+msgid "Contents slot"
+msgstr "Butonul Cuprins"
+
+msgid "Dictionary slot"
+msgstr "Butonul Dicționar"
+
+msgid "Search slot"
+msgstr "Butonul Căutare"
+
+msgid "Device default"
+msgstr "Valoarea implicită a dispozitivului"
+
+msgid "Restore defaults"
+msgstr "Restabilește valorile implicite"
+
+msgid "Quick Menu shortcuts"
+msgstr "Comenzi rapide din meniul rapid"
+
+msgid "Frontlight presets"
+msgstr "Presetări de iluminare"
+
+msgid "Could not load frontlight presets."
+msgstr "Nu s-au putut încărca presetările de iluminare."
+
+msgid "Adjust frontlight"
+msgstr "Reglează iluminarea"
+
+msgid "Save current light as preset"
+msgstr "Salvează iluminarea curentă ca presetare"
+
+msgid "$1% brightness"
+msgstr "Luminozitate $1%"
+
+msgid "$1% warmth"
+msgstr "Tonalitate caldă $1%"
+
+msgid "Could not save frontlight preset."
+msgstr "Nu s-a putut salva presetarea de iluminare."
