@@ -155,7 +155,9 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
     """Reuse baseline executables; these are software probes, not device tests."""
     fixtures = build / 'arm-regressions'
     scratch = output / 'regressions'
-    scratch.mkdir(exist_ok=True)
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    scratch.mkdir()
     for pattern in ('*.zip', '*.fb2', '*.epub'):
         for path in fixtures.glob(pattern):
             shutil.copy2(path, scratch / path.name)
@@ -163,8 +165,6 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
     shutil.copytree(fixtures / fb2_fixtures.name, fb2_fixtures, dirs_exist_ok=True)
     # The migration test renames and replaces its books, so reset them for every run.
     history_fixtures = scratch / 'history-identity'
-    if history_fixtures.exists():
-        shutil.rmtree(history_fixtures)
     shutil.copytree(fixtures / history_fixtures.name, history_fixtures)
     source = Path(__file__).resolve().parent.parent
     fonts = tree / 'fonts'

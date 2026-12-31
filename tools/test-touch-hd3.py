@@ -30,7 +30,9 @@ bundled_qemu = root / 'work/host/usr/bin/qemu-arm'
 qemu = Path(os.environ.get('CR3_QEMU') or (str(bundled_qemu) if bundled_qemu.is_file() else shutil.which('qemu-arm') or 'qemu-arm'))
 runtime = firmware / 'runtime'
 out = build / 'arm-regressions'
-out.mkdir(exist_ok=True)
+if out.exists():
+    shutil.rmtree(out)
+out.mkdir()
 from rtl_test_fixtures import create as create_rtl_fixtures
 rtl_books = out / 'rtl-books'
 create_rtl_fixtures(rtl_books)
@@ -386,6 +388,9 @@ for label, lines in (
             if name == 'OPS/chapter.xhtml':
                 contents = contents.replace(b'</body>', body.encode() + b'</body>')
             archive.writestr(name, contents)
+# Keep the original books available for qualification on other firmware.
+baseline_history_fixtures = out / 'history-identity-baseline'
+shutil.copytree(history_fixtures, baseline_history_fixtures)
 # A private local CA makes HTTPS checks independent of the public network.
 class TLSHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -480,7 +485,7 @@ for name, sources, engine, arguments in [
     ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
     ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', linked_styles_epub, root / 'cr3gui/data/epub.css', fb2_fixtures]),
-    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip', history_fixtures]),
+    ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip', baseline_history_fixtures]),
     ('dependency-compatibility', ['tests/dependency-compatibility.cpp'], True, [out]),
     ('web-tls', ['tests/web-tls.cpp', 'cr3gui/src/web.cpp', 'cr3gui/src/web_transfer.cpp'], True, [tls_url, out / 'trusted.crt', out / 'untrusted.crt', out]),
     ('dictionary-browser', ['tests/dictionary-browser.cpp'], True, []),
