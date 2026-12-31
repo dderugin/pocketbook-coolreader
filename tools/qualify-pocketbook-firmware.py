@@ -161,6 +161,11 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
             shutil.copy2(path, scratch / path.name)
     fb2_fixtures = scratch / 'fb2-regressions'
     shutil.copytree(fixtures / fb2_fixtures.name, fb2_fixtures, dirs_exist_ok=True)
+    # The migration test renames and replaces its books, so reset them for every run.
+    history_fixtures = scratch / 'history-identity'
+    if history_fixtures.exists():
+        shutil.rmtree(history_fixtures)
+    shutil.copytree(fixtures / history_fixtures.name, history_fixtures)
     source = Path(__file__).resolve().parent.parent
     fonts = tree / 'fonts'
     regular = fonts / 'DejaVuSans.ttf'
@@ -170,7 +175,8 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
         ('dependency-compatibility', [scratch]), ('dictionary-safety', []),
         ('history-persistence', [scratch]), ('archive-boundaries', [scratch]),
         ('atomic-faults', [scratch]),
-        ('reading-state-migration', [regular, scratch / 'migration.fb2', scratch / 'migration.zip']),
+        ('reading-state-migration', [regular, scratch / 'migration.fb2', scratch / 'migration.zip',
+                                     history_fixtures]),
         ('document-render', [regular, bold, fonts / 'DroidSans.ttf',
                              source / profile['package']['assets'] / 'cr3-defaults.ini', source / 'cr3gui/data/hyph',
                              scratch / 'regression-章节.epub', source / 'cr3gui/data/fb2.css',
